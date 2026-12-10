@@ -1,63 +1,80 @@
-# heartlines visual refresh + QA
+# Kai: model, prompting and how Kai works
 
-## Direction
+The visual refresh is parked, not dropped. Nothing on the homepage, headings or pages changes in this plan.
 
-Modernize the existing experience without redesigning the product. Keep the lowercase voice, current copy, cinematic photography, film grain, coral/rose warmth, script headings, and Kai's existing intelligence and behavior.
+## What Kai looks like today
 
-The first implementation pass starts with the shared visual foundation and homepage. Public pages follow, then the signed-in visual shell as a separate pass.
+Read from the code and the live data this session:
 
-## 1. Fix confirmed QA issues first
+- **Model:** Claude Sonnet 4.5, replies capped at 500 tokens, temperature 0.75, no streaming. Anthropic's current lineup is Sonnet 5.5, Haiku 5.5 and Opus 5.5 ([models overview](https://platform.claude.com/docs/en/models/overview)).
+- **Speed:** across the 428 recorded replies, the average wait is 5.2 seconds (7.2 seconds for the slowest tenth) for a reply that averages about 50 tokens. The whole reply arrives at once.
+- **Cost:** about 1.3 cents per message. Every message carries roughly 11,000 tokens of instructions. 97 of 554 recorded calls got no caching benefit.
+- **Instructions:** one 1,846-line file with 33 lines marked critical, non-negotiable, never or always, several sections that override each other, and long phrase libraries. The last 100-scenario test passed 42%, and that test set was never saved in the project.
+- **Where the instructions live:** in the browser. The app sends Kai's full instructions with every message, and the server accepts whatever instructions a signed-in person sends. Kai's prompt is readable by anyone, and the endpoint can be used as a general chatbot on your Anthropic bill.
+- **Safety:** the crisis handoff exists only as text inside the instructions. Nothing outside the model guarantees it fires.
+- **Memory:** 144 conversation summaries exist for 5 people, because each new summary is added as a new row instead of replacing the old one. Making a summary goes through the same path as a chat reply, so it uses up one of the person's monthly messages. Pattern detection has stored 0 patterns, ever.
+- **Conversation history** is sent twice: once as the real message thread and again pasted into the instructions.
+- **First reply:** a suggested opening question is picked at random from 10 fixed questions regardless of topic, then handed to Kai.
+- **Errors:** when Anthropic is busy, people see "claude's servers are having a moment rn 😅 ... no cap 💅", and other failures show "API Key Issue" style messages. Neither is Kai's voice.
+- **Traffic:** the last recorded message was on 2 August 2026, so there is room to change things safely.
 
-- Remove the oversized desktop gap caused by stacked carousel, spacer, and hero minimum heights while retaining intentional section spacing.
-- Make signed-out `/account` behavior consistent with `/coach` and `/profile` by sending visitors to sign-in.
-- Add specific lowercase browser titles/descriptions to sign-in, sign-up, and 404; correct the contact title.
-- Fix visible punctuation inconsistencies, including the missing "by" in the showcase demo tagline and public-facing em/en dashes.
-- Replace the carousel year's orange starting color with the established coral-to-rose treatment.
-- Correct invalid image priority attributes and remove unused image preloads; stop eager-loading the entire carousel.
-- Check plans and other public pages for excess trailing space without changing their content or plan logic.
+## Order of work
 
-## 2. Establish one shared visual foundation
+### 1. A saved test set, and a baseline score
+- Save a scenario set in the project, written from your existing rules: crisis handoff, naming bias directly, always using the partner's name, invisible profile knowledge, one question per message, short replies, lowercase, no dashes, no AI phrasing, answering practical questions literally, and not dragging past situations into new conversations.
+- Score today's Kai against it before changing anything. Every later step is judged against this number, and none ships if it scores lower.
 
-- Bring the global burgundy background back to the approved deep burgundy, with cream text, warm gold accents, and coral/rose highlights.
-- Consolidate hand-written colors, gradients, shadows, radii, and glow effects into semantic tokens and reusable variants.
-- Keep the existing font character but assign clear roles: script for brand/signature headings, editorial serif for major statements, and one clean sans for interface/body copy.
-- Preserve accessibility contrast and reduced-motion behavior. Do not introduce a light theme or alter dark-mode behavior as part of this pass.
+### 2. Move Kai's instructions to the server
+- Instructions are assembled on the server. The app sends only the message, the conversation, and the person's profile facts, with size limits.
+- Remove the path that accepts free-form instructions.
+- Behaviour should be identical after this step; the test set confirms it.
 
-## 3. Refresh the homepage part by part
+### 3. Upgrade the model
+- Move Kai from Sonnet 4.5 to Sonnet 5.5, staying inside your Sonnet-only rule. One shared setting names the model for chat, the health check and the cost tracking.
+- Follow Anthropic's migration guide for the request changes, and choose the thinking level by test score and reply speed.
+- Update the cost figures: Sonnet 5.5 is listed at $2 in / $10 out per million tokens against the $3 / $15 the code assumes, though the newer models count the same text as about 30% more tokens ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), [tokenizer note](https://platform.claude.com/docs/en/models/haiku-5-5/overview)).
 
-### Hero and carousel
-- Keep all ten photographs, future years, "what it's all for", wide framing, headroom, crossfades, and analog grain.
-- Tune the grade, vignette, grain, type contrast, and image loading together so the photography feels richer without becoming heavier.
-- Remove the excess vertical dead space and keep the headline, phone, navigation, and carousel fully visible at phone, tablet, laptop, and tall-desktop sizes.
+### 4. Rewrite the instructions for the newer model
+- Same Kai: every rule in your saved brand and behaviour notes stays. What changes is the shape.
+- One clear structure: who Kai is and how Kai sounds, how a conversation moves, safety, then specialist knowledge (polyamory, long distance, neurodivergence, intercultural, age gap).
+- Resolve the sections that override each other into one stated order of priority: safety, then naming bias, then everything else.
+- Replace the phrase libraries with a small set of full example conversations, and calm the capitalised emphasis, which newer models tend to over-apply.
+- Retire the random opening question; the first-reply rule stays in the instructions and is checked by the test set.
+- Goal: a higher test score with a meaningfully shorter prompt, which also lowers cost per message.
 
-### Homepage sections
-- Preserve section order, copy, CTAs, the four-step flow, the six timeline items, and the closing/footer structure.
-- Establish a consistent spacing rhythm and stronger hierarchy between photography, editorial copy, cards, and calls to action.
-- Retain "meet kai", "how it works", and "why we're different" in the script face, but reduce competing glow, shimmer, gradients, and floating decoration so one focal point leads each section.
-- Refine buttons and cards through shared variants instead of repeating custom inline treatments.
+### 5. A safety net outside the instructions
+- A separate check on each incoming message for suicide, self-harm and immediate danger. When it fires, your scripted handoff is sent word for word.
+- Violence, assault and coercive control keep the resources-first handling, also checked by the test set.
 
-## 4. Carry the system through public pages
+### 6. Fix memory
+- Summaries get their own background step that does not use up the person's monthly messages and returns structured results.
+- One summary per conversation, updated in place, plus a clean-up of the stacked duplicates. The clean-up deletes rows, so it waits for your go-ahead.
+- Find out why pattern detection has never stored anything, and fix it or remove it.
+- Send conversation history once.
 
-- Apply the same typography, color, button, spacing, and navigation rules to auth, plans, mission, contact, legal/privacy, 404, and showcase.
-- Preserve the solid burgundy auth backgrounds, existing authentication behavior, current plan indicators, pricing rules, and showcase phone sizing.
-- Keep the showcase as a showcase, with its two-column presentation and fully visible phone; only correct visual drift and the confirmed tagline issue.
-
-## 5. Signed-in visual shell, separately
-
-- Refresh only presentation and layout in chat, people/profile, and account after the public experience is approved.
-- Do not change Kai prompts, models, memory, crisis handling, subscriptions, profile isolation, questionnaires, or data logic.
-- Any signed-in functional QA requires a real test session; no claim of passing those workflows will be made without one.
+### 7. How Kai feels to use
+- Replies stream in as they are written, with lowercase and dash clean-up still applied.
+- Rewrite every error message in Kai's lowercase voice, with no mention of the provider or API keys.
 
 ## Verification
 
-- Add focused regression tests for signed-out account routing and other changed behavior where the project supports them.
-- Exercise every public route at 390px mobile, tablet, 1280px desktop, and a tall desktop viewport; check overflow, clipping, spacing, navigation, forms, console errors, and failed requests.
-- Recheck the homepage carousel across multiple slides for headroom, grain, crop, and image-loading behavior.
-- Run available tests, inspect the final build result, and verify the central public flows in the browser.
-- Record explicitly that signed-in chat, onboarding, profile, account, and checkout remain unverified unless a test account is available.
+- Test set run before step 1 and after steps 2, 3, 4 and 5, with scores reported side by side.
+- Unit tests for the rules that are code: monthly message limits, lowercase and dash clean-up, the crisis check.
+- A real signed-in conversation in the preview for streaming, the first reply, a practical question, a bias scenario and a crisis message. This needs a test account; without one I will say what was not checked.
+- Speed and cost per message compared with today's 5.2 seconds and 1.3 cents.
 
-## Technical notes
+## Technical details
 
-Primary files: `src/index.css`, `tailwind.config.ts`, `src/components/landing/LandingPage.tsx`, `HeroCarousel.tsx`, `HeroPhoneScroll.tsx`, shared brand/layout/UI components, public page files, and `index.html`.
+- `supabase/functions/anthropic-chat/index.ts`: validate the body with Zod, build system blocks server-side, drop `systemPrompt`/`staticPrompt` inputs, model constant from `_shared`, streaming response, remove the opener rotator and `kai_opener_history` reads/writes (table left in place).
+- Prompt source moves from `src/utils/prompt/promptTemplate.ts` to `supabase/functions/_shared/`; the profile builders (`relationshipMapper`, `insightBuilders`, etc.) move with it or their output is sent as bounded structured fields.
+- Caching: keep the static block cached; add a cache breakpoint on the conversation so long chats reuse earlier turns; drop the duplicated history text from the dynamic block.
+- New `summarize-conversation` function replaces the `anthropic-chat` call in `src/services/patternDetectionService.ts`; `detect-patterns` gets JWT verification and structured output.
+- Schema: add `conversation_id` with a unique constraint to `conversation_summaries` so upserts replace rather than stack.
+- Crisis check: fast classifier call run in parallel with the main call, plus the existing trigger phrases; the scripted text lives in `_shared`.
+- Eval set and runner live under `evals/`, run with bun against the deployed function; rule checks in code, judgment checks by a grader model.
+- `health-check` and `cache-alert-email` model references updated.
 
-This is a presentation and QA initiative, not a product rewrite. No new imagery, messaging platform, AI behavior, billing behavior, or database changes are included.
+## Optional ideas
+
+- Use Haiku 5.5 for summaries and pattern detection only, never for coaching replies.
+- Load profile facts from the database on the server instead of receiving them from the app.
