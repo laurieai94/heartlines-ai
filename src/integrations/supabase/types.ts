@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3 (519615d)"
+    PostgrestVersion: "12.2.3"
   }
   public: {
     Tables: {
@@ -22,6 +22,7 @@ export type Database = {
           unlimited_messages: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -52,6 +53,7 @@ export type Database = {
           success: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_code?: number | null
@@ -88,6 +90,7 @@ export type Database = {
           last_sent_at: string | null
           last_value: number | null
         }
+        ComputedFields: never
         Insert: {
           alert_type: string
           created_at?: string | null
@@ -116,9 +119,10 @@ export type Database = {
           total_input_tokens: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cache_creation_tokens?: number
-          cache_hit_rate?: number | null
+          cache_hit_rate?: never
           cache_read_tokens?: number
           created_at?: string
           estimated_cost_savings?: number
@@ -129,7 +133,7 @@ export type Database = {
         }
         Update: {
           cache_creation_tokens?: number
-          cache_hit_rate?: number | null
+          cache_hit_rate?: never
           cache_read_tokens?: number
           created_at?: string
           estimated_cost_savings?: number
@@ -144,15 +148,16 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          messages: Json
+          messages: NonNullable<Json>
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           title: string
           updated_at?: string
           user_id: string
@@ -160,7 +165,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id?: string
@@ -177,6 +182,7 @@ export type Database = {
           summary_text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_count?: number
           created_at?: string
@@ -205,6 +211,7 @@ export type Database = {
           topic: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           frequency?: number
           id?: string
@@ -233,6 +240,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -268,6 +276,7 @@ export type Database = {
           severity: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           crisis_types: string[]
@@ -299,6 +308,7 @@ export type Database = {
           scenario_type: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -329,6 +339,7 @@ export type Database = {
           waitlist_active: boolean
           waitlist_message: string | null
         }
+        ComputedFields: never
         Insert: {
           auto_throttle_enabled?: boolean
           created_at?: string | null
@@ -367,6 +378,7 @@ export type Database = {
           unlimited_count: number | null
           vibe_count: number | null
         }
+        ComputedFields: never
         Insert: {
           arr?: number
           cancellations?: number | null
@@ -405,6 +417,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -436,6 +449,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -473,6 +487,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           context_snippets?: string[] | null
           conversation_ids?: string[] | null
@@ -511,6 +526,7 @@ export type Database = {
           max_users: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -539,6 +555,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -574,6 +591,7 @@ export type Database = {
           to_tier: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_type: string
@@ -606,6 +624,7 @@ export type Database = {
           usage_month: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_month_usage?: number
@@ -629,36 +648,37 @@ export type Database = {
       user_profiles: {
         Row: {
           created_at: string
-          demographics_data: Json
+          demographics_data: NonNullable<Json>
           id: string
           partner_name_locked_at: string | null
           partner_profile_id: string | null
           partner_profile_name: string | null
-          profile_data: Json
+          profile_data: NonNullable<Json>
           profile_type: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          demographics_data?: Json
+          demographics_data?: NonNullable<Json>
           id?: string
           partner_name_locked_at?: string | null
           partner_profile_id?: string | null
           partner_profile_name?: string | null
-          profile_data?: Json
+          profile_data?: NonNullable<Json>
           profile_type: string
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
-          demographics_data?: Json
+          demographics_data?: NonNullable<Json>
           id?: string
           partner_name_locked_at?: string | null
           partner_profile_id?: string | null
           partner_profile_name?: string | null
-          profile_data?: Json
+          profile_data?: NonNullable<Json>
           profile_type?: string
           updated_at?: string
           user_id?: string
@@ -679,6 +699,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_message_id?: number | null
           created_at?: string
@@ -714,6 +735,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -740,6 +762,7 @@ export type Database = {
           total_tokens: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estimated_cost?: number
@@ -748,7 +771,7 @@ export type Database = {
           message_id?: string | null
           model: string
           output_tokens?: number
-          total_tokens?: number | null
+          total_tokens?: never
           user_id: string
         }
         Update: {
@@ -759,7 +782,7 @@ export type Database = {
           message_id?: string | null
           model?: string
           output_tokens?: number
-          total_tokens?: number | null
+          total_tokens?: never
           user_id?: string
         }
         Relationships: []
@@ -774,6 +797,7 @@ export type Database = {
           priority_code: string | null
           priority_expires_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email: string
@@ -803,6 +827,7 @@ export type Database = {
           total_cost: number | null
           unique_users: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       daily_api_health_summary: {
@@ -824,6 +849,7 @@ export type Database = {
           total_requests: number | null
           total_retries: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       daily_cache_summary: {
@@ -837,6 +863,7 @@ export type Database = {
           total_cost_savings: number | null
           total_input_tokens: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       daily_cost_summary: {
@@ -853,6 +880,7 @@ export type Database = {
           total_output_tokens: number | null
           total_tokens: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       hourly_ai_spend: {
@@ -861,6 +889,7 @@ export type Database = {
           hourly_cost: number | null
           request_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       kai_opener_analytics: {
@@ -871,11 +900,15 @@ export type Database = {
           usage_count: number | null
           usage_percent: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
-      generate_priority_code: { Args: never; Returns: string }
+      generate_priority_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_partner_profile_count: {
         Args: { user_id_input: string }
         Returns: number
@@ -885,7 +918,7 @@ export type Database = {
         Returns: number
       }
       get_subscription_analytics_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           annual_recurring_revenue: number
           average_revenue_per_user: number
@@ -907,7 +940,7 @@ export type Database = {
         }[]
       }
       get_user_analytics_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avg_conversation_duration_minutes: number
           avg_input_tokens: number
@@ -968,12 +1001,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -997,11 +1030,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1022,11 +1055,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1047,11 +1080,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1064,11 +1097,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
