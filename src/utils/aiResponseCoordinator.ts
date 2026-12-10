@@ -37,8 +37,9 @@ export class AIResponseCoordinator {
         }))
       );
 
-      // Post-process response to ensure brevity
-      return this.enforceResponseBrevity(response);
+      // The server owns response length and formatting. Local truncation can
+      // remove crisis resources and essential parts of practical scripts.
+      return response;
     } catch (error) {
       console.error('Error in getAIResponse:', error);
       
@@ -63,33 +64,4 @@ export class AIResponseCoordinator {
     }
   }
 
-  private static enforceResponseBrevity(response: string): string {
-    const words = response.trim().split(/\s+/);
-    const wordCount = words.length;
-    
-    if (wordCount <= 60) {
-      return response;
-    }
-    
-    const sentences = response.split(/[.!?]+/).filter(s => s.trim());
-    
-    if (sentences.length === 1) {
-      return words.slice(0, 60).join(' ') + '...';
-    }
-    
-    let truncated = '';
-    let currentWordCount = 0;
-    
-    for (const sentence of sentences) {
-      const sentenceWords = sentence.trim().split(/\s+/).length;
-      if (currentWordCount + sentenceWords <= 60) {
-        truncated += sentence.trim() + '. ';
-        currentWordCount += sentenceWords;
-      } else {
-        break;
-      }
-    }
-    
-    return truncated.trim() || words.slice(0, 60).join(' ') + '...';
-  }
 }
