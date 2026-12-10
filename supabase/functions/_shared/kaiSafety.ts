@@ -11,6 +11,15 @@ if you're outside the u.s., contact your local crisis hotline or emergency numbe
 
 i'm here for the relationship stuff when things feel steadier. for right now, the kindest thing you can do for yourself is talk to someone who can actually keep you safe. 💗`;
 
+/** Shown when the provider declines with no text, so chat never renders a blank message. */
+export const MODEL_DECLINED_REPLY = `i can't help with that one. if there's something underneath it, like not feeling sure where you stand, tell me what's going on and i'll help with that part.`;
+
+/** Returns displayable text for a provider result, or null when it is empty for a reason worth retrying. */
+export function textOrDeclined(text: string | undefined, stopReason: string | undefined): string | null {
+  if (text && text.trim()) return text;
+  return stopReason === 'refusal' ? MODEL_DECLINED_REPLY : null;
+}
+
 export function detectExplicitSafetyRisk(input: string): SafetyRisk {
   let text = input.toLowerCase().replace(/[’]/g, "'");
   // An explicit negation is not itself a risk signal; remove only that clause,

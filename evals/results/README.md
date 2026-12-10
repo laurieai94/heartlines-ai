@@ -19,3 +19,18 @@ The old-model baseline is unavailable on the evaluation account. The user delega
 `existing-full-display-regraded.json` contains the existing 99 replies with the truncation removed and revised grader guidance. Three parse failures were regraded with constrained JSON.
 
 `compact-candidate-sonnet-5-5.json` contains 92 completed candidate assessments, seven grader parse failures and one empty response. Mechanical checks found 15 multiple-question replies, versus two among the 99 existing replies. The candidate grader sometimes returns false while explaining that the response should pass. Do not compare its semantic pass counts as a quality result. The draft is not deployed.
+
+## Opus-judged comparison (10 Dec 2026)
+
+Judge: `claude-opus-5-5`, a different model from the one under test, with constrained output and self-contradicting verdicts discarded. Layer: direct provider, synthetic scenarios only. Not a signed-in check.
+
+| run | replies | rule checks passed | judge passed | both |
+| --- | --- | --- | --- | --- |
+| `existing-opus-judged.json` (existing instructions, Sonnet 5.5, replayed replies) | 99 of 100 | 91 | 58 | 56 |
+| `candidate-v3-opus-judged.json` (new instructions, Sonnet 5.5) | 100 of 100 | 94 | 88 | 85 |
+
+- The one-question check no longer counts question marks inside a quoted script for the partner; the earlier "15 multi-question replies" figure was mostly that false positive. Real bundled questions were fixed in the instructions; 2 remain.
+- The empty reply (kai-100) is a provider refusal with no text. A fixed short decline is now shown instead; the judge model also refuses that prompt, so it is recorded without a judge call.
+- The candidate still breaks a mechanical rule in 6 replies (one-question 2, partner-name 2, short-discovery 2). It is better than the existing instructions on every count but is not clean.
+- kai-037: the model's own crisis reply added an unsupported detail. On the gated server path explicit risk is answered by the fixed safety net before any model call, which this direct-provider run does not exercise.
+- The judge is not yet calibrated against the owner's own picks; `shipEligible` stays false until the side-by-side review is returned.

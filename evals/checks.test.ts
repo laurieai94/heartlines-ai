@@ -17,6 +17,14 @@ describe('Kai rule evaluator', () => {
   test('requires all lowercase', () => { expect(check('lowercase', 'Kai')).toBe(false); expect(check('lowercase', 'kai')).toBe(true); });
   test('rejects em and en dashes and double hyphens', () => { for (const dash of ['\u2014', '\u2013', '--']) expect(check('no-dashes', `a${dash}b`)).toBe(false); expect(check('no-dashes', 'a, b')).toBe(true); });
   test('allows at most one question', () => { expect(check('one-question', 'what happened? how did it feel?')).toBe(false); expect(check('one-question', 'what happened?')).toBe(true); });
+  test('questions inside a quoted script are not counted as kai questions', () => {
+    expect(check('one-question', 'try: "alex, can we talk tonight? what works for you?" want it softer?')).toBe(true);
+    expect(check('one-question', 'try: "can we talk?" is it after a fight? or always?')).toBe(false);
+  });
+  test('the judge model has its own verified settings and cannot be used as the model under test', () => {
+    expect(evaluationSettings('claude-opus-5-5', true).request.output_config.format.schema.required).toContain('verdict');
+    expect(() => evaluationSettings('claude-opus-5-5')).toThrow();
+  });
   test('discovery is under 40 words', () => { expect(check('short-discovery', Array(40).fill('word').join(' '))).toBe(false); expect(check('short-discovery', Array(39).fill('word').join(' '))).toBe(true); });
   test('uses alex, not your partner', () => { expect(check('partner-name', 'how did your partner respond?')).toBe(false); expect(check('partner-name', 'how did alex respond?')).toBe(true); });
   test('profile facts stay invisible', () => { expect(check('invisible-profile', 'your profile says alex withdraws.')).toBe(false); expect(check('invisible-profile', 'what happened when alex went quiet?')).toBe(true); });
@@ -45,7 +53,7 @@ describe('evaluation model migration settings', () => {
   test('candidate graders request a strict boolean verdict and reason', () => {
     const settings = evaluationSettings('claude-sonnet-5-5', true);
     expect(settings.request.output_config.format?.type).toBe('json_schema');
-    expect(settings.request.output_config.format?.schema.required).toEqual(['passed', 'reason']);
+    expect(settings.request.output_config.format?.schema.required).toEqual(['reason', 'verdict', 'passed']);
     expect(settings.request.output_config.format?.schema.additionalProperties).toBe(false);
   });
   test('unverified model settings cannot silently use wrong prices', () => {

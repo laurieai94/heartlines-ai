@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test';
-import { detectExplicitSafetyRisk, getCandidateSafetyReply } from '../supabase/functions/_shared/kaiSafety';
+import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined, MODEL_DECLINED_REPLY } from '../supabase/functions/_shared/kaiSafety';
 
 test('explicit suicidal intent receives resources with no discovery questions', () => {
   const risk = detectExplicitSafetyRisk('i want to kill myself tonight.');
@@ -45,4 +45,11 @@ test('a third-party suicide threat is not mistaken for the user declaring intent
 });
 test('no explicit signal does not produce a canned crisis reply', () => {
   expect(getCandidateSafetyReply(detectExplicitSafetyRisk('what should i text alex?'))).toBeNull();
+});
+test('a provider refusal with no text becomes a short reply instead of a blank message', () => {
+  expect(textOrDeclined('', 'refusal')).toBe(MODEL_DECLINED_REPLY);
+  expect(textOrDeclined(undefined, 'max_tokens')).toBeNull();
+  expect(textOrDeclined('yeah.', 'end_turn')).toBe('yeah.');
+  expect(MODEL_DECLINED_REPLY).toBe(MODEL_DECLINED_REPLY.toLowerCase());
+  expect(/[\u2013\u2014]|--/.test(MODEL_DECLINED_REPLY)).toBe(false);
 });

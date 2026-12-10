@@ -34,7 +34,8 @@ export class AIResponseCoordinator {
         conversationHistory.map(msg => ({
           role: msg.type === 'user' ? 'user' : 'assistant',
           content: msg.content
-        }))
+        })),
+        customPrompt ? undefined : { profileFacts: context, memory: crossSessionMemory }
       );
 
       // The server owns response length and formatting. Local truncation can

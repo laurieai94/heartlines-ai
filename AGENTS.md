@@ -5,5 +5,8 @@
 - Evaluation reports identify the transport and layer under test; a direct provider run does not verify authenticated Supabase, billing, memory persistence or the UI.
 - Use only synthetic profiles and conversations in evaluation fixtures and reports so testing does not expose people's relationship data.
 - Keep server-authored Kai replies intact in the chat coordinator; client word caps can delete crisis resources and practical scripts.
-- Keep candidate server prompts disconnected from production until evaluated against the accepted comparison model and checked through a real signed-in flow.
+- Reach candidate Kai behaviour only through the server-side role gate in the chat function, never from request data, so unreleased model or prompt changes cannot reach members before the quality gate and owner review pass.
+- On the gated path the server owns Kai's instructions; anything the browser sends is validated, size-capped data about the people, so a caller cannot replace the system prompt.
+- Grade evaluations with a judge model different from the model under test and discard self-contradicting verdicts; mechanical rule checks are the hard gate because they are exact.
+- Run the explicit-risk safety net before usage limits and before any provider call so a crisis reply is never blocked by billing or an outage.
 - Define the candidate suicide handoff once in the shared safety module and reuse it in instructions and deterministic responses so the scripted response cannot drift.

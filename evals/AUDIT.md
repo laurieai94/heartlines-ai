@@ -31,3 +31,12 @@ The existing full-display comparison was regraded over its 99 recorded replies. 
 Both saved jobs are complete as jobs, but the candidate assessment is incomplete as an evaluation. New grader calls now request constrained JSON; future grading failures preserve the model reply and block a complete score. A semantic calibration step is still needed.
 
 The authenticated endpoint test returned 401 without an authorization header, independently confirming that preview identity cannot be used for this external Supabase project. Model migration, live prompt assembly, memory updates and streaming remain held behind real signed-in verification and a trustworthy quality comparison.
+
+## 10 Dec 2026: gates addressed
+
+- Quality gate: the judge is now `claude-opus-5-5` (the model under test stays Sonnet 5.5). Verdicts carry a reason, a verdict and a boolean; a mismatch is discarded as a grading error. Opus 5.5 rejects `thinking: between_tools`, so its settings omit it.
+- The earlier "15 multi-question replies" count was mostly question marks inside quoted scripts meant for the partner. The check now ignores quoted text; genuine bundled questions were addressed in the instructions.
+- kai-100 returns `stop_reason: refusal` with no content on Sonnet 5.5. `textOrDeclined` in `_shared/kaiSafety.ts` substitutes a fixed short decline.
+- Signed-in gate: preview identity is still unavailable to the agent (`external_unmanaged`). The route chosen is an admin-role gate inside `anthropic-chat` so the owner can exercise the new path in their own account. One admin row exists in `user_roles`. Deployment was confirmed to boot (CORS preflight 200); no authenticated request has been observed yet.
+- Deviation from the approved plan's technical note: on the gated path the server owns the instructions, but profile facts and memory still arrive from the browser as validated, size-capped data rather than being loaded from the database. The server-side load is an open roadmap item.
+- The existing path's `deno check` reports 21 pre-existing type errors (CORS header typing, catch-scope variables); the change adds one more of the same CORS kind and no new category. Deploys do not type-check.

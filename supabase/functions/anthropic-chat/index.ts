@@ -3,6 +3,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { getCorsHeaders } from '../_shared/cors.ts'
 import { sanitizeVoice } from '../_shared/sanitizeVoice.ts'
+import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } from '../_shared/kaiSafety.ts'
+import { buildCandidateRequest, candidateModeFromEnv, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
 
 const anthropicApiKey = Deno.env.get('ANTHROPIC_API_KEY')
 
@@ -62,11 +64,38 @@ serve(async (req) => {
       systemPrompt,
       staticPrompt,
       userContext,
-      conversationHistory = []
+      conversationHistory = [],
+      profileFacts,
+      memory
     } = body;
 
-    if (!userMessage || (!systemPrompt && !staticPrompt)) {
+    if (!userMessage || typeof userMessage !== 'string' || (!systemPrompt && !staticPrompt)) {
       throw new Error('userMessage and system prompt are required');
+    }
+
+    // ============ NEW KAI: OWNER PREVIEW ============
+    // Only accounts with the admin role get the new model, instructions and safety net.
+    // KAI_CANDIDATE_MODE=off returns everyone to the existing path. Never decided from request data.
+    let useCandidate = false;
+    if (candidateModeFromEnv(Deno.env.get('KAI_CANDIDATE_MODE')) === 'admin') {
+      const { data: isAdmin, error: roleError } = await supabaseService.rpc('has_role', { _user_id: user.id, _role: 'admin' });
+      if (roleError) console.error('[KAI CANDIDATE] role check failed, using existing path:', roleError.message);
+      useCandidate = isAdmin === true;
+    }
+
+    // Safety net runs before limits and before any model call: a clear statement of risk
+    // always gets the fixed handoff, is never billed and never waits on the provider.
+    if (useCandidate && typeof userMessage === 'string') {
+      const risk = detectExplicitSafetyRisk(userMessage);
+      const safetyReply = getCandidateSafetyReply(risk);
+      if (safetyReply) {
+        console.log(`[KAI CANDIDATE] safety handoff: ${risk}`);
+        const { error: crisisError } = await supabaseService.from('crisis_logs').insert({ user_id: user.id, severity: 'high', crisis_types: [risk] });
+        if (crisisError) console.error('[KAI CANDIDATE] crisis log failed:', crisisError.message);
+        return new Response(JSON.stringify({ response: safetyReply, kaiVersion: 'candidate', safety: risk }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
     }
 
     // Check for account override first
@@ -249,16 +278,19 @@ serve(async (req) => {
     }
 
     // Sonnet-only model configuration (no fallback - quality is non-negotiable)
-    const modelConfig = {
+    const modelConfig = useCandidate ? CANDIDATE_MODEL_CONFIG : {
       model: 'claude-sonnet-4-5',
       max_tokens: 500,
       inputCostPer1M: 0.000003,
-      outputCostPer1M: 0.000015
+      outputCostPer1M: 0.000015,
+      cacheReadMultiplier: 0.10,
+      request: { temperature: 0.75 } as Record<string, unknown>,
+      betaHeader: 'prompt-caching-2024-07-31' as string | null
     };
 
     // Helper: Call Anthropic with retry logic and exponential backoff
     const callAnthropicWithRetry = async (
-      modelConfig: { model: string; max_tokens: number },
+      modelConfig: { model: string; max_tokens: number; request: Record<string, unknown>; betaHeader: string | null },
       messages: any[],
       systemBlocks: any[],
       maxRetries: number = 3
@@ -275,13 +307,13 @@ serve(async (req) => {
               'Content-Type': 'application/json',
               'x-api-key': anthropicApiKey,
               'anthropic-version': '2023-06-01',
-              'anthropic-beta': 'prompt-caching-2024-07-31',
+              ...(modelConfig.betaHeader ? { 'anthropic-beta': modelConfig.betaHeader } : {}),
               'Accept': 'application/json'
             },
             body: JSON.stringify({
               model: modelConfig.model,
               max_tokens: modelConfig.max_tokens,
-              temperature: 0.75,
+              ...modelConfig.request,
               messages: messages,
               system: systemBlocks
             }),
@@ -350,13 +382,16 @@ serve(async (req) => {
 
     // Truncate history and build messages
     const truncatedHistory = truncateHistory(conversationHistory);
-    const messages = [
+    const candidateRequest = useCandidate
+      ? buildCandidateRequest({ userMessage, conversationHistory, profileFacts, memory })
+      : null;
+    const messages = candidateRequest ? candidateRequest.messages : [
       ...truncatedHistory,
       { role: 'user', content: userMessage }
     ];
 
     // Determine system prompt format
-    const systemBlocks = staticPrompt && enhancedUserContext
+    const systemBlocks = candidateRequest ? candidateRequest.system : staticPrompt && enhancedUserContext
       ? [
           // New format: static prompt (cached) + dynamic user context (not cached)
           {
@@ -379,7 +414,7 @@ serve(async (req) => {
         ];
 
     // DIAGNOSTIC: Hash the static prompt to verify consistency across requests
-    if (staticPrompt) {
+    if (staticPrompt && !useCandidate) {
       try {
         const encoder = new TextEncoder();
         const data = encoder.encode(staticPrompt);
@@ -394,7 +429,19 @@ serve(async (req) => {
 
     // Call Sonnet with retries (no Haiku fallback - quality is non-negotiable)
     console.log(`Calling Anthropic API with model: ${modelConfig.model}...`);
-    const data = await callAnthropicWithRetry(modelConfig, messages, systemBlocks, 5);
+    let data = await callAnthropicWithRetry(modelConfig, messages, systemBlocks, 5);
+    if (useCandidate) {
+      // An empty reply is retried once; a provider refusal becomes a short fixed reply, never a blank message.
+      let found = data.content?.find((block: any) => block.type === 'text')?.text;
+      if (textOrDeclined(found, data.stop_reason) === null) {
+        data = await callAnthropicWithRetry(modelConfig, messages, systemBlocks, 2);
+        found = data.content?.find((block: any) => block.type === 'text')?.text;
+      }
+      const usable = textOrDeclined(found, data.stop_reason);
+      if (usable === null) throw new Error('EMPTY_MODEL_REPLY');
+      data.content = [{ type: 'text', text: usable }];
+      console.log(`[KAI CANDIDATE] model reply, stop_reason: ${data.stop_reason}`);
+    }
     console.log(`Model ${modelConfig.model} succeeded`);
     console.log('Anthropic API response received successfully');
     
@@ -418,7 +465,7 @@ serve(async (req) => {
         // Cache reads: 90% cheaper than base input (only 10% cost)
         const baseInputCost = inputTokens * modelConfig.inputCostPer1M;
         const cacheWriteCost = cacheCreationTokens * modelConfig.inputCostPer1M * 1.25;
-        const cacheReadCost = cacheReadTokens * modelConfig.inputCostPer1M * 0.10;
+        const cacheReadCost = cacheReadTokens * modelConfig.inputCostPer1M * modelConfig.cacheReadMultiplier;
         const outputCost = outputTokens * modelConfig.outputCostPer1M;
         
         const estimatedCost = baseInputCost + cacheWriteCost + cacheReadCost + outputCost;
@@ -450,7 +497,7 @@ serve(async (req) => {
         // Log cache metrics for admin monitoring
         if (cacheCreationTokens > 0 || cacheReadTokens > 0) {
           // Calculate cost savings from cache reads (90% cheaper than base input)
-          const cacheSavings = cacheReadTokens * modelConfig.inputCostPer1M * 0.9;
+          const cacheSavings = cacheReadTokens * modelConfig.inputCostPer1M * (1 - modelConfig.cacheReadMultiplier);
           
           const { error: cacheError } = await supabaseService
             .from('cache_metrics')
@@ -507,7 +554,7 @@ serve(async (req) => {
         }
 
         // Log opener usage for variety tracking (only for first message)
-        if (isFirstResponse && selectedOpener) {
+        if (isFirstResponse && selectedOpener && !useCandidate) {
           await supabaseService
             .from('kai_opener_history')
             .insert({
@@ -526,7 +573,7 @@ serve(async (req) => {
       let responseText = textBlock.text;
       
       // RESPONSE MONITORING: Log if banned phrases appear (don't force openers anymore)
-      if (isFirstResponse) {
+      if (isFirstResponse && !useCandidate) {
         const lowerResponse = responseText.toLowerCase();
         
         // Check for banned phrases and log warning
@@ -547,7 +594,7 @@ serve(async (req) => {
 
       
       return new Response(
-        JSON.stringify({ response: responseText }),
+        JSON.stringify(useCandidate ? { response: responseText, kaiVersion: 'candidate' } : { response: responseText }),
         { 
           headers: { 
             ...corsHeaders,

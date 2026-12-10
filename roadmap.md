@@ -1,20 +1,26 @@
 # Kai model and prompting refresh
 
-- [x] Save 100 synthetic scenarios and test the evaluator, voice sanitizer, coordinator and candidate safety helper (40 tests, including replay of all 99 completed replies).
-- [x] Run the existing-prompt candidate evaluation on Sonnet 5.5: 99 replies, one empty response; no complete 100-scenario score claimed.
-- [x] Fix verified client truncation of crisis help numbers without changing Kai's model or prompt; 8/10 crisis replies previously lost their resource block.
-- [x] Select Sonnet 5.5 as the comparison model: the user delegated the use-case decision; keep coaching on Sonnet and prioritize safety and useful advice. Historical model parity remains unprovable here.
-- [x] Finish both comparison jobs and save their findings; the existing full-display comparison contains 99 replies, the candidate has 92 fully graded replies.
-- [ ] Calibrate the semantic evaluator and refine the candidate: observed question-limit regressions prevent promotion; live approval additionally requires signed-in verification.
-- [ ] Move instructions server-side, preserving behaviour and proving no regression.
-- [ ] Verify a current Sonnet model is available, compare it, then upgrade only if it passes.
-- [x] Prepare compact candidate instructions, preserving specialist topics and standing voice rules.
-- [ ] Connect only a candidate that passes the quality gate; the current draft is not promoted.
-- [ ] Add an independently tested resources-first crisis safety net.
-- [x] Prepare an explicit-risk candidate safety module, disconnected from live chat; contextual classification and signed-in verification still gate deployment.
-- [ ] Separate background summaries from message billing; fix conversation-scoped memory and investigate pattern detection.
-- [ ] Stream replies safely and standardize error messages.
-- [ ] Verify a real signed-in conversation (blocked: the session command cannot mint a token, and the edge-function test also returned 401 without preview auth for this user-managed Supabase project).
-- [ ] Clean up legacy summary duplicates (held: requires separate approval before deleting data).
+Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-strea-2026-12-10.md`
 
-All remaining live model, prompt, safety, memory and streaming changes require the external signed-in verification gate and a trustworthy no-regression comparison. The candidate is not ready: do not connect it just because it is shorter or newer. No jobs are still running. Legacy-data deletion remains separately held.
+## Done
+- [x] 100 synthetic scenarios, rule checks and tests (48 tests under `bun run test:kai`).
+- [x] Crisis numbers no longer cut off by the app.
+- [x] Sonnet 5.5 chosen as the model.
+- [x] Quality check repaired: separate judge model (Opus 5.5), self-contradicting verdicts discarded, quoted scripts no longer counted as Kai's questions, empty provider refusals shown as a fixed short reply.
+- [x] New instructions revised and re-run: 100 of 100 replies, 94 rule-clean, 88 judge passes (existing instructions: 99 replies, 91 and 58). Results in `evals/results/`.
+- [x] Owner-only switch deployed in `anthropic-chat`: admin-role accounts get server-owned instructions, Sonnet 5.5, single-send history, the safety net before limits, and the blank-reply guard. `KAI_CANDIDATE_MODE=off` turns it off. Everyone else is on the existing path.
+
+## Waiting on the owner
+- [ ] Side-by-side review (`kai-side-by-side-review.pdf` in Files): the owner's picks decide whether new Kai can go wider and calibrate the judge.
+- [ ] Signed-in check: the owner sends a few messages in the preview on the admin account; then confirm from the preview network log (`kaiVersion: "candidate"`) and the function logs. Not yet exercised by anyone.
+
+## Open, can proceed after the signed-in check
+- [ ] Load profile facts on the server from the saved profile instead of accepting them (as validated data) from the browser. Needs the profile mapping in `src/utils/personContext.ts` ported and the active partner profile id sent with the message.
+- [ ] Clean up the remaining 6 rule breaks in the new instructions (one-question 2, partner-name 2, short-discovery 2).
+- [ ] Memory: summaries off the member's monthly count, one summary per conversation using the real conversation id, find why pattern detection stores nothing.
+- [ ] Streaming replies and on-voice error messages.
+- [ ] Turn new Kai on for everyone (owner's decision after the items above).
+
+## Held
+- [ ] Deleting older saved summaries: needs separate approval.
+- [ ] Visual refresh: parked.

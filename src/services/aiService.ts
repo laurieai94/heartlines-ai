@@ -26,7 +26,9 @@ export class AIService {
   async generateResponse(
     userMessage: string,
     systemPrompt: string | { staticPrompt: string; userContext: string },
-    conversationHistory: ChatMessage[] = []
+    conversationHistory: ChatMessage[] = [],
+    // Structured facts for the server-built instructions. Data only; the server ignores them for accounts on the existing path.
+    facts?: { profileFacts?: unknown; memory?: string }
   ): Promise<string> {
     console.log('Making request to Supabase Edge Function...');
     
@@ -52,7 +54,7 @@ export class AIService {
           };
       
       const { data, error } = await supabase.functions.invoke('anthropic-chat', {
-        body
+        body: { ...body, profileFacts: facts?.profileFacts, memory: facts?.memory }
       });
 
       // Check for limit_reached error in the response data (402 returns data, not error)
