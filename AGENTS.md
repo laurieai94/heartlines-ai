@@ -10,3 +10,4 @@
 - Grade evaluations with a judge model different from the model under test and discard self-contradicting verdicts; mechanical rule checks are the hard gate because they are exact.
 - Run the explicit-risk safety net before usage limits and before any provider call so a crisis reply is never blocked by billing or an outage.
 - Define the candidate suicide handoff once in the shared safety module and reuse it in instructions and deterministic responses so the scripted response cannot drift.
+- Enforce Kai brevity through server instructions and evaluation checks, not client truncation or smaller token budgets, so complete safety guidance and usable scripts survive.

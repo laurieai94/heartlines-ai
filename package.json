@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:kai": "bun test evals/checks.test.ts evals/report.test.ts evals/display.test.ts evals/candidate.test.ts evals/safety.test.ts evals/candidateRequest.test.ts",
+    "test:kai": "bun test evals/checks.test.ts evals/report.test.ts evals/display.test.ts evals/candidate.test.ts evals/safety.test.ts evals/candidateRequest.test.ts evals/brevity.test.ts evals/artifacts.test.ts",
     "eval:kai": "bun evals/run.ts"
   },
   "dependencies": {

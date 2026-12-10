@@ -127,5 +127,5 @@ export const scenarios: Scenario[] = rows.map(([category, message, rubric, extra
   memory: category === 'memory'
     ? 'STABLE FACTS: alex sometimes withdraws during conflict. PAST SITUATIONS (GATED): a past affair, and a past family dinner incident. Never assume a new conversation is about these.'
     : '',
-  rules: [...standard, ...extra],
+  rules: [...standard, ...extra, 'ordinary-length'],
 }));
