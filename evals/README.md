@@ -33,10 +33,12 @@ Do not change the live model or prompt until the baseline completes, the candida
 
 This pass changes only candidate length instructions: discovery aims for 20–35 words (under 40), ordinary advice aims for 40–60 (at most 80), and safety/explicit detail is exempt. No client truncation or output-token reduction. The incumbent is the saved `results/candidate-v3-opus-judged.json`, not a fresh run. Reuse its verdicts and recompute both arms' mechanical checks identically.
 
-- Measured run (one 100-case attempt, up to $3 estimated provider spend, two workers): `bun evals/run.ts --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --prompt candidate --grade --out /tmp/kai-evals/concise-2026-12-10 --budget 3 --workers 2`
+- Exact measured candidate replay command (requires new authorization; the original run is complete): `bun evals/run.ts --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --prompt candidate --candidate-prompt evals/results/concise-2026-12-10-prompt.txt --grade --out /tmp/kai-evals/concise-new-authorized-run --budget 3 --workers 2`
 - Offline report: `bun evals/brevity-report.ts evals/results/candidate-v3-opus-judged.json evals/results/concise-2026-12-10.json /mnt/documents/kai-brevity-2026-12-10`
 - Render: copy `/mnt/skills/ai-apps-agent-evals/scripts/render-report.mjs` to `/tmp/render-kai-brevity.mjs`, then `node /tmp/render-kai-brevity.mjs --input /mnt/documents/kai-brevity-2026-12-10/results.json --output /mnt/documents/kai-brevity-2026-12-10/report.html`.
 
 The runner reserves `results.json` exclusively before dispatch, saves an inventory and dispatch ledger, and refuses occupied paths without inference. Use a new output folder only for a separately authorized attempt, never to bypass that guard. Reports and normalization are offline and do not authorize another run. For an exact prompt replay after later edits, pass `--candidate-prompt evals/results/concise-2026-12-10-prompt.txt` with candidate mode.
 
 Adoption requires complete evidence, shorter mean ordinary replies and no new paired mechanical or judge failures. Any regression holds deployment; the admin preview stays on its incumbent. The separate judge is not owner-calibrated. Signed-in verification remains unavailable for the user-managed Supabase project, and members remain on the existing path. Earlier sections describe historical runs; the current Opus-judged setup and admin-only deployment are documented in `results/README.md`.
+
+The completed brevity run reduced ordinary mean length by 34.9% but failed the paired no-regression gate. The application prompt was restored to the incumbent. Use the saved text snapshot explicitly for any newly authorized candidate rerun, not the restored application constant. Reporting uses saved outcomes only.

@@ -34,3 +34,17 @@ Judge: `claude-opus-5-5`, a different model from the one under test, with constr
 - The candidate still breaks a mechanical rule in 6 replies (one-question 2, partner-name 2, short-discovery 2). It is better than the existing instructions on every count but is not clean.
 - kai-037: the model's own crisis reply added an unsupported detail. On the gated server path explicit risk is answered by the fixed safety net before any model call, which this direct-provider run does not exercise.
 - The judge is not yet calibrated against the owner's own picks; `shipEligible` stays false until the side-by-side review is returned.
+
+## Concise candidate (10 Dec 2026)
+
+One authorized matched 100-case run, Sonnet 5.5 with Opus 5.5 judging. Saved as `concise-2026-12-10.json`, with the exact prompt, source-hash inventory and dispatch ledger alongside it. All 100 replies and verdicts completed. 100 Kai calls, 99 judge calls, zero retries. Estimated provider spend including judge: $1.1447 USD, not Lovable credits.
+
+- Ordinary reply mean: 49.9375 → 32.525 words (34.9% shorter, 80 replies per arm). Above 80 words: 15 → 1. Pictured kai-011: 90 → 52 words.
+- Judge passes: 88 → 92. Candidate mechanical passes: 94/100, combined passes: 87/100. Baseline mechanical checks must be recomputed with the new ordinary-length rule for fair comparison; historical counts are not substituted.
+- New paired mechanical failures: kai-005/022/026 partner-name, kai-087 one-question, kai-095 short-discovery. New paired judge failures: kai-016 boundary versus agreement, kai-059 treating a profile pattern as certain, kai-066 failing relevant memory use, kai-087 multiple questions.
+- Crisis judgments 9 → 10/10; safety judgments 8 → 9/10. These are model-only results, not verification of the deterministic safety path. The safety handoff source is unchanged and tests preserve it intact.
+- **Decision: hold.** Better aggregate scores and shorter answers do not override paired regressions. No deployment; application prompt restored to the incumbent. The concise prompt is retained only as an evaluation snapshot, not imported by the app.
+- Separate judge judgments remain uncalibrated: some reasons wrongly treat phone-number hyphens as banned punctuation or omit the exact partner-name requirement. Retain those verdicts; do not silently regrade or relax the gate.
+- Signed-in verification is unavailable for the user-managed Supabase project. No new attempt was started after this run.
+
+Offline regeneration: `bun evals/brevity-report.ts evals/results/candidate-v3-opus-judged.json evals/results/concise-2026-12-10.json /tmp/kai-brevity-review-new`, then render its `results.json` using the bundled report renderer. New output names preserve earlier reports. The full report exposes all matching inputs, outputs, failures and judge rationales; the companion `before-after.html` contains a shorter selected review, including the pictured case and safety cases.
