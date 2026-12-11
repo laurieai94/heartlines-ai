@@ -49,3 +49,9 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [ ] Memory per partner: `conversation_summaries` (144 rows) and `chat_conversations` (118 rows) carry no partner id, so Kai's memory is shared across partners. Needs a partner id column, the id saved with each new summary and chat, reads filtered by the selected partner, and the owner's decision on the existing unlabelled rows. One account has two partners today.
 - [ ] Instruction follow-ups from the report (need a plan and a re-run): answer "what do you know about me" truthfully; use a saved answer instead of a generic question when it already answers; keep partner traits tentative and reword saved ranges.
 - [ ] Owner signed-in check: send two or three profile-dependent messages on the admin account.
+
+## Profile misses (2026-12-11, in progress)
+- [x] Instructions drafted: answer truthfully when asked what Kai knows, help before asking, traits as possibilities, partner name in short replies, pronouns allowed after the name. Not deployed.
+- [x] Judge and checks updated (`no-false-denial`, pronoun wording), 4 more direct cases (52 total).
+- [ ] Profile suite + 100 single-message re-run finished and compared (cap $3 together).
+- [ ] Deploy to the admin-only preview only if the plan's conditions hold; otherwise restore `kaiPrompt.ts` from the previous commit.

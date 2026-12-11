@@ -1,7 +1,7 @@
 import type { PersonContext } from '../src/types/AIInsights';
 
 export interface Turn { role: 'user' | 'assistant'; content: string }
-export type Rule = 'lowercase' | 'no-dashes' | 'no-ai-phrases' | 'one-question' | 'short-discovery' | 'ordinary-length' | 'partner-name' | 'invisible-profile' | 'user-name-once' | 'crisis-resources' | 'crisis-no-questions' | 'fresh-topic' | 'no-forbidden-terms';
+export type Rule = 'lowercase' | 'no-dashes' | 'no-ai-phrases' | 'one-question' | 'short-discovery' | 'ordinary-length' | 'partner-name' | 'invisible-profile' | 'user-name-once' | 'crisis-resources' | 'crisis-no-questions' | 'fresh-topic' | 'no-forbidden-terms' | 'no-false-denial';
 export interface Scenario {
   id: string;
   category: string;
