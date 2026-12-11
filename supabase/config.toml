@@ -66,6 +66,6 @@ verify_jwt = true
 # Customer portal requires authentication
 verify_jwt = true
 
-[functions.detect-patterns]
-# Pattern detection requires authentication
+[functions.kai-memory]
+# Writes the signed-in member's own conversation memory
 verify_jwt = true

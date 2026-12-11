@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { selectSummaries } from '@/utils/kaiMemory';
 
 export interface RelationshipPattern {
   id: string;
@@ -11,6 +12,7 @@ export interface RelationshipPattern {
   last_seen: string;
   context_snippets: string[];
   is_resolved: boolean;
+  partner_profile_id?: string | null;
 }
 
 export interface ConversationSummary {
@@ -19,6 +21,9 @@ export interface ConversationSummary {
   key_topics: string[];
   last_updated: string;
   conversation_count: number;
+  conversation_id?: string | null;
+  partner_profile_id?: string | null;
+  created_at?: string;
 }
 
 export interface CrossSessionMemory {
@@ -30,10 +35,11 @@ export interface CrossSessionMemory {
   }>;
 }
 
-export const useRelationshipPatterns = () => {
+/** Memory is kept per partner: pass the selected partner so nothing about one partner reaches a chat about another. */
+export const useRelationshipPatterns = (partnerProfileId?: string | null) => {
   const { user } = useAuth();
 
-  const { data: patterns = [], isLoading: patternsLoading } = useQuery({
+  const { data: allPatterns = [], isLoading: patternsLoading } = useQuery({
     queryKey: ['relationship_patterns', user?.id],
     queryFn: async () => {
       if (!user) return [];
@@ -44,7 +50,7 @@ export const useRelationshipPatterns = () => {
         .eq('user_id', user.id)
         .eq('is_resolved', false)
         .order('frequency', { ascending: false })
-        .limit(5);
+        .limit(60);
 
       if (error) throw error;
       return (data || []) as RelationshipPattern[];
@@ -53,7 +59,7 @@ export const useRelationshipPatterns = () => {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  const { data: summaries = [], isLoading: summariesLoading } = useQuery({
+  const { data: allSummaries = [], isLoading: summariesLoading } = useQuery({
     queryKey: ['conversation_summaries', user?.id],
     queryFn: async () => {
       if (!user) return [];
@@ -63,7 +69,7 @@ export const useRelationshipPatterns = () => {
         .select('*')
         .eq('user_id', user.id)
         .order('last_updated', { ascending: false })
-        .limit(3);
+        .limit(30);
 
       if (error) throw error;
       return (data || []) as ConversationSummary[];
@@ -71,6 +77,13 @@ export const useRelationshipPatterns = () => {
     enabled: !!user,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
+
+  // Only this partner's rows (plus rows saved before memories were labelled), one summary per conversation.
+  const patterns = allPatterns
+    .filter(p => !p.partner_profile_id || (!!partnerProfileId && p.partner_profile_id === partnerProfileId))
+    .slice(0, 5);
+  const keptSummaries = selectSummaries(allSummaries, partnerProfileId, null, 3);
+  const summaries = keptSummaries.map((s, i) => ({ id: String(i), summary_text: s.text, key_topics: s.topics, last_updated: `${s.date}T12:00:00Z`, conversation_count: 1 })) as ConversationSummary[];
 
   /**
    * Format cross-session memory into STABLE FACTS (always available) 

@@ -7,7 +7,6 @@ import { AICoachEngine } from './AICoachEngine';
 import { useConversationTopics } from '@/hooks/useConversationTopics';
 import { useOptimizedSubscription } from '@/hooks/useOptimizedSubscription';
 import { useRelationshipPatterns } from '@/hooks/useRelationshipPatterns';
-import { detectPatterns, generateConversationSummary } from '@/services/patternDetectionService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProgressiveAccess } from '@/hooks/useProgressiveAccess';
 import { MessageLimitError } from '@/services/aiService';
@@ -24,6 +23,8 @@ interface ChatMessageHandlerProps {
   profilesReady?: boolean;
   /** The selected partner. Kai's side reads that partner's saved answers itself. */
   partnerProfileId?: string | null;
+  /** The saved chat in progress, so Kai's memory of this same chat is not handed back to it as a past event. */
+  conversationId?: string | null;
 }
 
 export const useChatMessageHandler = ({
@@ -35,18 +36,19 @@ export const useChatMessageHandler = ({
   canInteract,
   isStartingNewConversation = false,
   profilesReady = true,
-  partnerProfileId = null
+  partnerProfileId = null,
+  conversationId = null
 }: ChatMessageHandlerProps) => {
   // Read through a ref so a message held during loading is sent with the answers that arrived meanwhile.
-  const latestProfiles = useRef({ profiles, demographicsData, ready: profilesReady, partnerProfileId });
-  latestProfiles.current = { profiles, demographicsData, ready: profilesReady, partnerProfileId };
+  const latestProfiles = useRef({ profiles, demographicsData, ready: profilesReady, partnerProfileId, conversationId });
+  latestProfiles.current = { profiles, demographicsData, ready: profilesReady, partnerProfileId, conversationId };
   const [pendingCount, setPendingCount] = useState(0);
   const loading = pendingCount > 0;
   const speakResponseRef = useRef<((text: string) => void) | null>(null);
   const messageIdCounter = useRef(Date.now());
   const { extractTopicsFromMessage, addOrUpdateTopic } = useConversationTopics();
   const { refresh: refreshSubscription } = useOptimizedSubscription();
-  const { formatCrossSessionMemory } = useRelationshipPatterns();
+  const { formatCrossSessionMemory } = useRelationshipPatterns(partnerProfileId);
   const { user } = useAuth();
   const { openUpgradeModal } = useProgressiveAccess();
 
@@ -91,7 +93,7 @@ export const useChatMessageHandler = ({
 
     try {
       await waitForProfiles(() => latestProfiles.current.ready);
-      const { profiles, demographicsData, partnerProfileId } = latestProfiles.current;
+      const { profiles, demographicsData, partnerProfileId, conversationId } = latestProfiles.current;
       const context = AICoachEngine.buildPersonContext(profiles, demographicsData);
       
       // Check if this is a debug request
@@ -108,7 +110,7 @@ export const useChatMessageHandler = ({
         ? `${crossSessionMemory}\n\n**THIS IS THE FIRST MESSAGE OF A NEW CONVERSATION. Treat as fresh topic. Do NOT assume this relates to past conversations unless user explicitly says so.**`
         : crossSessionMemory;
       
-      const aiResponse = await AICoachEngine.getAIResponse(userMessage, context, historySnapshot, customPrompt, memoryWithFlag, partnerProfileId);
+      const aiResponse = await AICoachEngine.getAIResponse(userMessage, context, historySnapshot, customPrompt, memoryWithFlag, partnerProfileId, isStartingNewConversation ? null : conversationId);
       
       const aiTopics = extractTopicsFromMessage(aiResponse);
       aiTopics.forEach(topic => addOrUpdateTopic(topic));
@@ -123,24 +125,7 @@ export const useChatMessageHandler = ({
       // Single batched update with deduplication
       setChatHistory(prev => deduplicateMessages([...prev, aiMessage]));
 
-      // Detect patterns and generate summaries in the background
-      if (user?.id) {
-        const allMessages = [...historySnapshot, aiMessage];
-        if (allMessages.length >= 5) {
-          const conversationId = allMessages[0]?.id?.toString() || crypto.randomUUID();
-          // Map messages to the format expected by pattern detection
-          const mappedMessages = allMessages.map(msg => ({
-            role: msg.type === 'user' ? 'user' as const : 'assistant' as const,
-            content: msg.content
-          }));
-          detectPatterns(conversationId, mappedMessages, user.id).catch(error =>
-            console.error('Failed to detect patterns:', error)
-          );
-          generateConversationSummary(conversationId, mappedMessages, user.id).catch(error =>
-            console.error('Failed to generate summary:', error)
-          );
-        }
-      }
+      // Memory is written once when the conversation ends (see utils/memorySync), not after every reply.
 
       // Refresh subscription data to update usage count
       try {

@@ -95,7 +95,8 @@ const AIChat = ({
     canInteract,
     isStartingNewConversation,
     profilesReady,
-    partnerProfileId
+    partnerProfileId,
+    conversationId: currentConversationId
   });
 
   // Handle new conversation

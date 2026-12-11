@@ -112,3 +112,10 @@ Deployment confirmed for `anthropic-chat` with source SHA-256 `0a5dbac2d16e90d1f
 ## Honest profile answer (2026-12-11)
 Prompt as run: `profile-honesty-2026-12-11-kaiPrompt.ts.txt` (before: `preview-prompt-before-profile-honesty-2026-12-11.kaiPrompt.ts.txt`). Compared with the deployed preview runs `profile-fixes*-2026-12-11.json`. Profile 56/56, 47 passed, $0.5705; single 100/100, 87 passed, $1.0675. Direct-provider runs; they do not exercise sign-in or the server profile read. New cases d9 to d12 pass. Gate not met: w4 partner-name break. Deployed to the owner preview at the owner's request as an override of the unmet gate; not a member release. Report: Files `kai-profile-honesty-2026-12-11/before-after.html`.
 
+
+## Memory rebuild, 2026-12-11
+- `memory-2026-12-11.json` (+ inventory, dispatch): 30 memory-use cases on the deployed preview instructions, Sonnet 5.5 with the Opus 5.5 judge, $0.35. 27 pass both gates. m11 and m20 fail the judge for two bundled questions; m28 failed only the new `no-invented-history` check on "can't tell you what you decided", a false positive fixed afterwards and not re-run.
+- `memory-write-first-2026-12-11.json`: first summary-quality run, before the writer instructions were tightened (rules 3/4, judge 0/4).
+- `memory-write-2026-12-11.json`: second run on the deployed writer instructions (rules 4/4, judge 2/4).
+- The 100 single-message cases were not re-run: instructions and model unchanged, and those cases do not use the new memory code.
+- Limits: synthetic members only; direct provider calls; the end-of-chat triggers in the browser are not covered by any run.

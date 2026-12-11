@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { ChatMessage, AIInsightsProps } from '@/types/AIInsights';
 import { AICoachEngine } from '../chat/AICoachEngine';
 import { useChatHistory } from '@/hooks/useChatHistory';
+import { useQueryClient } from '@tanstack/react-query';
+import { catchUpMemory, syncConversationMemory, MEMORY_IDLE_MS } from '@/utils/memorySync';
 import { useTemporaryProfile } from '@/hooks/useTemporaryProfile';
 import { usePersonalProfileData } from '@/hooks/usePersonalProfileData';
 import { usePartnerProfileData } from '@/hooks/usePartnerProfileData';
@@ -41,6 +43,32 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
     deleteConversation,
     saveConversation
   } = useChatHistory();
+
+  // Kai's memory is written once per conversation, when it ends: a new chat, a partner switch, opening another
+  // saved chat, leaving this page, or ten quiet minutes. A closed tab is caught up the next time the app opens.
+  const queryClient = useQueryClient();
+  const conversationIdRef = useRef<string | null>(null);
+  conversationIdRef.current = currentConversationId;
+  const rememberConversation = (conversationId: string | null) => {
+    void syncConversationMemory(conversationId).then(written => {
+      if (!written) return;
+      queryClient.invalidateQueries({ queryKey: ['conversation_summaries'] });
+      queryClient.invalidateQueries({ queryKey: ['relationship_patterns'] });
+    });
+  };
+  useEffect(() => {
+    void catchUpMemory().then(written => {
+      if (written) queryClient.invalidateQueries({ queryKey: ['conversation_summaries'] });
+    });
+    return () => { void syncConversationMemory(conversationIdRef.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!currentConversationId || chatHistory.length < 5) return;
+    const timer = setTimeout(() => rememberConversation(currentConversationId), MEMORY_IDLE_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatHistory.length, currentConversationId]);
 
   // Create unified profiles and demographics data
   const [unifiedProfiles, setUnifiedProfiles] = useState({ your: [], partner: [] });
@@ -104,6 +132,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
     
     // Give time for persistence to complete
     await new Promise(resolve => setTimeout(resolve, 150));
+    rememberConversation(conversationIdRef.current);
     
     // Now safe to clear
     sessionStorage.removeItem('current_chat');
@@ -169,6 +198,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
   };
 
   const handleLoadConversation = async (conversationId: string) => {
+    if (conversationIdRef.current && conversationIdRef.current !== conversationId) rememberConversation(conversationIdRef.current);
     const messages = await loadConversation(conversationId);
     setChatHistory(messages);
   };

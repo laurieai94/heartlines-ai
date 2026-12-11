@@ -13,7 +13,8 @@ export class AIResponseCoordinator {
     customPrompt?: string,
     useSplitPrompt: boolean = true,
     crossSessionMemory: string = '',
-    partnerProfileId?: string | null
+    partnerProfileId?: string | null,
+    conversationId?: string | null
   ): Promise<string> {
     try {
       // Build the conversational prompt
@@ -39,7 +40,7 @@ export class AIResponseCoordinator {
         })),
         // Always sent, also for "what do you know about me" style messages: on the server-owned path Kai answers
         // those from the same facts as any other message. Only answers that exist are sent.
-        { profileFacts: buildProfileFacts(context), memory: crossSessionMemory, partnerProfileId }
+        { profileFacts: buildProfileFacts(context), memory: crossSessionMemory, partnerProfileId, conversationId }
       );
 
       // The server owns response length and formatting. Local truncation can

@@ -126,6 +126,10 @@ export const useChatHistory = () => {
       // Prepare messages for storage
       const messagesForDB = JSON.stringify(messages);
 
+      // A chat belongs to the partner selected when it began; later saves leave that label alone.
+      const isNewConversation = !currentConversationId;
+      const partnerAtStart = isNewConversation ? sessionStorage.getItem('current_chat_partner') : null;
+
       const conversationData = {
         id: conversationId,
         user_id: user.id,
@@ -144,7 +148,8 @@ export const useChatHistory = () => {
           title: conversationData.title,
           messages: conversationData.messages,
           created_at: conversationData.created_at,
-          updated_at: conversationData.updated_at
+          updated_at: conversationData.updated_at,
+          ...(partnerAtStart ? { partner_profile_id: partnerAtStart } : {})
         }, { 
           onConflict: 'id',
           ignoreDuplicates: false 

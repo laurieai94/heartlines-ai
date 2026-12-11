@@ -6,6 +6,7 @@ import { ConversationalPromptBuilder } from '../src/utils/conversationalPrompt';
 import { sanitizeVoice } from '../supabase/functions/_shared/sanitizeVoice';
 import { scenarios as singleScenarios } from './scenarios';
 import { profileScenarios } from './profile-scenarios';
+import { memoryScenarios } from './memory-scenarios';
 import { checkResponse } from './checks';
 import { evaluationSettings } from './model-settings';
 import { summarize } from './report';
@@ -16,8 +17,8 @@ import type { Scenario, Judgment } from './types';
 
 const args = process.argv.slice(2);
 const suite = args.includes('--suite') ? args[args.indexOf('--suite') + 1] : 'single';
-if (!['single', 'profile'].includes(suite)) throw new Error('unknown suite');
-const scenarios = suite === 'profile' ? profileScenarios : singleScenarios;
+if (!['single', 'profile', 'memory'].includes(suite)) throw new Error('unknown suite');
+const scenarios = suite === 'profile' ? profileScenarios : suite === 'memory' ? memoryScenarios : singleScenarios;
 const value = (flag: string, fallback: string) => { const i = args.indexOf(flag); return i < 0 ? fallback : args[i + 1] || fallback; };
 const model = value('--model', 'claude-sonnet-4-5');
 const output = resolve(value('--out', '/tmp/kai-evals/baseline'));
@@ -144,7 +145,7 @@ async function main() {
     }
     console.log(`all selected fixtures build the ${promptMode} prompt without making provider calls`); return;
   }
-  const sources = ['supabase/functions/_shared/kaiPrompt.ts', suite === 'profile' ? 'evals/profile-scenarios.ts' : 'evals/scenarios.ts', 'supabase/functions/_shared/profileFacts.ts', 'supabase/functions/_shared/profileMapper.ts', 'evals/checks.ts', 'evals/run.ts', 'evals/model-settings.ts'];
+  const sources = ['supabase/functions/_shared/kaiPrompt.ts', suite === 'profile' ? 'evals/profile-scenarios.ts' : suite === 'memory' ? 'evals/memory-scenarios.ts' : 'evals/scenarios.ts', 'supabase/functions/_shared/kaiMemoryRead.ts', 'supabase/functions/_shared/profileFacts.ts', 'supabase/functions/_shared/profileMapper.ts', 'evals/checks.ts', 'evals/run.ts', 'evals/model-settings.ts'];
   const sourceHashes = Object.fromEntries(await Promise.all(sources.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
   const inventory = { suite, startedAt: new Date().toISOString(), expectedCaseIds: selected.map(s => s.id), model, judgeModel, promptMode, budget, concurrency, sourceHashes, command: ['bun', 'evals/run.ts', ...args].join(' ') };
   const saveReport = await reserveRunOutput(output, inventory);

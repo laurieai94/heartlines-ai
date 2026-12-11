@@ -63,3 +63,8 @@ Before/after: `bun evals/conversation-compare.ts <before.json> <after.json> <sin
 - `bun evals/run.ts --suite profile --prompt candidate --grade --model <kai> --judge-model <judge> --out <dir> --budget 3`: 48 synthetic cases in the saved shape. Groups: same message with one answer changed (pairs), irrelevant change (controls), two partners, thin or empty profile, stale profile, known weak spot, asked directly.
 - `bun evals/profile-report.ts <results.json> <trace.json> <out.html> [findings.json]`: offline report with pairs side by side.
 - Layer: direct provider with the preview instructions. It does not exercise sign-in, the saved rows of any real account, partner switching in the app, or memory storage.
+
+## Memory
+- `bun evals/run.ts --suite memory --prompt candidate --grade --model <kai> --judge-model <judge> --out <dir> --budget 2`: 30 synthetic cases whose saved memory rows pass through `selectMemory` and `formatMemoryForKai`. Groups: recall when named, silent when unrelated, lasting facts used quietly, two partners, correction wins, no memory.
+- `bun evals/memory-write-run.ts --out <dir> --budget 0.6`: 4 synthetic chats through the memory writer's instructions, with exact checks (length, lowercase, fact cap, safety disclosure kept out, in-chat instruction ignored, known fact reused) and a judge. Direct provider only; it does not exercise the `kai-memory` function, sign-in or the database.
+- `bun evals/memory-report.ts <memory results> <write results> <out.html>`: offline report.

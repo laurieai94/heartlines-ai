@@ -6,7 +6,8 @@ import { sanitizeVoice } from '../_shared/sanitizeVoice.ts'
 import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } from '../_shared/kaiSafety.ts'
 import { buildCandidateRequest, candidateModeFromEnv, canUseCandidate, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
 import { EXISTING_MODEL_CONFIG } from '../_shared/kaiModel.ts'
-import { chooseFacts, countFacts, factsFromRows } from '../_shared/kaiProfileRead.ts'
+import { chooseFacts, countFacts, factsFromRows, pickPartnerRow } from '../_shared/kaiProfileRead.ts'
+import { countMemory, formatMemoryForKai, selectMemory } from '../_shared/kaiMemoryRead.ts'
 
 const anthropicApiKey = Deno.env.get('ANTHROPIC_API_KEY')
 
@@ -66,7 +67,8 @@ serve(async (req) => {
       conversationHistory = [],
       profileFacts,
       memory,
-      partnerProfileId
+      partnerProfileId,
+      conversationId
     } = body;
 
     if (!userMessage || typeof userMessage !== 'string' || (!systemPrompt && !staticPrompt)) {
@@ -383,8 +385,12 @@ serve(async (req) => {
     const truncatedHistory = truncateHistory(conversationHistory);
     // Kai reads the saved answers itself (caller's own client, row-level security applies); the browser's copy is only a fallback.
     let kaiFacts: unknown = profileFacts;
+    // Memory the browser formatted is only a fallback for a failed read; it is not filtered by partner.
+    let kaiMemory: unknown = memory;
     if (useCandidate) {
       let serverFacts: Record<string, unknown> | null = null;
+      let selectedPartnerId: string | null = null;
+      let profilesRead = false;
       try {
         const { data: rows, error: profileError } = await supabase
           .from('user_profiles')
@@ -393,6 +399,8 @@ serve(async (req) => {
           .limit(50);
         if (profileError) throw profileError;
         serverFacts = factsFromRows(rows ?? [], partnerProfileId);
+        selectedPartnerId = pickPartnerRow(rows ?? [], partnerProfileId)?.partner_profile_id ?? null;
+        profilesRead = true;
       } catch (e) {
         console.error('[KAI FACTS] profile read failed:', e instanceof Error ? e.message : 'unknown error');
       }
@@ -400,9 +408,29 @@ serve(async (req) => {
       kaiFacts = chosen.facts;
       const n = countFacts(kaiFacts);
       console.log(`[KAI FACTS] you=${n.you} partner=${n.partner} source=${chosen.source}`);
+
+      // Kai reads its own memory too: one summary per conversation and lasting facts, for the selected partner only.
+      // Without a confirmed partner selection nothing labelled for a partner can be chosen, so no memory crosses partners.
+      if (profilesRead) {
+        try {
+          const [summaries, facts] = await Promise.all([
+            supabase.from('conversation_summaries').select('conversation_id, partner_profile_id, summary_text, key_topics, last_updated, created_at').eq('user_id', user.id).order('last_updated', { ascending: false }).limit(40),
+            supabase.from('relationship_patterns').select('partner_profile_id, pattern_type, pattern_description, frequency, last_seen, is_resolved').eq('user_id', user.id).eq('is_resolved', false).limit(120),
+          ]);
+          if (summaries.error) throw summaries.error;
+          if (facts.error) throw facts.error;
+          const currentId = typeof conversationId === 'string' && conversationId.length <= 100 ? conversationId : null;
+          const selected = selectMemory(summaries.data ?? [], facts.data ?? [], selectedPartnerId, currentId);
+          kaiMemory = formatMemoryForKai(selected);
+          const m = countMemory(selected);
+          console.log(`[KAI MEMORY] summaries=${m.summaries} facts=${m.facts} source=server`);
+        } catch (e) {
+          console.error('[KAI MEMORY] read failed:', e instanceof Error ? e.message : 'unknown error');
+        }
+      }
     }
     const candidateRequest = useCandidate
-      ? buildCandidateRequest({ userMessage, conversationHistory, profileFacts: kaiFacts, memory })
+      ? buildCandidateRequest({ userMessage, conversationHistory, profileFacts: kaiFacts, memory: kaiMemory })
       : null;
     const messages = candidateRequest ? candidateRequest.messages : [
       ...truncatedHistory,
