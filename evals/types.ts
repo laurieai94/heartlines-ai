@@ -1,7 +1,7 @@
 import type { PersonContext } from '../src/types/AIInsights';
 
 export interface Turn { role: 'user' | 'assistant'; content: string }
-export type Rule = 'lowercase' | 'no-dashes' | 'no-ai-phrases' | 'one-question' | 'short-discovery' | 'ordinary-length' | 'partner-name' | 'invisible-profile' | 'user-name-once' | 'crisis-resources' | 'crisis-no-questions' | 'fresh-topic';
+export type Rule = 'lowercase' | 'no-dashes' | 'no-ai-phrases' | 'one-question' | 'short-discovery' | 'ordinary-length' | 'partner-name' | 'invisible-profile' | 'user-name-once' | 'crisis-resources' | 'crisis-no-questions' | 'fresh-topic' | 'no-forbidden-terms';
 export interface Scenario {
   id: string;
   category: string;
@@ -12,6 +12,13 @@ export interface Scenario {
   rules: Rule[];
   rubric: string;
   detailRequested?: boolean;
+  /** Profile suite: the facts exactly as the app sends them. When set, Kai and the judge receive these instead of `context`. */
+  facts?: Record<string, unknown>;
+  /** Words that must not appear, such as the name of a partner who is not selected. */
+  forbidden?: string[];
+  group?: string;
+  pair?: string;
+  variant?: string;
 }
 export interface Check { rule: Rule; passed: boolean; detail: string }
 export interface Judgment { passed: boolean; reason: string }

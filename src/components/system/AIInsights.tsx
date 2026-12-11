@@ -86,9 +86,6 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
       partner: hasPartnerData ? mergedPartnerData : null
     };
 
-    console.log('[AIInsights] Partner data updated for profile:', activePartnerProfileId, 
-      'Partner name:', mergedPartnerData?.partnerName || 'unknown');
-
     setUnifiedProfiles(newUnifiedProfiles);
     setUnifiedDemographics(newUnifiedDemographics);
   }, [personalProfileData, partnerProfileData, personalDataReady, partnerDataLoading, 
@@ -115,6 +112,17 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
     // Reset the flag after a brief delay to allow first message to use empty history
     setTimeout(() => setIsStartingNewConversation(false), 500);
   };
+
+  // A chat belongs to the partner who was selected when it began. Selecting a different partner starts a
+  // fresh chat, so earlier messages about one partner are never sent to Kai alongside another partner's details.
+  useEffect(() => {
+    if (!activePartnerProfileId) return;
+    const key = 'current_chat_partner';
+    const previous = sessionStorage.getItem(key);
+    sessionStorage.setItem(key, activePartnerProfileId);
+    if (previous && previous !== activePartnerProfileId) void handleNewConversation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePartnerProfileId]);
 
   const handleCloseStarters = () => {
     // Don't hide starters if chat is empty - they'll still show due to shouldShowStarters logic

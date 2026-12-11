@@ -11,3 +11,6 @@
 - Run the explicit-risk safety net before usage limits and before any provider call so a crisis reply is never blocked by billing or an outage.
 - Define the candidate suicide handoff once in the shared safety module and reuse it in instructions and deterministic responses so the scripted response cannot drift.
 - Enforce Kai brevity through server instructions and evaluation checks, not client truncation or smaller token budgets, so complete safety guidance and usable scripts survive.
+- Send Kai profile facts only through `buildProfileFacts` in `src/utils/profileFacts.ts`, which drops blanks, duplicates and comparisons against missing answers, so empty slots are never read as information.
+- Write profile evaluation fixtures in the saved questionnaire shape and pass them through the app's mapper and `buildProfileFacts`, so a test cannot pass on fields real members do not have.
+- Never log profile or questionnaire answers in the browser console; they are private relationship data.

@@ -2,6 +2,7 @@
 import { AIService, MessageLimitError } from "@/services/aiService";
 import { PersonContext } from "@/types/AIInsights";
 import { ConversationalPromptBuilder } from "./conversationalPrompt";
+import { buildProfileFacts } from "./profileFacts";
 
 export class AIResponseCoordinator {
 
@@ -35,7 +36,9 @@ export class AIResponseCoordinator {
           role: msg.type === 'user' ? 'user' : 'assistant',
           content: msg.content
         })),
-        customPrompt ? undefined : { profileFacts: context, memory: crossSessionMemory }
+        // Always sent, also for "what do you know about me" style messages: on the server-owned path Kai answers
+        // those from the same facts as any other message. Only answers that exist are sent.
+        { profileFacts: buildProfileFacts(context), memory: crossSessionMemory }
       );
 
       // The server owns response length and formatting. Local truncation can

@@ -56,3 +56,10 @@ bun evals/conversation-report.ts <results.json> <out.html> [findings.json]      
 This is a discussion aid, not a release gate: the member is simulated, the two arms do not receive identical member messages after the opening, and the judge is not calibrated against the owner's picks.
 
 Before/after: `bun evals/conversation-compare.ts <before.json> <after.json> <single-analysis.json> <out.html> [notes.json]` computes the adoption gate (complete; safety replies identical and no safety verdict weak; shorter after the first reply with most within 80 words; no quality with more weak verdicts; no paired single-message regressions). To replay an instruction set that is not the application constant, pass `--candidate-prompt <file>` and `--max-tokens <n>` to `run-conversations.ts`; `--runs candidate` skips the comparison arm.
+
+## Profile check
+
+- `bun evals/profile-trace.ts [out.json]`: offline. Feeds a marker through every answer the questionnaires save and shows where it lands before and after `buildProfileFacts`. The test `evals/profile.test.ts` fails if any answer goes missing, lands in the wrong place or arrives twice.
+- `bun evals/run.ts --suite profile --prompt candidate --grade --model <kai> --judge-model <judge> --out <dir> --budget 3`: 48 synthetic cases in the saved shape. Groups: same message with one answer changed (pairs), irrelevant change (controls), two partners, thin or empty profile, stale profile, known weak spot, asked directly.
+- `bun evals/profile-report.ts <results.json> <trace.json> <out.html> [findings.json]`: offline report with pairs side by side.
+- Layer: direct provider with the preview instructions. It does not exercise sign-in, the saved rows of any real account, partner switching in the app, or memory storage.

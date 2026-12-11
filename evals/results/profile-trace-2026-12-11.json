@@ -1,0 +1,435 @@
+{
+  "rows": [
+    {
+      "key": "name",
+      "side": "you",
+      "before": [
+        "yourTraits.name"
+      ],
+      "after": [
+        "yourTraits.name"
+      ],
+      "expected": "yourTraits.name",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "age",
+      "side": "you",
+      "before": [
+        "yourTraits.age"
+      ],
+      "after": [
+        "yourTraits.age"
+      ],
+      "expected": "yourTraits.age",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "gender",
+      "side": "you",
+      "before": [
+        "yourTraits.genderIdentity"
+      ],
+      "after": [
+        "yourTraits.genderIdentity"
+      ],
+      "expected": "yourTraits.genderIdentity",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "orientation",
+      "side": "you",
+      "before": [
+        "yourTraits.sexualOrientation"
+      ],
+      "after": [
+        "yourTraits.sexualOrientation"
+      ],
+      "expected": "yourTraits.sexualOrientation",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "pronouns",
+      "side": "you",
+      "before": [
+        "yourTraits.pronouns"
+      ],
+      "after": [
+        "yourTraits.pronouns"
+      ],
+      "expected": "yourTraits.pronouns",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "relationshipStatus",
+      "side": "you",
+      "before": [
+        "yourTraits.datingContext"
+      ],
+      "after": [
+        "relationship.status"
+      ],
+      "expected": "relationship.status",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "relationshipLength",
+      "side": "you",
+      "before": [
+        "relationship.length",
+        "yourTraits.relationshipLength"
+      ],
+      "after": [
+        "relationship.length"
+      ],
+      "expected": "relationship.length",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "talkingDuration",
+      "side": "you",
+      "before": [
+        "yourTraits.talkingDuration"
+      ],
+      "after": [
+        "yourTraits.talkingDuration"
+      ],
+      "expected": "yourTraits.talkingDuration",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "talkingDescription",
+      "side": "you",
+      "before": [
+        "yourTraits.talkingDescription"
+      ],
+      "after": [
+        "yourTraits.talkingDescription"
+      ],
+      "expected": "yourTraits.talkingDescription",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "talkingChallenges",
+      "side": "you",
+      "before": [
+        "yourTraits.talkingChallenges"
+      ],
+      "after": [
+        "yourTraits.talkingChallenges"
+      ],
+      "expected": "yourTraits.talkingChallenges",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "relationshipChallenges",
+      "side": "you",
+      "before": [
+        "yourTraits.growthAreas",
+        "yourTraits.relationshipChallenges"
+      ],
+      "after": [
+        "yourTraits.relationshipChallenges"
+      ],
+      "expected": "yourTraits.relationshipChallenges",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "relationshipWorking",
+      "side": "you",
+      "before": [
+        "yourTraits.strengths",
+        "yourTraits.relationshipWorking"
+      ],
+      "after": [
+        "yourTraits.relationshipWorking"
+      ],
+      "expected": "yourTraits.relationshipWorking",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "datingChallenges",
+      "side": "you",
+      "before": [
+        "yourTraits.datingChallenges"
+      ],
+      "after": [
+        "yourTraits.datingChallenges"
+      ],
+      "expected": "yourTraits.datingChallenges",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "separationSituation",
+      "side": "you",
+      "before": [
+        "yourTraits.separationSituation"
+      ],
+      "after": [
+        "yourTraits.separationSituation"
+      ],
+      "expected": "yourTraits.separationSituation",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "datingReadiness",
+      "side": "you",
+      "before": [
+        "yourTraits.datingReadiness"
+      ],
+      "after": [
+        "yourTraits.datingReadiness"
+      ],
+      "expected": "yourTraits.datingReadiness",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "timeSinceLoss",
+      "side": "you",
+      "before": [
+        "yourTraits.timeSinceLoss"
+      ],
+      "after": [
+        "yourTraits.timeSinceLoss"
+      ],
+      "expected": "yourTraits.timeSinceLoss",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "grievingProcess",
+      "side": "you",
+      "before": [
+        "yourTraits.grievingProcess"
+      ],
+      "after": [
+        "yourTraits.grievingProcess"
+      ],
+      "expected": "yourTraits.grievingProcess",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "stressResponse",
+      "side": "you",
+      "before": [
+        "yourTraits.stressResponse"
+      ],
+      "after": [
+        "yourTraits.stressResponse"
+      ],
+      "expected": "yourTraits.stressResponse",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "conflictStyle",
+      "side": "you",
+      "before": [
+        "yourTraits.conflictStyle"
+      ],
+      "after": [
+        "yourTraits.conflictStyle"
+      ],
+      "expected": "yourTraits.conflictStyle",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "loveLanguage",
+      "side": "you",
+      "before": [
+        "yourTraits.loveLanguages"
+      ],
+      "after": [
+        "yourTraits.loveLanguages"
+      ],
+      "expected": "yourTraits.loveLanguages",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "heartbreakBetrayal",
+      "side": "you",
+      "before": [
+        "yourTraits.heartbreakBetrayal"
+      ],
+      "after": [
+        "yourTraits.heartbreakBetrayal"
+      ],
+      "expected": "yourTraits.heartbreakBetrayal",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "familyStructure",
+      "side": "you",
+      "before": [
+        "yourTraits.familyDynamics",
+        "yourTraits.familyBackground.situation",
+        "yourTraits.familyStructure"
+      ],
+      "after": [
+        "yourTraits.familyStructure"
+      ],
+      "expected": "yourTraits.familyStructure",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "attachmentStyle",
+      "side": "you",
+      "before": [
+        "yourTraits.attachmentStyle"
+      ],
+      "after": [
+        "yourTraits.attachmentStyle"
+      ],
+      "expected": "yourTraits.attachmentStyle",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerName",
+      "side": "partner",
+      "before": [
+        "partnerTraits.name"
+      ],
+      "after": [
+        "partnerTraits.name"
+      ],
+      "expected": "partnerTraits.name",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerPronouns",
+      "side": "partner",
+      "before": [
+        "partnerTraits.pronouns"
+      ],
+      "after": [
+        "partnerTraits.pronouns"
+      ],
+      "expected": "partnerTraits.pronouns",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerAge",
+      "side": "partner",
+      "before": [
+        "partnerTraits.age"
+      ],
+      "after": [
+        "partnerTraits.age"
+      ],
+      "expected": "partnerTraits.age",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerOrientation",
+      "side": "partner",
+      "before": [
+        "partnerTraits.sexualOrientation"
+      ],
+      "after": [
+        "partnerTraits.sexualOrientation"
+      ],
+      "expected": "partnerTraits.sexualOrientation",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerGender",
+      "side": "partner",
+      "before": [
+        "partnerTraits.genderIdentity"
+      ],
+      "after": [
+        "partnerTraits.genderIdentity"
+      ],
+      "expected": "partnerTraits.genderIdentity",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerLoveLanguage",
+      "side": "partner",
+      "before": [
+        "partnerTraits.loveLanguages"
+      ],
+      "after": [
+        "partnerTraits.loveLanguages"
+      ],
+      "expected": "partnerTraits.loveLanguages",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerConflictStyle",
+      "side": "partner",
+      "before": [
+        "partnerTraits.conflictStyle"
+      ],
+      "after": [
+        "partnerTraits.conflictStyle"
+      ],
+      "expected": "partnerTraits.conflictStyle",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerCommunicationResponse",
+      "side": "partner",
+      "before": [
+        "partnerTraits.communicationResponse"
+      ],
+      "after": [
+        "partnerTraits.communicationResponse"
+      ],
+      "expected": "partnerTraits.communicationResponse",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerSelfAwareness",
+      "side": "partner",
+      "before": [
+        "partnerTraits.selfAwareness"
+      ],
+      "after": [
+        "partnerTraits.selfAwareness"
+      ],
+      "expected": "partnerTraits.selfAwareness",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerHeartbreakBetrayal",
+      "side": "partner",
+      "before": [
+        "partnerTraits.heartbreakBetrayal"
+      ],
+      "after": [
+        "partnerTraits.heartbreakBetrayal"
+      ],
+      "expected": "partnerTraits.heartbreakBetrayal",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerFamilyStructure",
+      "side": "partner",
+      "before": [
+        "partnerTraits.familyDynamics",
+        "partnerTraits.familyBackground.situation",
+        "partnerTraits.familyStructure"
+      ],
+      "after": [
+        "partnerTraits.familyStructure"
+      ],
+      "expected": "partnerTraits.familyStructure",
+      "verdict": "arrives correctly"
+    },
+    {
+      "key": "partnerAttachmentStyle",
+      "side": "partner",
+      "before": [
+        "partnerTraits.attachmentStyle"
+      ],
+      "after": [
+        "partnerTraits.attachmentStyle"
+      ],
+      "expected": "partnerTraits.attachmentStyle",
+      "verdict": "arrives correctly"
+    }
+  ],
+  "slotsBefore": 77,
+  "slotsAfter": 10,
+  "charsBefore": 1479,
+  "charsAfter": 620
+}

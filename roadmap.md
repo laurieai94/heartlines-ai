@@ -41,3 +41,11 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 ## Held
 - [ ] Deleting older saved summaries: needs separate approval.
 - [ ] Visual refresh: parked.
+
+## Profile check (plan: `.lovable/plan/kai-profile-check-2026-12-11.md`)
+- [x] Trace: all 35 saved answers reach Kai (`evals/profile-trace.ts`, guarded by `evals/profile.test.ts`). Fixed: relationship status sent as length; 4 answers sent 2 to 3 times; 77 mostly blank slots for a thin profile now 10 (`src/utils/profileFacts.ts`); "what do you know about me" on the preview path now carries profile facts; profile answers removed from browser console logs.
+- [x] Profile-use run: 48 synthetic cases in the saved shape, 48 Kai / 48 judge calls, zero retries, $0.51. Rules clean 40, judge pass 31, both 27. Results in `evals/results/profile-2026-12-11*`; report in Files (`kai-profile-check-2026-12-11/report.html`). Instructions and model unchanged.
+- [x] Owner decision (2026-12-11): chat and memory separate per partner. Done: selecting a different partner starts a fresh chat (`AIInsights.tsx`). Not verified signed in.
+- [ ] Memory per partner: `conversation_summaries` (144 rows) and `chat_conversations` (118 rows) carry no partner id, so Kai's memory is shared across partners. Needs a partner id column, the id saved with each new summary and chat, reads filtered by the selected partner, and the owner's decision on the existing unlabelled rows. One account has two partners today.
+- [ ] Instruction follow-ups from the report (need a plan and a re-run): answer "what do you know about me" truthfully; use a saved answer instead of a generic question when it already answers; keep partner traits tentative and reword saved ranges.
+- [ ] Owner signed-in check: send two or three profile-dependent messages on the admin account.

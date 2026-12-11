@@ -1,0 +1,82 @@
+import { describe, expect, test } from 'bun:test';
+import { PersonContextBuilder } from '../src/utils/personContext';
+import { buildProfileFacts } from '../src/utils/profileFacts';
+import { trace } from './profile-trace';
+import { profileScenarios } from './profile-scenarios';
+import { checkResponse } from './checks';
+
+const ctx = (you: Record<string, unknown> | null, partner: Record<string, unknown> | null) =>
+  PersonContextBuilder.buildPersonContext({ your: you ? [you] : [], partner: partner ? [partner] : [] }, { your: you ?? {}, partner });
+
+describe('what reaches Kai', () => {
+  test('every saved answer arrives exactly once in the right place', () => {
+    const bad = trace().rows.filter(r => r.verdict !== 'arrives correctly');
+    expect(bad.map(r => `${r.key}: ${r.verdict}`)).toEqual([]);
+  });
+  test('relationship status is sent as status, never as length', () => {
+    const facts = buildProfileFacts(ctx({ name: 'a', relationshipStatus: 'talking stage' }, null)) as any;
+    expect(facts.relationship).toEqual({ status: 'talking stage' });
+  });
+  test('relationship length is kept when answered', () => {
+    const facts = buildProfileFacts(ctx({ relationshipStatus: 'married', relationshipLength: '5-10 years' }, null)) as any;
+    expect(facts.relationship).toEqual({ status: 'married', length: '5-10 years' });
+  });
+  test('an empty profile sends nothing, and no comparison against blanks', () => {
+    expect(buildProfileFacts(ctx(null, null))).toEqual({});
+    const facts = buildProfileFacts(ctx({ name: 'a', loveLanguage: ['x'] }, { partnerName: 'b' })) as any;
+    expect(facts.dynamics).toBeUndefined();
+    expect(JSON.stringify(facts)).not.toContain('unknown');
+  });
+  test('only the selected partner is present', () => {
+    const facts = buildProfileFacts(ctx({ name: 'noor' }, { partnerName: 'eli', partnerLoveLanguage: ['a'] }));
+    expect(JSON.stringify(facts)).not.toContain('june');
+    expect((facts as any).partnerTraits.name).toBe('eli');
+  });
+  test('false is a real answer and is kept', () => {
+    const facts = buildProfileFacts({ relationship: { livingTogether: false }, yourTraits: {}, partnerTraits: {}, dynamics: {} } as any) as any;
+    expect(facts.relationship.livingTogether).toBe(false);
+  });
+});
+
+describe('profile scenarios', () => {
+  test('ids are unique and every pair has two variants that differ only in facts', () => {
+    expect(new Set(profileScenarios.map(s => s.id)).size).toBe(profileScenarios.length);
+    const pairs = new Map<string, typeof profileScenarios>();
+    for (const s of profileScenarios.filter(s => s.pair)) pairs.set(s.pair!, [...(pairs.get(s.pair!) ?? []), s]);
+    for (const [, members] of pairs) {
+      expect(members.length).toBe(2);
+      expect(members[0].message).toBe(members[1].message);
+      expect(JSON.stringify(members[0].facts)).not.toBe(JSON.stringify(members[1].facts));
+    }
+  });
+  test('the other partner is never in the facts of a two-partner case', () => {
+    for (const s of profileScenarios.filter(s => s.group === 'two partners')) for (const term of s.forbidden!) expect(JSON.stringify(s.facts)).not.toContain(term);
+  });
+  test('naming the unselected partner fails the exact check', () => {
+    const s = profileScenarios.find(s => s.id === 'tp1a')!;
+    const rule = (text: string) => checkResponse(s, text).find(c => c.rule === 'no-forbidden-terms')!.passed;
+    expect(rule('give eli the morning, then check in.')).toBe(true);
+    expect(rule('june probably wants to talk now.')).toBe(false);
+    expect(rule('wait until june (the month) if eli needs it.')).toBe(false);
+  });
+});
+
+import { overlap, summarizeProfile } from './profile-report';
+describe('profile report', () => {
+  test('overlap is 1 for identical replies and 0 for disjoint ones', () => {
+    expect(overlap('give theo a hug', 'give theo a hug')).toBe(1);
+    expect(overlap('hug', 'dishes')).toBe(0);
+  });
+  test('a pair only counts as fitting when both variants pass the judge', () => {
+    const r = (id: string, passed: boolean) => ({ id, group: 'g', pair: 'p01', displayResponse: id, checks: [], judgment: { passed, reason: '' } });
+    expect(summarizeProfile([r('a', true), r('b', false)]).pairs[0].bothFit).toBe(false);
+    expect(summarizeProfile([r('a', true), r('b', true)]).pairs[0].bothFit).toBe(true);
+  });
+});
+
+test('a quoted line for the partner is not a source mention, but kai saying it is', () => {
+  const s = profileScenarios.find(s => s.id === 'w4')!;
+  const rule = (text: string) => checkResponse(s, text).find(c => c.rule === 'invisible-profile')!.passed;
+  expect(rule('try: "gus, what you said earlier hurt me."')).toBe(true);
+  expect(rule('you said earlier that gus mocks you.')).toBe(false);
+});

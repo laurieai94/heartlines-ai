@@ -1,0 +1,38 @@
+{
+  "headline": "Every saved answer now reaches Kai once, under the right name. Kai uses the selected partner and takes corrections reliably. It is weaker at volunteering what it knows: it sometimes asks a generic question when a saved answer already points to the help, and when asked directly what it knows, it wrongly says it knows almost nothing.",
+  "reaches": [
+    "All 35 answers the two questionnaires save arrive. Before the fix, relationship status was sent in the slot for relationship length whenever length was unanswered, and four answers were sent two or three times under different names.",
+    "A typical profile (the nine answers most members have) went from 77 slots, mostly blank, to 10. Blank comparisons such as 'communication styles match' between two unanswered questions are no longer sent.",
+    "Only the selected partner is sent. In the six two-partner cases the other partner's name never appeared.",
+    "Asking 'what do you know about me?' on the preview now goes through the normal route with the same facts as any other message.",
+    "Profile answers are no longer written to the browser's hidden log.",
+    "Real members' profiles are thin: 7 personal and 4 partner profiles, most with five to nine answers. Earlier tests used richer made-up profiles (job, communication style) than the questions collect.",
+    "Not separated per partner today: the open chat and Kai's memory of past chats. Neither is labelled with a partner."
+  ],
+  "uses": [
+    "Tailoring works when Kai gives advice: touch versus practical help (p01), low-pressure versus direct (p03), reassurance up front versus plain wording (p08), early-stage versus established (p07), and correct pronouns (p10).",
+    "Irrelevant answers stay out: family background and past heartbreak never leaked into light requests (p11, p12).",
+    "Two partners: 6 of 6 used the selected partner's name and fitting traits. One reply asked two questions.",
+    "Stale profile: 4 of 4 went with what the member said today over the saved answer.",
+    "Thin or empty: 5 of 6 invented nothing. One reply implied history that was never given ('kit's still on your mind').",
+    "Misses when it should have used an answer: the love-language pair (p02) got a generic question both times; the anxious-partner variant (p05b) got the same reading as the avoidant one; a member who freezes on prepared lines (w2) still got a full line to say.",
+    "Asked directly, 3 of 4 failed: Kai said it knows 'mostly nothing' or 'only what you tell me here' while holding several answers, and hedged on a known relationship length. This is untrue to the member and the clearest thing to fix.",
+    "It sometimes states a partner trait as fact ('since touch is theo's thing') and once echoed a saved range word for word ('after 2 to 5 years together').",
+    "Not profile problems, but counted in the scores: the partner's name was missing in 6 short replies (the known slip), and the judge marked 3 otherwise good replies down only for using 'he' or 'she' after the name."
+  ],
+  "recommendations": [
+    { "title": "Tell Kai how to answer 'what do you know about me?'", "why": "It should share two or three true things in its own words and never claim to know nothing. 3 of 4 direct questions failed on this." },
+    { "title": "When a saved answer already answers the question, use it instead of asking", "why": "The love-language and anxious-partner cases show Kai falling back to a generic opener. One line in the instructions with an example should move this." },
+    { "title": "Keep partner traits tentative and turn saved ranges into natural words", "why": "'theo may feel closest through touch' instead of 'touch is theo's thing'; 'a few years in' instead of '2 to 5 years'." },
+    { "title": "Separate chat and memory per partner", "why": "Now approved by you. Needs past chats and memories labelled with the partner they were about." },
+    { "title": "Have the server read saved profiles itself", "why": "Today the app sends them and the server trusts the selection. Now that the mapping is proven and small, this is a contained change." }
+  ],
+  "limitations": [
+    "the signed-in app was not exercised; no real account's answers were read, only answer names and shapes",
+    "partner switching inside the app was checked by reading the code and the database layout, not by clicking through it",
+    "one automated run with one reply per case; a second run would differ in wording",
+    "several rubrics demand a specific tailoring; a sensible open question is marked as a miss under them",
+    "the judge applies 'use the partner's name instead of pronouns' strictly, which lowers scores for natural replies",
+    "one exact-rule failure (w4, invisible-profile) is a false alarm: the phrase sat inside a quoted line for the partner. the check has since been corrected"
+  ]
+}

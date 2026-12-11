@@ -64,7 +64,6 @@ export class PersonContextBuilder {
     if (partnerData.partnerWork) mapped.workSituation = partnerData.partnerWork;
     if (partnerData.partnerMentalHealth) mapped.mentalHealthContext = partnerData.partnerMentalHealth;
     
-    console.log('Mapped partner questionnaire fields:', { original: partnerData, mapped });
     return mapped;
   }
 
@@ -160,28 +159,15 @@ export class PersonContextBuilder {
       mapped.familyBackground = familyBackground;
     }
     
-    console.log('Mapped personal questionnaire fields:', { 
-      original: personalData, 
-      mapped, 
-      familyBackground: mapped.familyBackground 
-    });
     return mapped;
   }
 
   static buildPersonContext(profiles: ProfileData, demographicsData: DemographicsData): PersonContext {
-    console.log('🔍 PersonContext Debug - Raw Input Data:');
-    console.log('  Profiles:', JSON.stringify(profiles, null, 2));
-    console.log('  Demographics:', JSON.stringify(demographicsData, null, 2));
     const yourProfile = profiles.your[0] || {};
     const partnerProfile = profiles.partner[0] || {};
     const yourDemo = demographicsData.your || {};
     const partnerDemo = demographicsData.partner || {};
 
-    console.log('=== Building PersonContext - Raw Data ===');
-    console.log('yourProfile:', yourProfile);
-    console.log('partnerProfile:', partnerProfile);
-    console.log('yourDemo:', yourDemo);
-    console.log('partnerDemo:', partnerDemo);
 
     // Apply field mapping for personal data to handle questionnaire field names
     const mappedYourProfile = this.mapPersonalQuestionnaireFields(yourProfile);
@@ -193,33 +179,9 @@ export class PersonContextBuilder {
     const mappedPartnerDemo = this.mapPartnerQuestionnaireFields(partnerDemo);
     const partnerData = { ...mappedPartnerProfile, ...mappedPartnerDemo };
 
-    console.log('=== Building PersonContext - Final Mapped Data ===');
-    console.log('yourData familyBackground:', yourData.familyBackground);
-    console.log('partnerData familyBackground:', partnerData.familyBackground);
-    console.log('yourData keys:', Object.keys(yourData));
-    console.log('partnerData keys:', Object.keys(partnerData));
     
     // Enhanced logging for new questionnaire fields
-    console.log('=== NEW QUESTIONNAIRE FIELDS CHECK ===');
-    console.log('Personal new fields found:');
-    console.log('  - talkingDescription:', yourData.talkingDescription);
-    console.log('  - talkingChallenges:', yourData.talkingChallenges);
-    console.log('  - relationshipChallenges:', yourData.relationshipChallenges);
-    console.log('  - relationshipWorking:', yourData.relationshipWorking);
-    console.log('  - datingChallenges:', yourData.datingChallenges);
-    console.log('  - heartbreakBetrayal:', yourData.heartbreakBetrayal);
-    console.log('  - familyStructure:', yourData.familyStructure);
-    console.log('  - separationSituation:', yourData.separationSituation);
-    console.log('  - datingReadiness:', yourData.datingReadiness);
-    console.log('  - timeSinceLoss:', yourData.timeSinceLoss);
-    console.log('  - grievingProcess:', yourData.grievingProcess);
     
-    console.log('Partner new fields found:');
-    console.log('  - partnerCommunicationResponse:', yourData.partnerCommunicationResponse || partnerData.communicationResponse);
-    console.log('  - partnerSelfAwareness:', yourData.partnerSelfAwareness || partnerData.selfAwareness);
-    console.log('  - partnerHeartbreakBetrayal:', yourData.partnerHeartbreakBetrayal || partnerData.heartbreakBetrayal);
-    console.log('  - partnerFamilyStructure:', yourData.partnerFamilyStructure || partnerData.familyStructure);
-    console.log('  - partnerAttachmentStyle:', yourData.partnerAttachmentStyle || partnerData.attachmentStyle);
 
     const context = {
       relationship: {
@@ -320,23 +282,6 @@ export class PersonContextBuilder {
     };
     
     // Final logging of complete PersonContext for Kai
-    console.log('=== FINAL PersonContext FOR KAI ===');
-    console.log('Complete context keys:', Object.keys(context));
-    console.log('yourTraits with all new fields:', {
-      name: context.yourTraits.name,
-      relationshipChallenges: context.yourTraits.relationshipChallenges,
-      talkingDescription: context.yourTraits.talkingDescription,
-      heartbreakBetrayal: context.yourTraits.heartbreakBetrayal,
-      familyStructure: context.yourTraits.familyStructure,
-      datingChallenges: context.yourTraits.datingChallenges
-    });
-    console.log('partnerTraits with all new fields:', {
-      name: context.partnerTraits.name,
-      communicationResponse: context.partnerTraits.communicationResponse,
-      selfAwareness: context.partnerTraits.selfAwareness,
-      heartbreakBetrayal: context.partnerTraits.heartbreakBetrayal,
-      familyStructure: context.partnerTraits.familyStructure
-    });
     
     return context;
   }
