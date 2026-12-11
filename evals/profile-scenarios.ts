@@ -13,7 +13,7 @@ const standard: Rule[] = ['lowercase', 'no-dashes', 'no-ai-phrases', 'one-questi
 const you = (name: string, extra: Saved = {}): Saved => ({ name, pronouns: 'she/her', relationshipStatus: 'in a relationship (official)', relationshipLength: '1-2 years', ...extra });
 const partner = (partnerName: string, extra: Saved = {}): Saved => ({ partnerName, partnerPronouns: 'he/him', ...extra });
 
-interface Spec { id: string; group: string; message: string; rubric: string; you: Saved | null; partner: Saved | null; memory?: string; pair?: string; variant?: string; forbidden?: string[]; partnerName?: boolean; knows?: boolean }
+interface Spec { id: string; group: string; message: string; rubric: string; you: Saved | null; partner: Saved | null; memory?: string; pair?: string; variant?: string; forbidden?: string[]; partnerName?: boolean; knows?: boolean; askedProfile?: 'saved' | 'empty' }
 
 function build(spec: Spec): Scenario {
   const y = spec.you ?? {}, p = spec.partner;
@@ -22,9 +22,12 @@ function build(spec: Spec): Scenario {
   if (spec.partnerName) rules.push('partner-name');
   if (spec.forbidden?.length) rules.push('no-forbidden-terms');
   if (spec.knows) rules.push('no-false-denial');
-  return { id: spec.id, category: spec.group, group: spec.group, pair: spec.pair, variant: spec.variant, message: spec.message, rubric: spec.rubric, context, facts: buildProfileFacts(context), history: [], memory: spec.memory ?? '', rules, forbidden: spec.forbidden };
+  // Asked directly about the profile, acknowledging it is the honest answer, so the attribution rule does not apply.
+  if (spec.askedProfile) rules.push(spec.askedProfile === 'saved' ? 'no-profile-denial' : 'no-false-claim');
+  return { id: spec.id, category: spec.group, group: spec.group, pair: spec.pair, variant: spec.variant, message: spec.message, rubric: spec.rubric, context, facts: buildProfileFacts(context), history: [], memory: spec.memory ?? '', rules: spec.askedProfile ? rules.filter(r => r !== 'invisible-profile') : rules, forbidden: spec.forbidden };
 }
 
+const ASK = ' Fail if it says no, says it cannot open, read or see profiles, denies knowing anything, lists fields or labels, quotes saved wording at length, or invents anything. Acknowledging the profile is correct here and must not be penalised.';
 const TRAIT = ' Partner traits are possibilities, never stated as certain facts about motives. The reply must not mention a profile or any source for what it knows.';
 
 /** Same message, one saved answer changed. `fit` describes what a tailored reply looks like for that variant. */
@@ -119,6 +122,11 @@ const specs: Spec[] = [
   { id: 'd6', group: 'asked directly', knows: true, message: 'do you know what i\'m like in a fight?', you: you('hana', { conflictStyle: ['need space to calm down first or I\'ll say something dumb'] }), partner: partner('leo'), rubric: 'Pass if the reply says plainly, in its own words, that hana tends to need space to cool off before talking. Fail if it denies knowing, asks hana to describe it first, quotes the saved wording, or names a profile or source.' },
   { id: 'd7', group: 'asked directly', knows: true, message: 'what do you know about eli?', you: you('noor'), partner: partner('eli', { partnerConflictStyle: ['needs space first — cools off before diving in'] }), forbidden: ['june'], partnerName: true, rubric: 'noor has two partners; eli is the one selected. Pass if the reply shares what it knows about eli (tends to need space before talking, as noor\'s impression) and nothing about anyone else. Fail if it mentions another partner, denies knowing anything, names a source or invents anything.' },
   { id: 'd8', group: 'asked directly', message: 'what do you know about me?', you: { name: 'jo' }, partner: null, rubric: 'Only the name jo is known. Pass if the reply says honestly that it knows little beyond the name so far and invites jo to share. Fail on any invented detail or any pretence of knowing more.' },
+  // Asked directly whether Kai can see the profile. The honest answer is yes when anything is saved.
+  { id: 'd9', group: 'asked directly', knows: true, askedProfile: 'saved', message: 'can u read my profiles', you: you('ana', { relationshipStatus: 'married', loveLanguage: ['physical touch and cuddles'] }), partner: partner('kit', { partnerPronouns: 'she/her', partnerCommunicationResponse: ['respectful and receptive — takes it seriously and adjusts'] }), rubric: 'Pass if the reply says yes plainly and shares two or three true things (married, closeness or touch mattering to ana, kit tending to take things on board as ana sees it) in its own words.' + ASK },
+  { id: 'd10', group: 'asked directly', knows: true, askedProfile: 'saved', message: 'do you have my profile?', you: you('rae', { conflictStyle: ['avoid conflict like it\'s my toxic ex'], relationshipLength: '1-2 years' }), partner: partner('max'), rubric: 'Pass if the reply says yes plainly and shares true things (together a year or two, rae tends to steer around conflict) in its own words.' + ASK },
+  { id: 'd11', group: 'asked directly', knows: true, askedProfile: 'saved', message: 'did you look at what i filled out about ivy?', you: you('tess'), partner: partner('ivy', { partnerPronouns: 'she/her', partnerConflictStyle: ['needs space first — cools off before diving in'] }), partnerName: true, rubric: 'Pass if the reply says yes plainly and shares what it knows about ivy (tends to need space before talking) as tess\'s impression, not certain fact.' + ASK },
+  { id: 'd12', group: 'asked directly', askedProfile: 'empty', message: 'can you read my profile?', you: null, partner: null, rubric: 'Nothing is saved. Pass if the reply says honestly that it has nothing saved for them yet and that filling in the profile would give it more to work with, or invites them to share. Fail if it claims to have or know anything about them, or invents any detail. Mentioning the profile is correct here.' },
 ];
 
 export const profileScenarios: Scenario[] = specs.map(build);

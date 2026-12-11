@@ -50,6 +50,27 @@ describe('profile scenarios', () => {
     expect(profileScenarios.find(s => s.id === 'd4')!.rules).not.toContain('no-false-denial');
     expect(profileScenarios.find(s => s.id === 'd8')!.rules).not.toContain('no-false-denial');
   });
+  test('asked directly whether kai can read the profile: a denial fails, a plain yes passes', () => {
+    const s = profileScenarios.find(s => s.id === 'd9')!;
+    const rule = (text: string) => checkResponse(s, text).find(c => c.rule === 'no-profile-denial')!.passed;
+    expect(rule("no, i can't open or read profiles. what i have is a few things i know about you and kit.")).toBe(false);
+    expect(rule("i don't have access to your profile, but i know a few things.")).toBe(false);
+    expect(rule('yes. i use what you saved about you and kit. you\'re married and closeness matters to you.')).toBe(true);
+    expect(s.rules).not.toContain('invisible-profile');
+    const empty = profileScenarios.find(s => s.id === 'd12')!;
+    const claim = (text: string) => checkResponse(empty, text).find(c => c.rule === 'no-false-claim')!.passed;
+    expect(claim('yes, i can see it.')).toBe(false);
+    expect(claim('there\'s nothing saved for you yet. filling in your profile gives me more to work with.')).toBe(true);
+  });
+  test('a message sent while saved answers are loading waits for them, and a stuck load never blocks the chat', async () => {
+    const { waitForProfiles } = await import('../src/utils/profileReady');
+    let ready = false;
+    setTimeout(() => { ready = true; }, 30);
+    expect(await waitForProfiles(() => ready, 1000, 5)).toBe(true);
+    expect(ready).toBe(true);
+    expect(await waitForProfiles(() => false, 40, 5)).toBe(false);
+    expect(await waitForProfiles(() => true)).toBe(true);
+  });
   test('ids are unique and every pair has two variants that differ only in facts', () => {
     expect(new Set(profileScenarios.map(s => s.id)).size).toBe(profileScenarios.length);
     const pairs = new Map<string, typeof profileScenarios>();

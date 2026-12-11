@@ -1,5 +1,6 @@
 
 import { useState, useRef, useCallback, useMemo } from 'react';
+import { waitForProfiles } from '@/utils/profileReady';
 import { ChatMessage, ProfileData, DemographicsData } from '@/types/AIInsights';
 import { UseProfileGoalsReturn } from '@/hooks/useProfileGoals';
 import { AICoachEngine } from './AICoachEngine';
@@ -19,6 +20,8 @@ interface ChatMessageHandlerProps {
   setChatHistory: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
   canInteract: boolean;
   isStartingNewConversation?: boolean;
+  /** False while saved answers are still loading. Messages wait for it so Kai always receives the profile. */
+  profilesReady?: boolean;
 }
 
 export const useChatMessageHandler = ({
@@ -28,8 +31,12 @@ export const useChatMessageHandler = ({
   chatHistory,
   setChatHistory,
   canInteract,
-  isStartingNewConversation = false
+  isStartingNewConversation = false,
+  profilesReady = true
 }: ChatMessageHandlerProps) => {
+  // Read through a ref so a message held during loading is sent with the answers that arrived meanwhile.
+  const latestProfiles = useRef({ profiles, demographicsData, ready: profilesReady });
+  latestProfiles.current = { profiles, demographicsData, ready: profilesReady };
   const [pendingCount, setPendingCount] = useState(0);
   const loading = pendingCount > 0;
   const speakResponseRef = useRef<((text: string) => void) | null>(null);
@@ -80,6 +87,8 @@ export const useChatMessageHandler = ({
     topics.forEach(topic => addOrUpdateTopic(topic));
 
     try {
+      await waitForProfiles(() => latestProfiles.current.ready);
+      const { profiles, demographicsData } = latestProfiles.current;
       const context = AICoachEngine.buildPersonContext(profiles, demographicsData);
       
       // Check if this is a debug request

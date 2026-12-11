@@ -15,3 +15,4 @@
 - Write profile evaluation fixtures in the saved questionnaire shape and pass them through the app's mapper and `buildProfileFacts`, so a test cannot pass on fields real members do not have.
 - Never log profile or questionnaire answers in the browser console; they are private relationship data.
 - Keep live Anthropic model settings in `_shared/kaiModel.ts` for chat, pattern detection and health checks, so a retired model cannot survive on another live path; preserve path-specific prompts and output caps.
+- Hold every chat send behind `waitForProfiles` in `src/utils/profileReady.ts` until the unified profile data is loaded, so Kai never answers a member from an empty profile; the wait times out rather than blocking chat.

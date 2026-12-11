@@ -45,6 +45,8 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
   // Create unified profiles and demographics data
   const [unifiedProfiles, setUnifiedProfiles] = useState({ your: [], partner: [] });
   const [unifiedDemographics, setUnifiedDemographics] = useState({ your: null, partner: null });
+  // True only once the member's answers and the selected partner's answers are in the unified data sent to Kai.
+  const [profilesReady, setProfilesReady] = useState(false);
 
   // Get profile goals from unified data
   const profileGoals = useProfileGoals(
@@ -61,7 +63,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
   // CRITICAL: partnerProfileData comes from usePartnerProfileData which already uses activeProfileId
   // No need to merge with temporaryProfiles.partner - that's stale single-partner data
   useEffect(() => {
-    if (!personalDataReady || partnerDataLoading) return;
+    if (!personalDataReady || partnerDataLoading) { setProfilesReady(false); return; }
 
     const mergedPersonalData = {
       ...temporaryDemographics.your,
@@ -88,6 +90,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
 
     setUnifiedProfiles(newUnifiedProfiles);
     setUnifiedDemographics(newUnifiedDemographics);
+    setProfilesReady(true);
   }, [personalProfileData, partnerProfileData, personalDataReady, partnerDataLoading, 
       temporaryProfiles.your, temporaryDemographics.your, activePartnerProfileId]);
 
@@ -240,6 +243,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
             onLoadConversation={handleLoadConversation}
             onDeleteConversation={deleteConversation}
             isStartingNewConversation={isStartingNewConversation}
+            profilesReady={profilesReady}
             showStarters={showStarters}
             onCloseStarters={handleCloseStarters}
           />
