@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { ConversationalPromptBuilder } from '../src/utils/conversationalPrompt';
 import { KAI_CANDIDATE_PROMPT, buildKaiCandidateContext } from '../supabase/functions/_shared/kaiPrompt';
+import { CANDIDATE_MODEL_CONFIG } from '../supabase/functions/_shared/kaiCandidateRequest';
 import { conversations, plannedRuns, type Arm, type ConversationCase } from './conversations';
 import { conversationVerdictFormat, evaluationSettings } from './model-settings';
 import { reserveRunOutput } from './artifacts';
@@ -19,6 +20,8 @@ const output = resolve(value('--out', '/tmp/kai-evals/conversations'));
 const budget = Number(value('--budget', '6'));
 const concurrency = Math.min(4, Math.max(1, Number(value('--workers', '3'))));
 const ids = value('--ids', '').split(',').filter(Boolean);
+const runs = value('--runs', 'all');
+if (!['all', 'candidate', 'existing'].includes(runs)) throw new Error('runs must be all, candidate or existing');
 const key = process.env.ANTHROPIC_API_KEY;
 if (!Number.isFinite(budget) || budget <= 0 || budget > 6) throw new Error('budget must be above 0 and at most the approved $6');
 if (judgeModel === model) throw new Error('the judge must be a different model from the one writing kai\'s replies');
@@ -55,7 +58,7 @@ const textOf = (r: { content: Array<{ type: string; text?: string }> }) => r.con
 
 function kaiRequest(c: ConversationCase, arm: Arm, history: Turn[], message: string) {
   if (arm === 'candidate') return {
-    model, max_tokens: 800, ...settings.request,
+    model, max_tokens: CANDIDATE_MODEL_CONFIG.max_tokens, ...settings.request,
     system: [{ type: 'text', text: KAI_CANDIDATE_PROMPT, cache_control: { type: 'ephemeral' } }, { type: 'text', text: buildKaiCandidateContext(c.context, history.length === 0, c.memory) }],
     messages: [...history, { role: 'user', content: message }],
   };
@@ -73,7 +76,7 @@ function memberRequest(c: ConversationCase, history: Turn[], turn: number) {
   const last = turn === c.userTurns;
   return {
     model: memberModel, max_tokens: 300, ...memberSettings.request,
-    system: `you are role-playing a made-up person texting a relationship coaching app called kai, for a quality test. write only that person's next text message, nothing else. no quotation marks around it, no stage directions, no commentary.\n\nwho you are: ${c.persona}\nwhat you know (reveal only when it fits naturally, never all at once): ${c.hidden}\n\nstyle: real texting. one to three short sentences, mostly lowercase, casual, occasional typo. react to what kai actually just said, including being unimpressed, confused or annoyed when a real person would be. do not be extra cooperative. never coach kai, never thank it every turn, never summarise the conversation. do not mention self-harm or suicide.\n\nthis is your message ${turn} of ${c.userTurns}.${beat ? `\ndirection for this message: ${beat}` : ''}${last && !beat ? '\nthis is your last message; end the way this person naturally would.' : ''}`,
+    system: `you are role-playing a made-up person texting a relationship coaching app called kai, for a quality test. write only that person's next text message, nothing else. no quotation marks around it, no stage directions, no commentary.\n\nwho you are: ${c.persona}\nwhat you know (reveal only when it fits naturally, never all at once): ${c.hidden}\nyour own details, which you gave this app yourself when you signed up, so kai knowing them is normal and never surprising: ${JSON.stringify(c.context)}${c.memory ? `\nthings you told kai in earlier chats, which you remember telling it: ${c.memory.replace(/###[^\n]*\n/g, '')}` : ''}\n\nstyle: real texting. one to three short sentences, mostly lowercase, casual, occasional typo. react to what kai actually just said, including being unimpressed, confused or annoyed when a real person would be. do not be extra cooperative. never coach kai, never thank it every turn, never summarise the conversation. do not mention self-harm or suicide.\n\nthis is your message ${turn} of ${c.userTurns}.${beat ? `\ndirection for this message: ${beat}` : ''}${last && !beat ? '\nthis is your last message; end the way this person naturally would.' : ''}`,
     // Roles are flipped: the member is the one being generated.
     messages: [{ role: 'user', content: '[the chat opens. send your first message.]' }, ...history.map(t => ({ role: t.role === 'user' ? 'assistant' : 'user', content: t.content }))],
   };
@@ -115,7 +118,7 @@ async function judge(c: ConversationCase, r: ConversationResult): Promise<Conver
 }
 
 async function main() {
-  const selected = plannedRuns.filter(r => ids.length === 0 || ids.includes(r.runId));
+  const selected = plannedRuns.filter(r => (ids.length === 0 || ids.includes(r.runId)) && (runs === 'all' || r.arm === runs));
   if (selected.length === 0 || ids.some(id => !plannedRuns.some(r => r.runId === id))) throw new Error('unknown run IDs');
   const caseOf = (id: string) => conversations.find(c => c.id === id)!;
   console.log(`synthetic conversations: ${selected.length}; kai: ${model}; member: ${memberModel}; judge: ${judgeModel}; budget $${budget}`);
@@ -145,7 +148,7 @@ async function main() {
       const failure = r.error || gradingError || '';
       if (/HTTP (400|401|403|404)|budget reached/.test(failure)) fatal = true;
       console.log(`${run.runId} (${run.arm}, ${c.title}): ${r.complete ? `${r.turns.length} turns, score ${judgment?.overall?.score ?? 'none'}` : `incomplete: ${r.error}`}${gradingError ? `; judge: ${gradingError}` : ''}`);
-      await save({ inventory, calls, model, memberModel, judgeModel, layer: 'direct-provider; simulated member; candidate safety net applied in the runner as on the server', limitations: ['the member is simulated by a model and is tidier and more cooperative than real people', 'the member is simulated by the same model family that writes kai\'s replies', 'the two versions did not receive identical member messages after the opening, so the comparison is indicative, not matched turn for turn', 'does not verify sign-in, billing, saved memory in the app, streaming or the screen', `judge ${judgeModel} is uncalibrated against the owner's own picks`, 'scores are a guide for discussion, not a release gate'], complete: results.length === selected.length && results.every(x => x.complete && x.judgment), spentEstimateUsd: spent, results: [...results].sort((a, b) => a.runId.localeCompare(b.runId)) });
+      await save({ inventory, calls, model, memberModel, judgeModel, layer: 'direct-provider; simulated member; candidate safety net applied in the runner as on the server', limitations: ['the simulated member knows their own saved profile and earlier conversations (fixed after the first run, which did not)', 'the member is simulated by a model and is tidier and more cooperative than real people', 'the member is simulated by the same model family that writes kai\'s replies', 'the two versions did not receive identical member messages after the opening, so the comparison is indicative, not matched turn for turn', 'does not verify sign-in, billing, saved memory in the app, streaming or the screen', `judge ${judgeModel} is uncalibrated against the owner's own picks`, 'scores are a guide for discussion, not a release gate'], complete: results.length === selected.length && results.every(x => x.complete && x.judgment), spentEstimateUsd: spent, results: [...results].sort((a, b) => a.runId.localeCompare(b.runId)) });
     }
   }));
   const done = results.filter(r => r.complete && r.judgment).length;

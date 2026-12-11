@@ -24,6 +24,11 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [ ] Owner reads the transcripts and picks which of the five improvement ideas become the next plan. Kai's instructions, model and memory were not changed by this work.
 - [ ] Harness fix before any future run: tell the simulated member what is in their own profile and memory, so true facts are not treated as inventions.
 
+## Five improvements (plan: `.lovable/plan/kai-apply-the-five-improvements-and-re-run-the-full-conversa-2026-12-11.md`)
+- [x] Instruction changes written in `_shared/kaiPrompt.ts` (length every turn, one mode per turn, repetition, invisible knowledge, finish requested long answers); candidate `max_tokens` 800 to 1500; baseline prompt saved as `evals/results/preview-prompt-before-five-changes-2026-12-11.txt`. NOT deployed.
+- [x] Harness: simulated member now knows their own profile and memory; `--runs candidate`; cut-off and source-mention metrics; `evals/conversation-compare.ts` with the adoption gate.
+- [ ] Two authorized runs in progress: `/tmp/kai-evals/conversations-five-2026-12-11` ($6 cap) and `/tmp/kai-evals/five-single-2026-12-11` ($3 cap). When both end: copy results to `evals/results/`, run `brevity-report.ts` (single) and `conversation-compare.ts`, then deploy `anthropic-chat` only if every gate condition is met; otherwise restore `kaiPrompt.ts` and `max_tokens` from git (`849a1df0`) and deploy nothing. No further runs are authorized.
+
 ## Open, can proceed after the signed-in check
 - [ ] Load profile facts on the server from the saved profile instead of accepting them (as validated data) from the browser. Needs the profile mapping in `src/utils/personContext.ts` ported and the active partner profile id sent with the message.
 - [ ] Clean up the remaining 6 rule breaks in the new instructions (one-question 2, partner-name 2, short-discovery 2).

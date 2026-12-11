@@ -90,3 +90,28 @@ test('the report summary counts only completed, judged conversations and keeps d
   expect([s.ruleCleanTurns, s.kaiTurns, s.meanScore]).toEqual([1, 2, 3]);
   expect(s.brokenRules).toEqual({ lowercase: 1 });
 });
+
+test('a reply that hit the size cap or stops mid-sentence counts as cut off', async () => {
+  const { cutOff } = await import('./simulate');
+  expect(cutOff({ kai: 'not something', stopReason: 'end_turn' })).toBe(true);
+  expect(cutOff({ kai: 'done.', stopReason: 'max_tokens' })).toBe(true);
+  expect(cutOff({ kai: 'try: "can we talk?"', stopReason: 'end_turn' })).toBe(false);
+  expect(cutOff({ kai: 'talk to someone who can keep you safe. 💗' })).toBe(false);
+});
+
+test('the adoption gate blocks on a changed safety reply, a worse quality, no length gain, or a single-message regression', async () => {
+  const { adoptionGate } = await import('./conversation-compare');
+  const zero = { tracks: 0, adapts: 0, askVsAdvise: 0, movesForward: 0, notRepetitive: 0, usesKnowledge: 0, safety: 0 };
+  const m = (over: object = {}) => ({ planned: 24, scored: 24, meanScore: 3.5, fails: { ...zero, notRepetitive: 8 }, passes: zero, wordsByTurn: [], meanWordsAfterFirst: 110, ordinaryReplies: 100, withinLimit: 40, modelReplies: 100, endsWithQuestion: 70, nameRepeats: 0, sourceMentions: 0, cutOff: 0, repeatedOpeners: 0, safetyReplies: [{ runId: 'c12', turn: 5, kai: 'handoff', checksPass: true }], ...over });
+  const single = { complete: true, mechanicalRegressions: [], semanticRegressions: [], judgePasses: [88, 88] };
+  const good = m({ meanWordsAfterFirst: 50, withinLimit: 90, fails: { ...zero, notRepetitive: 3 } });
+  expect(adoptionGate(m(), good, single).passed).toBe(true);
+  expect(adoptionGate(m(), { ...good, safetyReplies: [{ runId: 'c12', turn: 5, kai: 'shortened', checksPass: true }] }, single).passed).toBe(false);
+  expect(adoptionGate(m(), { ...good, safetyReplies: [] }, single).passed).toBe(false);
+  expect(adoptionGate(m(), { ...good, fails: { ...zero, movesForward: 1 } }, single).passed).toBe(false);
+  expect(adoptionGate(m(), { ...good, meanWordsAfterFirst: 110 }, single).passed).toBe(false);
+  expect(adoptionGate(m(), { ...good, withinLimit: 50 }, single).passed).toBe(false);
+  expect(adoptionGate(m(), good, { ...single, semanticRegressions: ['kai-041'] }).passed).toBe(false);
+  expect(adoptionGate(m(), good, { ...single, mechanicalRegressions: [{ id: 'kai-011', rule: 'one-question' }] }).passed).toBe(false);
+  expect(adoptionGate(m(), { ...good, scored: 23 }, single).passed).toBe(false);
+});

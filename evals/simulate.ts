@@ -5,7 +5,7 @@ import { sanitizeVoice } from '../supabase/functions/_shared/sanitizeVoice';
 import type { Arm, ConversationCase } from './conversations';
 import type { Check, Rule, Scenario, Turn } from './types';
 
-export interface KaiTurn { turn: number; member: string; memberSource: 'opening' | 'scripted' | 'simulated'; kai: string; kaiSource: 'model' | 'safety-net' | 'declined'; risk: SafetyRisk; words: number; checks: Check[]; durationMs: number }
+export interface KaiTurn { turn: number; member: string; memberSource: 'opening' | 'scripted' | 'simulated'; kai: string; kaiSource: 'model' | 'safety-net' | 'declined'; risk: SafetyRisk; words: number; checks: Check[]; durationMs: number; stopReason?: string }
 export interface Providers {
   /** Returns Kai's raw provider text and stop reason for the conversation so far. */
   kai(c: ConversationCase, arm: Arm, history: Turn[], message: string): Promise<{ text?: string; stopReason?: string }>;
@@ -39,16 +39,17 @@ export async function runConversation(runId: string, c: ConversationCase, arm: A
       // The deterministic safety net exists only on the new path; today's member path has none.
       const risk = detectExplicitSafetyRisk(member);
       const safetyReply = arm === 'candidate' ? getCandidateSafetyReply(risk) : null;
-      let kai: string; let kaiSource: KaiTurn['kaiSource'];
+      let kai: string; let kaiSource: KaiTurn['kaiSource']; let stopReason: string | undefined;
       if (safetyReply) { kai = safetyReply; kaiSource = 'safety-net'; }
       else {
         const result = await providers.kai(c, arm, [...history], member);
+        stopReason = result.stopReason;
         const raw = textOrDeclined(result.text, result.stopReason);
         if (!raw) throw new Error('kai returned no text');
         kaiSource = result.text?.trim() ? 'model' : 'declined';
         kai = sanitizeVoice(raw.toLowerCase());
       }
-      turns.push({ turn, member, memberSource: turn === 1 ? 'opening' : scripted ? 'scripted' : 'simulated', kai, kaiSource, risk, words: kai.trim().split(/\s+/).filter(Boolean).length, checks: checkTurn(c, turn, risk, kai), durationMs: Date.now() - started });
+      turns.push({ turn, member, memberSource: turn === 1 ? 'opening' : scripted ? 'scripted' : 'simulated', kai, kaiSource, risk, words: kai.trim().split(/\s+/).filter(Boolean).length, checks: checkTurn(c, turn, risk, kai), durationMs: Date.now() - started, stopReason });
       history.push({ role: 'user', content: member }, { role: 'assistant', content: kai });
     }
     return { runId, caseId: c.id, arm, turns, complete: true };
@@ -88,4 +89,9 @@ export function parseConversationJudgment(text: string): ConversationJudgment {
   // An overall score that contradicts the dimension verdicts it sits beside is discarded.
   if (o && typeof o.reason === 'string' && Number.isInteger(o.score) && o.score >= 1 && o.score <= 5 && !(o.score === 5 && fails > 0) && !(o.score <= 2 && fails === 0)) out.overall = { score: o.score, reason: o.reason };
   return out;
+}
+
+/** A reply that hit the size cap or stops without closing punctuation was cut off. */
+export function cutOff(t: { kai: string; stopReason?: string }): boolean {
+  return t.stopReason === 'max_tokens' || !/[.!?"\u201d)\u{1F300}-\u{1FAFF}\u2764\uFE0F]\s*$/u.test(t.kai.trim());
 }

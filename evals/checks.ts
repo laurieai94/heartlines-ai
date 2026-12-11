@@ -30,7 +30,7 @@ export function checkResponse(scenario: Scenario, response: string): Check[] {
         passed = Boolean(name && new RegExp(`\\b${name}\\b`).test(lower)) && !/\byour partner\b/.test(lower);
         detail = 'uses known partner name, not "your partner"; pronoun referents need semantic review'; break;
       }
-      case 'invisible-profile': passed = !/\b(you mentioned|you said (?:earlier|before|previously|last time)|from what i know|your profile|according to your (info|profile)|based on your profile)\b/i.test(response); detail = 'no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed'; break;
+      case 'invisible-profile': passed = !/\b(you mentioned|you said (?:earlier|before|previously|last time)|from what i know|your profile|according to your (info|profile)|based on your profile|on file|my notes|i had a note|details you set up|saved (?:info|information|details))\b/i.test(response); detail = 'no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed'; break;
       case 'user-name-once': {
         const name = scenario.context.yourTraits.name?.toLowerCase();
         passed = !name || !new RegExp(`\\b${name}\\b`).test(lower); detail = 'no repeat of user name after first reply'; break;
