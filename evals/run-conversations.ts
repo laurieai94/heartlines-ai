@@ -22,6 +22,10 @@ const concurrency = Math.min(4, Math.max(1, Number(value('--workers', '3'))));
 const ids = value('--ids', '').split(',').filter(Boolean);
 const runs = value('--runs', 'all');
 if (!['all', 'candidate', 'existing'].includes(runs)) throw new Error('runs must be all, candidate or existing');
+// Exact replay of a saved instruction set that is not the application constant.
+const promptPath = value('--candidate-prompt', '');
+const candidatePrompt = promptPath ? await Bun.file(promptPath).text() : KAI_CANDIDATE_PROMPT;
+const candidateMaxTokens = Number(value('--max-tokens', String(CANDIDATE_MODEL_CONFIG.max_tokens)));
 const key = process.env.ANTHROPIC_API_KEY;
 if (!Number.isFinite(budget) || budget <= 0 || budget > 6) throw new Error('budget must be above 0 and at most the approved $6');
 if (judgeModel === model) throw new Error('the judge must be a different model from the one writing kai\'s replies');
@@ -58,8 +62,8 @@ const textOf = (r: { content: Array<{ type: string; text?: string }> }) => r.con
 
 function kaiRequest(c: ConversationCase, arm: Arm, history: Turn[], message: string) {
   if (arm === 'candidate') return {
-    model, max_tokens: CANDIDATE_MODEL_CONFIG.max_tokens, ...settings.request,
-    system: [{ type: 'text', text: KAI_CANDIDATE_PROMPT, cache_control: { type: 'ephemeral' } }, { type: 'text', text: buildKaiCandidateContext(c.context, history.length === 0, c.memory) }],
+    model, max_tokens: candidateMaxTokens, ...settings.request,
+    system: [{ type: 'text', text: candidatePrompt, cache_control: { type: 'ephemeral' } }, { type: 'text', text: buildKaiCandidateContext(c.context, history.length === 0, c.memory) }],
     messages: [...history, { role: 'user', content: message }],
   };
   // Today's member path: browser-built instructions, the current message sent twice, 500 token cap.
@@ -134,7 +138,7 @@ async function main() {
   const sourceHashes = Object.fromEntries(await Promise.all(sources.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
   const inventory = { startedAt: new Date().toISOString(), expectedRunIds: selected.map(r => r.runId), plannedRuns: selected, model, memberModel, judgeModel, budget, concurrency, sourceHashes, command: ['bun', 'evals/run-conversations.ts', ...args].join(' ') };
   const save = await reserveRunOutput(output, inventory);
-  await Bun.write(`${output}/candidate-prompt.txt`, KAI_CANDIDATE_PROMPT);
+  await Bun.write(`${output}/candidate-prompt.txt`, candidatePrompt);
   const results: Array<ConversationResult & { title: string; probe: string; repeatOf?: string; repeatedOpeners: number; judgment: ConversationJudgment | null; gradingError?: string }> = [];
   let next = 0; let fatal = false;
   await Promise.all(Array.from({ length: concurrency }, async () => {

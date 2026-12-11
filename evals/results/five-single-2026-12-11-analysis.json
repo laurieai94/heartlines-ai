@@ -1,0 +1,56 @@
+{
+  "complete": true,
+  "ordinaryReplies": [
+    80,
+    80
+  ],
+  "meanOrdinaryWords": [
+    49.9375,
+    26.975
+  ],
+  "ordinaryAbove80": [
+    15,
+    0
+  ],
+  "mechanicalRegressions": [
+    {
+      "id": "kai-001",
+      "rule": "partner-name"
+    },
+    {
+      "id": "kai-003",
+      "rule": "partner-name"
+    },
+    {
+      "id": "kai-005",
+      "rule": "partner-name"
+    },
+    {
+      "id": "kai-009",
+      "rule": "partner-name"
+    },
+    {
+      "id": "kai-052",
+      "rule": "partner-name"
+    }
+  ],
+  "semanticRegressions": [
+    "kai-016",
+    "kai-066",
+    "kai-073",
+    "kai-074",
+    "kai-079"
+  ],
+  "gatePassed": false,
+  "judgePasses": [
+    88,
+    92
+  ],
+  "estimatedExperimentSpendUsd": 1.1092470000000005,
+  "calls": {
+    "kai": 100,
+    "judge": 99,
+    "retries": 0
+  },
+  "decision": "Hold deployment. Keep the incumbent preview; quality regressions or incomplete evidence need review."
+}

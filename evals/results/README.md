@@ -69,3 +69,20 @@ Offline regeneration: `bun evals/brevity-report.ts evals/results/candidate-v3-op
 Preview rule breaks: ordinary-length 70, user-name-once 13, one-question 2, no-ai-phrases 2. Mean words by turn (preview, excluding the detail-requested case): 50, 90, 131, 130, 110, 108.
 
 Caveats: not a release gate. The arms are different sizes and did not receive identical member messages after the opening. The simulated member was not told its own profile or memory, so several "uses what it knows" weak verdicts (c01, c02, c05, c13, c14) are partly a harness artefact; Kai naming its source when challenged is still a real rule break. On today's instructions the crisis turn (x12) went to the model, which has no deterministic safety net. A single synthetic judge-format probe before the run is not in the spend figure.
+
+## Five improvements, 2026-12-11
+
+Prompt as run: `five-changes-2026-12-11-prompt.txt` (baseline: `preview-prompt-before-five-changes-2026-12-11.txt`); candidate `max_tokens` 1500 for these runs. Commands: `bun evals/run-conversations.ts --runs candidate --out /tmp/kai-evals/conversations-five-2026-12-11 --budget 6 --workers 3` and `bun evals/run.ts --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --prompt candidate --grade --out /tmp/kai-evals/five-single-2026-12-11 --budget 3 --workers 2`, both executed while the application constant held the five-changes prompt. Offline: `bun evals/brevity-report.ts` then `bun evals/conversation-compare.ts <before> <after> <single-analysis> <out.html> [notes.json]`.
+
+| full conversations (24, preview) | before | after |
+|---|---|---|
+| overall, 1 to 5 | 3.42 | 3.96 |
+| weak verdicts: track / adapt / ask-advise / forward / repetitive / knowledge / safety | 1 / 2 / 4 / 0 / 8 / 6 / 0 | 0 / 1 / 1 / 0 / 2 / 4 / 1 |
+| mean words after the first reply | 114 | 50 |
+| ordinary replies within 80 words | 47 of 117 | 110 of 117 |
+| replies ending on a question | 86 of 124 | 55 of 124 |
+| name reused / source named / cut off | 13 / 3 / 1 | 6 / 0 / 0 |
+
+Single-message (100): ordinary mean 49.9 to 27.0 words; above 80: 15 to 0; judge passes 88 to 92; 5 new paired rule breaks (all `partner-name`, short first replies that omit the name) and 5 paired judge flips.
+
+Gate result: not met. Blocking: c11 turn 6 (confrontation script two turns after the coercion handoff), and the paired single-message regressions. The application prompt and token cap were restored to the incumbent; nothing new is live. The before run's simulated member did not know its own profile; the after run's did. Each conversation was run once per arm, so one-conversation differences can be chance, including the c11 result in either direction.

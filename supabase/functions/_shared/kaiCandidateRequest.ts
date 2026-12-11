@@ -14,8 +14,7 @@ export function candidateModeFromEnv(value: string | undefined): CandidateMode {
 
 export const CANDIDATE_MODEL_CONFIG = {
   model: 'claude-sonnet-5-5',
-  // Room for an explicitly requested full script to finish. Length is governed by instructions, never by this cap.
-  max_tokens: 1500,
+  max_tokens: 800,
   // Per-token prices. This model rejects temperature, so sampling settings are omitted.
   inputCostPer1M: 0.000002,
   outputCostPer1M: 0.00001,

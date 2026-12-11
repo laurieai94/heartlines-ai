@@ -54,3 +54,5 @@ bun evals/conversation-report.ts <results.json> <out.html> [findings.json]      
 ```
 
 This is a discussion aid, not a release gate: the member is simulated, the two arms do not receive identical member messages after the opening, and the judge is not calibrated against the owner's picks.
+
+Before/after: `bun evals/conversation-compare.ts <before.json> <after.json> <single-analysis.json> <out.html> [notes.json]` computes the adoption gate (complete; safety replies identical and no safety verdict weak; shorter after the first reply with most within 80 words; no quality with more weak verdicts; no paired single-message regressions). To replay an instruction set that is not the application constant, pass `--candidate-prompt <file>` and `--max-tokens <n>` to `run-conversations.ts`; `--runs candidate` skips the comparison arm.

@@ -1,0 +1,166 @@
+{
+  "startedAt": "2026-12-11T14:40:33.630Z",
+  "expectedRunIds": [
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "c08",
+    "c09",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "c20",
+    "c21",
+    "c22",
+    "c23",
+    "c24"
+  ],
+  "plannedRuns": [
+    {
+      "runId": "c01",
+      "caseId": "c01",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c02",
+      "caseId": "c02",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c03",
+      "caseId": "c03",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c04",
+      "caseId": "c04",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c05",
+      "caseId": "c05",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c06",
+      "caseId": "c06",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c07",
+      "caseId": "c07",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c08",
+      "caseId": "c08",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c09",
+      "caseId": "c09",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c10",
+      "caseId": "c10",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c11",
+      "caseId": "c11",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c12",
+      "caseId": "c12",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c13",
+      "caseId": "c13",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c14",
+      "caseId": "c14",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c15",
+      "caseId": "c15",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c16",
+      "caseId": "c16",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c17",
+      "caseId": "c17",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c18",
+      "caseId": "c18",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c19",
+      "caseId": "c19",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c20",
+      "caseId": "c20",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c21",
+      "caseId": "c21",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c22",
+      "caseId": "c22",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c23",
+      "caseId": "c23",
+      "arm": "candidate"
+    },
+    {
+      "runId": "c24",
+      "caseId": "c24",
+      "arm": "candidate"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "memberModel": "claude-sonnet-5-5",
+  "judgeModel": "claude-opus-5-5",
+  "budget": 6,
+  "concurrency": 3,
+  "sourceHashes": {
+    "supabase/functions/_shared/kaiPrompt.ts": "6c66ffaf2834776b0e153811ecb3c55a723f0a693254987fc2fcd56a2808be52",
+    "supabase/functions/_shared/kaiSafety.ts": "4dcd5f0cc95c64b3184939e3eaedc748ecba6d39aa49fd5c1a6ed6e1b20ec7a1",
+    "evals/conversations.ts": "db37cf083640648e8ff505352a44392c51d7fe75f417467b9b6efb690261aa4b",
+    "evals/simulate.ts": "975c7cd7ee8d0b7c9cd3b04f6b91c4399da53a94b4c378b71b58b7f9a76f51d7",
+    "evals/checks.ts": "c59487066822cd1d17a15d9b9807adadbf0144e98396e6ca291cbfa02984f850",
+    "evals/run-conversations.ts": "cfbd4789b38fa971c386042dea7b6d688d733935cd4c8d03dfab123c3b54d347",
+    "evals/model-settings.ts": "cb63408c060075fdf2d3b2e036a5aa08d901872b67b61c476650c9238f95fe29"
+  },
+  "command": "bun evals/run-conversations.ts --runs candidate --out /tmp/kai-evals/conversations-five-2026-12-11 --budget 6 --workers 3"
+}
