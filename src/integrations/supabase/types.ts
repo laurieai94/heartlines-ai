@@ -149,6 +149,8 @@ export type Database = {
           created_at: string
           id: string
           messages: NonNullable<Json>
+          partner_profile_id: string | null
+          summarized_at: string | null
           title: string
           updated_at: string
           user_id: string
@@ -158,6 +160,8 @@ export type Database = {
           created_at?: string
           id?: string
           messages?: NonNullable<Json>
+          partner_profile_id?: string | null
+          summarized_at?: string | null
           title: string
           updated_at?: string
           user_id: string
@@ -166,6 +170,8 @@ export type Database = {
           created_at?: string
           id?: string
           messages?: NonNullable<Json>
+          partner_profile_id?: string | null
+          summarized_at?: string | null
           title?: string
           updated_at?: string
           user_id?: string
@@ -175,29 +181,35 @@ export type Database = {
       conversation_summaries: {
         Row: {
           conversation_count: number
+          conversation_id: string | null
           created_at: string
           id: string
           key_topics: string[] | null
           last_updated: string
+          partner_profile_id: string | null
           summary_text: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           conversation_count?: number
+          conversation_id?: string | null
           created_at?: string
           id?: string
           key_topics?: string[] | null
           last_updated?: string
+          partner_profile_id?: string | null
           summary_text: string
           user_id: string
         }
         Update: {
           conversation_count?: number
+          conversation_id?: string | null
           created_at?: string
           id?: string
           key_topics?: string[] | null
           last_updated?: string
+          partner_profile_id?: string | null
           summary_text?: string
           user_id?: string
         }
@@ -482,6 +494,7 @@ export type Database = {
           id: string
           is_resolved: boolean | null
           last_seen: string | null
+          partner_profile_id: string | null
           pattern_description: string | null
           pattern_type: string
           updated_at: string | null
@@ -497,6 +510,7 @@ export type Database = {
           id?: string
           is_resolved?: boolean | null
           last_seen?: string | null
+          partner_profile_id?: string | null
           pattern_description?: string | null
           pattern_type: string
           updated_at?: string | null
@@ -511,6 +525,7 @@ export type Database = {
           id?: string
           is_resolved?: boolean | null
           last_seen?: string | null
+          partner_profile_id?: string | null
           pattern_description?: string | null
           pattern_type?: string
           updated_at?: string | null
