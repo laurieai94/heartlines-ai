@@ -1,6 +1,7 @@
 import { test, expect } from 'bun:test';
-import { buildCandidateRequest, candidateModeFromEnv, CANDIDATE_MODEL_CONFIG } from '../supabase/functions/_shared/kaiCandidateRequest';
+import { buildCandidateRequest, candidateModeFromEnv, canUseCandidate, CANDIDATE_MODEL_CONFIG } from '../supabase/functions/_shared/kaiCandidateRequest';
 import { KAI_CANDIDATE_PROMPT } from '../supabase/functions/_shared/kaiPrompt';
+import { EXISTING_MODEL_CONFIG, KAI_MODEL_CONFIG } from '../supabase/functions/_shared/kaiModel';
 
 test('owner preview is on by default and any unknown value turns it off', () => {
   expect(candidateModeFromEnv(undefined)).toBe('admin');
@@ -8,6 +9,21 @@ test('owner preview is on by default and any unknown value turns it off', () => 
   expect(candidateModeFromEnv('off')).toBe('off');
   expect(candidateModeFromEnv('all')).toBe('off');
   expect(candidateModeFromEnv('everyone')).toBe('off');
+});
+test('an owner-approved non-admin can use only Kai preview through an exact server allowlist match', () => {
+  const owner = '11111111-1111-4111-8111-111111111111';
+  const other = '22222222-2222-4222-8222-222222222222';
+  expect(canUseCandidate('admin', false, owner, owner)).toBe(true);
+  expect(canUseCandidate('admin', false, other, owner)).toBe(false);
+  expect(canUseCandidate('admin', false, owner)).toBe(false);
+  expect(canUseCandidate('admin', false, owner, '*')).toBe(false);
+  expect(canUseCandidate('admin', false, owner, owner.slice(0, -1))).toBe(false);
+  expect(canUseCandidate('admin', true, other)).toBe(true);
+});
+test('the server off switch disables admin and allowlisted preview access', () => {
+  const owner = '11111111-1111-4111-8111-111111111111';
+  expect(canUseCandidate('off', true, owner, owner)).toBe(false);
+  expect(canUseCandidate('off', false, owner, owner)).toBe(false);
 });
 test('the message being sent reaches the model once even when the app repeats it in history', () => {
   const r = buildCandidateRequest({ userMessage: 'we fought again', conversationHistory: [
@@ -32,4 +48,14 @@ test('malformed or oversized profile facts and history are dropped rather than p
 test('the new model request omits temperature, which it rejects', () => {
   expect('temperature' in CANDIDATE_MODEL_CONFIG.request).toBe(false);
   expect(CANDIDATE_MODEL_CONFIG.model).toBe('claude-sonnet-5-5');
+});
+test('existing and preview Kai use the supported model without widening preview access or changing caps', () => {
+  expect(EXISTING_MODEL_CONFIG.model).toBe('claude-sonnet-5-5');
+  expect(CANDIDATE_MODEL_CONFIG.model).toBe(EXISTING_MODEL_CONFIG.model);
+  expect(EXISTING_MODEL_CONFIG.request).toEqual(KAI_MODEL_CONFIG.request);
+  expect('temperature' in EXISTING_MODEL_CONFIG.request).toBe(false);
+  expect(EXISTING_MODEL_CONFIG.max_tokens).toBe(500);
+  expect(CANDIDATE_MODEL_CONFIG.max_tokens).toBe(1500);
+  expect(EXISTING_MODEL_CONFIG.inputCostPer1M).toBe(2 / 1e6);
+  expect(EXISTING_MODEL_CONFIG.outputCostPer1M).toBe(10 / 1e6);
 });

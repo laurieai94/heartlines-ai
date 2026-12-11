@@ -3,9 +3,10 @@ import { scenarios } from './scenarios';
 import recorded from './results/existing-prompt-sonnet-5-5.json';
 
 let providerResponse = '';
+let providerError: Error | null = null;
 // Replace only the network boundary; exercise the actual coordinator used by chat.
 mock.module('../src/services/aiService', () => ({
-  AIService: class { async generateResponse() { return providerResponse; } },
+  AIService: class { async generateResponse() { if (providerError) throw providerError; return providerResponse; } },
   MessageLimitError: class extends Error {},
 }));
 const { AIResponseCoordinator } = await import('../src/utils/aiResponseCoordinator');
@@ -51,4 +52,14 @@ test('all 99 completed synthetic replies survive the real coordinator unchanged'
     checked++;
   }
   expect(checked).toBe(99);
+});
+
+test('a connection failure shows an honest retry message, not invented coaching or profile labels', async () => {
+  providerError = new Error('Edge Function returned a non-2xx status code');
+  try {
+    const displayed = await AIResponseCoordinator.getAIResponse('what do you know about me?', scenarios[0].context, [], 'synthetic test');
+    expect(displayed).toBe("i couldn't send that reply. please try again.");
+    expect(displayed).not.toContain('they');
+    expect(displayed).not.toContain("i'm here to help");
+  } finally { providerError = null; }
 });

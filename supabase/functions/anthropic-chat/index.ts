@@ -4,13 +4,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { getCorsHeaders } from '../_shared/cors.ts'
 import { sanitizeVoice } from '../_shared/sanitizeVoice.ts'
 import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } from '../_shared/kaiSafety.ts'
-import { buildCandidateRequest, candidateModeFromEnv, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
+import { buildCandidateRequest, candidateModeFromEnv, canUseCandidate, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
+import { EXISTING_MODEL_CONFIG } from '../_shared/kaiModel.ts'
 
 const anthropicApiKey = Deno.env.get('ANTHROPIC_API_KEY')
 
 serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
+  let activeModel: string = EXISTING_MODEL_CONFIG.model;
   
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -40,11 +42,7 @@ serve(async (req) => {
     
     // Client for auth verification
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: { persistSession: false }
-    });
-    
-    // Service role client for database operations
-    const supabaseService = createClient(supabaseUrl, supabaseServiceKey, {
+      global: { headers: { Authorization: authHeader } },
       auth: { persistSession: false }
     });
 
@@ -74,14 +72,20 @@ serve(async (req) => {
     }
 
     // ============ NEW KAI: OWNER PREVIEW ============
-    // Only accounts with the admin role get the new model, instructions and safety net.
+    // Verified admins and explicitly owner-approved server allowlist accounts get the preview.
     // KAI_CANDIDATE_MODE=off returns everyone to the existing path. Never decided from request data.
     let useCandidate = false;
     if (candidateModeFromEnv(Deno.env.get('KAI_CANDIDATE_MODE')) === 'admin') {
-      const { data: isAdmin, error: roleError } = await supabaseService.rpc('has_role', { _user_id: user.id, _role: 'admin' });
-      if (roleError) console.error('[KAI CANDIDATE] role check failed, using existing path:', roleError.message);
-      useCandidate = isAdmin === true;
+      const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' });
+      if (roleError) console.error('[KAI CANDIDATE] role check failed:', roleError.message);
+      useCandidate = canUseCandidate('admin', !roleError && isAdmin === true, user.id, Deno.env.get('KAI_CANDIDATE_USER_IDS'));
     }
+
+    // Service role access is created only after authentication and preview permission checks.
+    const supabaseService = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { persistSession: false }
+    });
+    console.log(`[KAI PATH] ${useCandidate ? 'candidate' : 'existing'}`);
 
     // Safety net runs before limits and before any model call: a clear statement of risk
     // always gets the fixed handoff, is never billed and never waits on the provider.
@@ -278,15 +282,8 @@ serve(async (req) => {
     }
 
     // Sonnet-only model configuration (no fallback - quality is non-negotiable)
-    const modelConfig = useCandidate ? CANDIDATE_MODEL_CONFIG : {
-      model: 'claude-sonnet-4-5',
-      max_tokens: 500,
-      inputCostPer1M: 0.000003,
-      outputCostPer1M: 0.000015,
-      cacheReadMultiplier: 0.10,
-      request: { temperature: 0.75 } as Record<string, unknown>,
-      betaHeader: 'prompt-caching-2024-07-31' as string | null
-    };
+    const modelConfig = useCandidate ? CANDIDATE_MODEL_CONFIG : EXISTING_MODEL_CONFIG;
+    activeModel = modelConfig.model;
 
     // Helper: Call Anthropic with retry logic and exponential backoff
     const callAnthropicWithRetry = async (
@@ -636,7 +633,7 @@ serve(async (req) => {
             .from('api_request_metrics')
             .insert({
               user_id: user.id,
-              model: 'claude-sonnet-4-5',
+              model: activeModel,
               response_time_ms: responseTimeMs,
               retry_count: errorRetryCount,
               success: false,

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.0";
+import { KAI_MODEL_CONFIG } from '../_shared/kaiModel.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -95,7 +96,8 @@ If no clear patterns exist, return: {"patterns": []}`;
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
+        model: KAI_MODEL_CONFIG.model,
+        ...KAI_MODEL_CONFIG.request,
         max_tokens: 500,
         messages: [
           { role: 'user', content: patternPrompt }
@@ -110,7 +112,8 @@ If no clear patterns exist, return: {"patterns": []}`;
     }
 
     const anthropicData = await anthropicResponse.json();
-    const responseText = anthropicData.content[0].text;
+    const responseText = anthropicData.content?.find((block: { type: string; text?: string }) => block.type === 'text')?.text;
+    if (!responseText) throw new Error('Pattern detection returned no text');
     
     let detectedPatterns: DetectedPattern[] = [];
     try {

@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0'
+import { KAI_MODEL_CONFIG } from '../_shared/kaiModel.ts'
 
 const anthropicApiKey = Deno.env.get('ANTHROPIC_API_KEY')
 const cronSecret = Deno.env.get('CRON_SECRET_KEY')
@@ -37,8 +38,9 @@ Deno.serve(async (req) => {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
-        max_tokens: 5,
+        model: KAI_MODEL_CONFIG.model,
+        ...KAI_MODEL_CONFIG.request,
+        max_tokens: 32,
         messages: [{ role: 'user', content: 'hi' }]
       }),
       signal: controller.signal
@@ -86,6 +88,7 @@ Deno.serve(async (req) => {
       })
     }
 
+    await response.text()
     console.log('✅ Anthropic API healthy')
     
     // Check for recent failures in the last hour

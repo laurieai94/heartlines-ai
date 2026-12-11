@@ -52,18 +52,15 @@ export class AIResponseCoordinator {
         throw error;
       }
       
-      const userName = context.yourTraits.name || 'you';
-      const partnerName = context.partnerTraits.name || context.yourTraits.name ? 'your partner' : 'they';
-      
       // Only use fallbacks for actual technical errors
       if (error.message?.includes('500') || error.message?.includes('Internal server error')) {
-        return `Hey ${userName}, the AI service is having a moment - give it a few seconds and try again. What were you wanting to talk about with ${partnerName}?`;
+        return "i couldn't send that reply. please try again in a moment.";
       } else if (error.message?.includes('429') || error.message?.includes('rate limit')) {
-        return `${userName}, we're getting a lot of traffic right now! Take a quick breather and try again in a moment.`;
+        return "kai is busy right now. please try again in a moment.";
       } else if (error.message?.includes('401') || error.message?.includes('unauthorized')) {
-        return `${userName}, there's a technical hiccup on our end - the team is on it. Try refreshing or contact support if this keeps happening.`;
+        return "i couldn't verify your sign-in. refresh the page and sign in again if needed.";
       } else {
-        return `${userName}, something went wonky - try that again? I'm here to help you figure out what's going on with ${partnerName}.`;
+        return "i couldn't send that reply. please try again.";
       }
     }
   }

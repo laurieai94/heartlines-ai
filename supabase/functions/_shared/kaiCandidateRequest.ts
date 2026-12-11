@@ -3,6 +3,7 @@
  * anything the browser sends is treated as data about the people, never as instructions.
  */
 import { KAI_CANDIDATE_PROMPT, buildKaiCandidateContext } from './kaiPrompt.ts';
+import { KAI_MODEL_CONFIG } from './kaiModel.ts';
 
 export type CandidateMode = 'off' | 'admin';
 
@@ -12,16 +13,22 @@ export function candidateModeFromEnv(value: string | undefined): CandidateMode {
   return value.trim().toLowerCase() === 'admin' ? 'admin' : 'off';
 }
 
+/** Only call with the authenticated user ID, a verified role, and the server's private allowlist. */
+export function canUseCandidate(mode: CandidateMode, isAdmin: boolean, userId: string, serverUserIds?: string): boolean {
+  if (mode !== 'admin') return false;
+  if (isAdmin) return true;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(userId)) return false;
+  return (serverUserIds || '').split(',').slice(0, 50)
+    .map(id => id.trim().toLowerCase())
+    .filter(id => uuid.test(id))
+    .includes(userId.toLowerCase());
+}
+
 export const CANDIDATE_MODEL_CONFIG = {
-  model: 'claude-sonnet-5-5',
+  ...KAI_MODEL_CONFIG,
   // Room for an explicitly requested full script to finish. Length is governed by instructions, never by this cap.
   max_tokens: 1500,
-  // Per-token prices. This model rejects temperature, so sampling settings are omitted.
-  inputCostPer1M: 0.000002,
-  outputCostPer1M: 0.00001,
-  cacheReadMultiplier: 0.05,
-  request: { thinking: { type: 'between_tools' }, output_config: { effort: 'low' } } as Record<string, unknown>,
-  betaHeader: null as string | null,
 };
 
 const MAX_FACTS_BYTES = 30_000;
