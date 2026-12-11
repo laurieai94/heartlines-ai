@@ -42,3 +42,15 @@ The runner reserves `results.json` exclusively before dispatch, saves an invento
 Adoption requires complete evidence, shorter mean ordinary replies and no new paired mechanical or judge failures. Any regression holds deployment; the admin preview stays on its incumbent. The separate judge is not owner-calibrated. Signed-in verification remains unavailable for the user-managed Supabase project, and members remain on the existing path. Earlier sections describe historical runs; the current Opus-judged setup and admin-only deployment are documented in `results/README.md`.
 
 The completed brevity run reduced ordinary mean length by 34.9% but failed the paired no-regression gate. The application prompt was restored to the incumbent. Use the saved text snapshot explicitly for any newly authorized candidate rerun, not the restored application constant. Reporting uses saved outcomes only.
+
+## Full-conversation assessment
+
+Single replies say little about tracking, adapting or timing. `evals/conversations.ts` holds 24 invented multi-turn cases (persona, hidden facts, per-turn directions, a few scripted lines where wording must be exact, such as safety turns) and a matched subset of 8 that also runs on today's instructions. `evals/simulate.ts` alternates a simulated member with Kai; on the candidate arm the deterministic safety net runs on every member turn before any Kai call, as on the server. Exact rules are checked on every Kai reply; a separate judge model gives one reason-first verdict per quality for the whole conversation, and verdicts that contradict themselves are discarded.
+
+```bash
+bun evals/run-conversations.ts --dry-run
+bun evals/run-conversations.ts --out /tmp/kai-evals/<new-folder> --budget 6 --workers 3   # paid; refuses an existing folder
+bun evals/conversation-report.ts <results.json> <out.html> [findings.json]                # offline
+```
+
+This is a discussion aid, not a release gate: the member is simulated, the two arms do not receive identical member messages after the opening, and the judge is not calibrated against the owner's picks.
