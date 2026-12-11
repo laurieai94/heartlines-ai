@@ -22,6 +22,8 @@ interface ChatMessageHandlerProps {
   isStartingNewConversation?: boolean;
   /** False while saved answers are still loading. Messages wait for it so Kai always receives the profile. */
   profilesReady?: boolean;
+  /** The selected partner. Kai's side reads that partner's saved answers itself. */
+  partnerProfileId?: string | null;
 }
 
 export const useChatMessageHandler = ({
@@ -32,11 +34,12 @@ export const useChatMessageHandler = ({
   setChatHistory,
   canInteract,
   isStartingNewConversation = false,
-  profilesReady = true
+  profilesReady = true,
+  partnerProfileId = null
 }: ChatMessageHandlerProps) => {
   // Read through a ref so a message held during loading is sent with the answers that arrived meanwhile.
-  const latestProfiles = useRef({ profiles, demographicsData, ready: profilesReady });
-  latestProfiles.current = { profiles, demographicsData, ready: profilesReady };
+  const latestProfiles = useRef({ profiles, demographicsData, ready: profilesReady, partnerProfileId });
+  latestProfiles.current = { profiles, demographicsData, ready: profilesReady, partnerProfileId };
   const [pendingCount, setPendingCount] = useState(0);
   const loading = pendingCount > 0;
   const speakResponseRef = useRef<((text: string) => void) | null>(null);
@@ -88,7 +91,7 @@ export const useChatMessageHandler = ({
 
     try {
       await waitForProfiles(() => latestProfiles.current.ready);
-      const { profiles, demographicsData } = latestProfiles.current;
+      const { profiles, demographicsData, partnerProfileId } = latestProfiles.current;
       const context = AICoachEngine.buildPersonContext(profiles, demographicsData);
       
       // Check if this is a debug request
@@ -105,7 +108,7 @@ export const useChatMessageHandler = ({
         ? `${crossSessionMemory}\n\n**THIS IS THE FIRST MESSAGE OF A NEW CONVERSATION. Treat as fresh topic. Do NOT assume this relates to past conversations unless user explicitly says so.**`
         : crossSessionMemory;
       
-      const aiResponse = await AICoachEngine.getAIResponse(userMessage, context, historySnapshot, customPrompt, memoryWithFlag);
+      const aiResponse = await AICoachEngine.getAIResponse(userMessage, context, historySnapshot, customPrompt, memoryWithFlag, partnerProfileId);
       
       const aiTopics = extractTopicsFromMessage(aiResponse);
       aiTopics.forEach(topic => addOrUpdateTopic(topic));

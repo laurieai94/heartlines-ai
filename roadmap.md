@@ -68,6 +68,7 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 
 ## Kai has the profile and says so honestly (2026-12-11)
 - [x] Chat waits for saved answers before sending (cause of the "nothing yet" reply: a message sent before profiles loaded carried no facts).
-- [ ] Asked directly "can you read my profile?": Kai says yes. Tested instructions saved as `evals/results/profile-honesty-2026-12-11-kaiPrompt.ts.txt`; NOT deployed. Profile (56) and single (100) runs in progress in `/tmp/kai-evals/profile-honesty-*`; deploy to the owner preview only if the gate passes, then confirm in the owner's signed-in chat.
+- [x] Kai's side reads saved answers from `user_profiles` itself on the preview path (deployed; verified in the owner's signed-in chat: `[KAI FACTS] you=8 partner=12 source=server`, two tailored replies).
+- [ ] Asked directly "can you read my profile?": Kai says yes. Tested instructions saved as `evals/results/profile-honesty-2026-12-11-kaiPrompt.ts.txt`; NOT deployed. Runs saved as `evals/results/profile-honesty*-2026-12-11.json`: d9 to d12 pass, no safety case worse, single rules-clean 98 to 100; gate not met because w4 dropped the partner name (d4's `invisible-profile` break is the newly intended wording and the check needs the same exemption; d6 quoted saved wording; judge passes 92 to 87 on single with 6 fixed and 9 flipped). Waiting on the owner's answer whether to switch the preview on.
 - [ ] Members on today's Kai: "what do you know about me" still uses the old raw data-dump prompt (`buildDebugPrompt`). Not changed; needs an owner decision.
 

@@ -6,6 +6,7 @@ import { sanitizeVoice } from '../_shared/sanitizeVoice.ts'
 import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } from '../_shared/kaiSafety.ts'
 import { buildCandidateRequest, candidateModeFromEnv, canUseCandidate, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
 import { EXISTING_MODEL_CONFIG } from '../_shared/kaiModel.ts'
+import { chooseFacts, countFacts, factsFromRows } from '../_shared/kaiProfileRead.ts'
 
 const anthropicApiKey = Deno.env.get('ANTHROPIC_API_KEY')
 
@@ -64,7 +65,8 @@ serve(async (req) => {
       userContext,
       conversationHistory = [],
       profileFacts,
-      memory
+      memory,
+      partnerProfileId
     } = body;
 
     if (!userMessage || typeof userMessage !== 'string' || (!systemPrompt && !staticPrompt)) {
@@ -379,8 +381,28 @@ serve(async (req) => {
 
     // Truncate history and build messages
     const truncatedHistory = truncateHistory(conversationHistory);
+    // Kai reads the saved answers itself (caller's own client, row-level security applies); the browser's copy is only a fallback.
+    let kaiFacts: unknown = profileFacts;
+    if (useCandidate) {
+      let serverFacts: Record<string, unknown> | null = null;
+      try {
+        const { data: rows, error: profileError } = await supabase
+          .from('user_profiles')
+          .select('profile_type, partner_profile_id, profile_data, demographics_data')
+          .eq('user_id', user.id)
+          .limit(50);
+        if (profileError) throw profileError;
+        serverFacts = factsFromRows(rows ?? [], partnerProfileId);
+      } catch (e) {
+        console.error('[KAI FACTS] profile read failed:', e instanceof Error ? e.message : 'unknown error');
+      }
+      const chosen = chooseFacts(serverFacts, profileFacts);
+      kaiFacts = chosen.facts;
+      const n = countFacts(kaiFacts);
+      console.log(`[KAI FACTS] you=${n.you} partner=${n.partner} source=${chosen.source}`);
+    }
     const candidateRequest = useCandidate
-      ? buildCandidateRequest({ userMessage, conversationHistory, profileFacts, memory })
+      ? buildCandidateRequest({ userMessage, conversationHistory, profileFacts: kaiFacts, memory })
       : null;
     const messages = candidateRequest ? candidateRequest.messages : [
       ...truncatedHistory,

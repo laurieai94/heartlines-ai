@@ -36,6 +36,7 @@ interface AIChatProps {
   onDeleteConversation?: (conversationId: string) => void;
   isStartingNewConversation?: boolean;
   profilesReady?: boolean;
+  partnerProfileId?: string | null;
   showStarters?: boolean;
   onCloseStarters?: () => void;
 }
@@ -59,6 +60,7 @@ const AIChat = ({
   onDeleteConversation = () => {},
   isStartingNewConversation = false,
   profilesReady = true,
+  partnerProfileId = null,
   showStarters = false,
   onCloseStarters = () => {}
 }: AIChatProps) => {
@@ -92,7 +94,8 @@ const AIChat = ({
     setChatHistory,
     canInteract,
     isStartingNewConversation,
-    profilesReady
+    profilesReady,
+    partnerProfileId
   });
 
   // Handle new conversation

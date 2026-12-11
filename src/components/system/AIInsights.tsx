@@ -244,6 +244,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
             onDeleteConversation={deleteConversation}
             isStartingNewConversation={isStartingNewConversation}
             profilesReady={profilesReady}
+            partnerProfileId={activePartnerProfileId}
             showStarters={showStarters}
             onCloseStarters={handleCloseStarters}
           />

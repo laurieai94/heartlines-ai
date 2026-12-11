@@ -23,8 +23,9 @@ export class AICoachEngine {
     context: PersonContext, 
     conversationHistory: any[] = [],
     customPrompt?: string,
-    crossSessionMemory?: string
+    crossSessionMemory?: string,
+    partnerProfileId?: string | null
   ): Promise<string> {
-    return AIResponseCoordinator.getAIResponse(userMessage, context, conversationHistory, customPrompt, true, crossSessionMemory);
+    return AIResponseCoordinator.getAIResponse(userMessage, context, conversationHistory, customPrompt, true, crossSessionMemory, partnerProfileId);
   }
 }

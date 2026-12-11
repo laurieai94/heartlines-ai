@@ -144,7 +144,7 @@ async function main() {
     }
     console.log(`all selected fixtures build the ${promptMode} prompt without making provider calls`); return;
   }
-  const sources = ['supabase/functions/_shared/kaiPrompt.ts', suite === 'profile' ? 'evals/profile-scenarios.ts' : 'evals/scenarios.ts', 'src/utils/profileFacts.ts', 'src/utils/personContext.ts', 'evals/checks.ts', 'evals/run.ts', 'evals/model-settings.ts'];
+  const sources = ['supabase/functions/_shared/kaiPrompt.ts', suite === 'profile' ? 'evals/profile-scenarios.ts' : 'evals/scenarios.ts', 'supabase/functions/_shared/profileFacts.ts', 'supabase/functions/_shared/profileMapper.ts', 'evals/checks.ts', 'evals/run.ts', 'evals/model-settings.ts'];
   const sourceHashes = Object.fromEntries(await Promise.all(sources.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
   const inventory = { suite, startedAt: new Date().toISOString(), expectedCaseIds: selected.map(s => s.id), model, judgeModel, promptMode, budget, concurrency, sourceHashes, command: ['bun', 'evals/run.ts', ...args].join(' ') };
   const saveReport = await reserveRunOutput(output, inventory);

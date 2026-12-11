@@ -71,6 +71,31 @@ describe('profile scenarios', () => {
     expect(await waitForProfiles(() => false, 40, 5)).toBe(false);
     expect(await waitForProfiles(() => true)).toBe(true);
   });
+  test('kai reads saved answers itself: only the selected partner, never another member-supplied id, browser copy only as fallback', async () => {
+    const { factsFromRows, chooseFacts, countFacts } = await import('../supabase/functions/_shared/kaiProfileRead');
+    const rows = [
+      { profile_type: 'your', partner_profile_id: null, profile_data: { name: 'sam', relationshipStatus: 'married', loveLanguage: ['physical touch and cuddles'] }, demographics_data: { name: 'old name' } },
+      { profile_type: 'partner', partner_profile_id: 'p-cam', profile_data: { partnerName: 'cam', partnerPronouns: 'she/her' }, demographics_data: {} },
+      { profile_type: 'partner', partner_profile_id: 'p-june', profile_data: { partnerName: 'june' }, demographics_data: {} },
+    ];
+    const cam = factsFromRows(rows, 'p-cam') as any;
+    expect(cam.yourTraits.name).toBe('sam');
+    expect(cam.relationship.status).toBe('married');
+    expect(cam.partnerTraits.name).toBe('cam');
+    expect(JSON.stringify(cam)).not.toContain('june');
+    // An id that is not one of the member's own rows selects nobody when there are several partners.
+    expect((factsFromRows(rows, 'someone-elses-id') as any).partnerTraits).toBeUndefined();
+    expect((factsFromRows(rows, undefined) as any).partnerTraits).toBeUndefined();
+    // A sole partner is used even when the browser sent no selection.
+    expect((factsFromRows(rows.slice(0, 2), undefined) as any).partnerTraits.name).toBe('cam');
+    // Same result as the browser's own path for the same answers.
+    const browser = buildProfileFacts(PersonContextBuilder.buildPersonContext({ your: [{ ...rows[0].demographics_data, ...rows[0].profile_data }], partner: [rows[1].profile_data] }, { your: { ...rows[0].demographics_data, ...rows[0].profile_data }, partner: rows[1].profile_data } as any));
+    expect(cam).toEqual(browser);
+    expect(chooseFacts(cam, { stale: true }).source).toBe('server');
+    expect(chooseFacts(null, { yourTraits: { name: 'x' } })).toEqual({ facts: { yourTraits: { name: 'x' } }, source: 'browser' });
+    expect(chooseFacts({}, { a: 1 }).source).toBe('browser');
+    expect(countFacts(cam)).toEqual({ you: Object.keys(cam.yourTraits).length, partner: 2 });
+  });
   test('ids are unique and every pair has two variants that differ only in facts', () => {
     expect(new Set(profileScenarios.map(s => s.id)).size).toBe(profileScenarios.length);
     const pairs = new Map<string, typeof profileScenarios>();

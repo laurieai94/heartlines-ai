@@ -108,3 +108,7 @@ Gate not met: p05b, kai-060 and kai-098 were rule-clean before and break a rule 
 Owner override, 2026-12-11: the owner selected “Switch preview on now” for the tested profile fixes with the three rule slips included. The exact saved source `profile-fixes-2026-12-11-kaiPrompt.ts.txt` is restored for the admin-only preview. The evaluation gate remains unmet; member behaviour, safety module, model settings and role gate are unchanged. Signed-in profile behaviour still requires runtime verification.
 
 Deployment confirmed for `anthropic-chat` with source SHA-256 `0a5dbac2d16e90d1f992fe3213a9a0cac7ce1fa784919ebbbb8085b0e8fd869f`. All 85 local tests pass; an explicit invalid-token request was rejected with 401. This verifies deployment and unauthenticated rejection, not signed-in profile use, billing, memory or UI behaviour.
+
+## Honest profile answer (2026-12-11)
+Prompt as run: `profile-honesty-2026-12-11-kaiPrompt.ts.txt` (before: `preview-prompt-before-profile-honesty-2026-12-11.kaiPrompt.ts.txt`). Compared with the deployed preview runs `profile-fixes*-2026-12-11.json`. Profile 56/56, 47 passed, $0.5705; single 100/100, 87 passed, $1.0675. Direct-provider runs; they do not exercise sign-in or the server profile read. New cases d9 to d12 pass. Gate not met: w4 partner-name break. Not deployed pending the owner's decision. Report: Files `kai-profile-honesty-2026-12-11/before-after.html`.
+
