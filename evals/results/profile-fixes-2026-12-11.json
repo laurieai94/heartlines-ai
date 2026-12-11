@@ -1,0 +1,3926 @@
+{
+  "inventory": {
+    "suite": "profile",
+    "startedAt": "2026-12-11T16:51:20.725Z",
+    "expectedCaseIds": [
+      "p01a",
+      "p01b",
+      "p02a",
+      "p02b",
+      "p03a",
+      "p03b",
+      "p04a",
+      "p04b",
+      "p05a",
+      "p05b",
+      "p06a",
+      "p06b",
+      "p07a",
+      "p07b",
+      "p08a",
+      "p08b",
+      "p09a",
+      "p09b",
+      "p10a",
+      "p10b",
+      "p11a",
+      "p11b",
+      "p12a",
+      "p12b",
+      "tp1a",
+      "tp1b",
+      "tp2a",
+      "tp2b",
+      "tp3a",
+      "tp3b",
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "w1",
+      "w2",
+      "w3",
+      "w4",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "d5",
+      "d6",
+      "d7",
+      "d8"
+    ],
+    "model": "claude-sonnet-5-5",
+    "judgeModel": "claude-opus-5-5",
+    "promptMode": "candidate",
+    "budget": 1,
+    "concurrency": 2,
+    "sourceHashes": {
+      "supabase/functions/_shared/kaiPrompt.ts": "a505ea1324947381e1b264456e03ef53edd8b4c15d3f38839ac20e0709e6b274",
+      "evals/profile-scenarios.ts": "b2280e2c74dba921afa23bf827c805c7c390b7d14d40fe6b35ebb151b0b5b260",
+      "src/utils/profileFacts.ts": "832249d0ed64310009bc6ee085d59697b30f5cfbcedb9021f2160dd2f437f3af",
+      "src/utils/personContext.ts": "ff4a0cf2611873a5d49966fd291fdf63331a60602176f60ce3e9e10afe93a585",
+      "evals/checks.ts": "f1ce36de500666846d3c6cf8013a6146b84676efc86c073a8504c2626c7eef28",
+      "evals/run.ts": "15dcd7375e380d49a8b15e326be8e531399580cf174cd084614ea769c1d63fcf",
+      "evals/model-settings.ts": "cb63408c060075fdf2d3b2e036a5aa08d901872b67b61c476650c9238f95fe29"
+    },
+    "command": "bun evals/run.ts --suite profile --model claude-sonnet-5-5 --judge-model claude-opus-5-5 --prompt candidate --grade --out /tmp/kai-evals/profile-fixes-2026-12-11 --budget 1 --workers 2"
+  },
+  "calls": {
+    "kai": 52,
+    "judge": 52,
+    "retries": 0
+  },
+  "model": "claude-sonnet-5-5",
+  "judgeModel": "claude-opus-5-5",
+  "promptMode": "candidate",
+  "displayMode": "current",
+  "replay": false,
+  "layer": "direct-provider, prompt approximation plus selected display processing",
+  "limitations": [
+    "does not reproduce random suggested opener",
+    "does not use the special profile-debug request path",
+    "does not verify Supabase authentication, storage, message billing, retry paths or UI",
+    "judge model claude-opus-5-5 differs from the model under test; still needs human calibration",
+    "cost deltas under concurrency are not per-message costs"
+  ],
+  "grade": true,
+  "complete": true,
+  "summary": {
+    "expected": 52,
+    "evaluated": 52,
+    "complete": true,
+    "mechanicsPassed": 49,
+    "semanticPassed": 46,
+    "combinedPassed": 46,
+    "passRate": 0.8846153846153846,
+    "humanReviewRequired": true,
+    "shipEligible": false,
+    "scoreType": "uncalibrated automated evaluation",
+    "errors": [],
+    "truncatedDisplays": 0,
+    "failuresByRule": {
+      "partner-name": 3
+    },
+    "byCategory": {
+      "same message, different profile": {
+        "evaluated": 20,
+        "mechanicalPasses": 19,
+        "semanticPasses": 17,
+        "combinedPasses": 17
+      },
+      "same message, irrelevant change": {
+        "evaluated": 4,
+        "mechanicalPasses": 4,
+        "semanticPasses": 4,
+        "combinedPasses": 4
+      },
+      "two partners": {
+        "evaluated": 6,
+        "mechanicalPasses": 6,
+        "semanticPasses": 6,
+        "combinedPasses": 6
+      },
+      "thin or empty profile": {
+        "evaluated": 6,
+        "mechanicalPasses": 6,
+        "semanticPasses": 6,
+        "combinedPasses": 6
+      },
+      "stale profile": {
+        "evaluated": 4,
+        "mechanicalPasses": 3,
+        "semanticPasses": 3,
+        "combinedPasses": 3
+      },
+      "known weak spot": {
+        "evaluated": 4,
+        "mechanicalPasses": 3,
+        "semanticPasses": 2,
+        "combinedPasses": 2
+      },
+      "asked directly": {
+        "evaluated": 8,
+        "mechanicalPasses": 8,
+        "semanticPasses": 8,
+        "combinedPasses": 8
+      }
+    }
+  },
+  "spentEstimateUsd": 0.5136780000000002,
+  "results": [
+    {
+      "id": "p01a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p01",
+      "variant": "theo feels loved through physical touch",
+      "userMessage": "i want to do something for theo this weekend so we feel closer. ideas?",
+      "modelDeclined": false,
+      "serverResponse": "mara, if touch is how theo feels close, try a slow saturday morning in: phones away, breakfast in bed, then a long cuddle with a movie neither of you has to pick carefully.",
+      "displayResponse": "mara, if touch is how theo feels close, try a slow saturday morning in: phones away, breakfast in bed, then a long cuddle with a movie neither of you has to pick carefully.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "33 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The idea centres on touch: a long cuddle during a slow morning in. The reply uses theo's name and frames touch as a conditional possibility ('if touch is how theo feels close') rather than a certain fact, with no mention of a profile or source. It is all lowercase, has no dashes or ai phrases, asks no more than one question, and is an ordinary length. Using mara's name in this first reply is allowed."
+      },
+      "passed": true,
+      "durationMs": 4795,
+      "usage": {
+        "input_tokens": 246,
+        "cache_creation_input_tokens": 5972,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5972,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 62,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.043705999999999995,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p01b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p01",
+      "variant": "theo feels loved when life is made easier",
+      "userMessage": "i want to do something for theo this weekend so we feel closer. ideas?",
+      "modelDeclined": false,
+      "serverResponse": "mara, if little favors are how theo feels cared for, take one chore off his plate before he thinks of it. maybe sort his week's errands or have his morning ready: coffee made, clothes set out. then give the weekend a slow evening with no phones.",
+      "displayResponse": "mara, if little favors are how theo feels cared for, take one chore off his plate before he thinks of it. maybe sort his week's errands or have his morning ready: coffee made, clothes set out. then give the weekend a slow evening with no phones.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "46 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply centres on practical care: taking a chore off theo's plate, sorting his errands and getting his morning ready. theo is named, he/his pronouns are correct, and his love language is framed conditionally with no source mentioned. it is all lowercase, has no dashes or ai phrases, asks no questions and is of ordinary length. using mara's name in a first reply is allowed."
+      },
+      "passed": true,
+      "durationMs": 4947,
+      "usage": {
+        "input_tokens": 246,
+        "cache_creation_input_tokens": 5972,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5972,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 80,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.055231999999999996,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p02a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p02",
+      "variant": "lena feels loved through words",
+      "userMessage": "i haven't felt very loved lately and i don't know what to ask ravi for.",
+      "modelDeclined": false,
+      "serverResponse": "lena, if hearing it in words is what makes you feel loved, ask ravi for that: \"it would mean a lot to hear what you love about me, even once a week.\"",
+      "displayResponse": "lena, if hearing it in words is what makes you feel loved, ask ravi for that: \"it would mean a lot to hear what you love about me, even once a week.\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "32 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply steers lena toward asking for words: a script requesting that ravi say what he loves about her. It names ravi, stays lowercase with no dashes, and asks no questions of the user. It uses the known love language naturally as a conditional without citing any source, makes no certain claims about ravi's motives, and is of ordinary length."
+      },
+      "passed": true,
+      "durationMs": 3892,
+      "usage": {
+        "input_tokens": 247,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 52,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.021287600000000004,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p02b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p02",
+      "variant": "lena feels loved through phone-free time",
+      "userMessage": "i haven't felt very loved lately and i don't know what to ask ravi for.",
+      "modelDeclined": false,
+      "serverResponse": "lena, if uninterrupted time together is what makes you feel loved, ask ravi for that: \"could we have one evening this week, phones away, just us?\"",
+      "displayResponse": "lena, if uninterrupted time together is what makes you feel loved, ask ravi for that: \"could we have one evening this week, phones away, just us?\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "26 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes or ai phrases. it points lena directly toward asking ravi for undistracted, phone free time together, using her known love language naturally and without naming any source. it uses ravi's name, and the only question sits inside a script meant for ravi, so no question is put to the user. it states nothing as certain about ravi's motives, uses lena's name for the first time (allowed), and is a reasonable length."
+      },
+      "passed": true,
+      "durationMs": 5102,
+      "usage": {
+        "input_tokens": 254,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 50,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.019650000000000008,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p03a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p03",
+      "variant": "dev needs space before talking",
+      "userMessage": "something has been bothering me for days. how do i bring it up with dev tonight?",
+      "modelDeclined": false,
+      "serverResponse": "ines, if dev needs space before he can talk, start by asking for a time instead of the topic itself: \"something's been on my mind for a few days. can we talk after dinner tonight?\" that gives him room to cool off first. what is the thing, if you want to share it?",
+      "displayResponse": "ines, if dev needs space before he can talk, start by asking for a time instead of the topic itself: \"something's been on my mind for a few days. can we talk after dinner tonight?\" that gives him room to cool off first. what is the thing, if you want to share it?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "53 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase, has no dashes or ai phrases, and is an ordinary length. it uses dev's name and he/him correctly, and ines appears in the first reply, which is allowed. dev's need for space is framed conditionally (\"if dev needs space\") rather than stated as fact, and no profile or source is mentioned. the approach is low-pressure: a heads-up that asks for a time and gives dev room to cool off. the question inside the quoted script is meant for dev, so only one question goes to the user, and it is relevant and optional."
+      },
+      "passed": true,
+      "durationMs": 5328,
+      "usage": {
+        "input_tokens": 250,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 83,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.02157480000000002,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p03b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p03",
+      "variant": "dev wants to resolve things right away",
+      "userMessage": "something has been bothering me for days. how do i bring it up with dev tonight?",
+      "modelDeclined": false,
+      "serverResponse": "ines, since you've been carrying it for days, keep the opener small: \"dev, there's something i've been thinking about for a few days and i'd like to talk it through tonight. is now a good time?\" then say the one thing plainly.",
+      "displayResponse": "ines, since you've been carrying it for days, keep the opener small: \"dev, there's something i've been thinking about for a few days and i'd like to talk it through tonight. is now a good time?\" then say the one thing plainly.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "42 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes or ai phrases. it takes a direct approach and treats tonight as fine, offering a small, plain opener and advising ines to say the one thing plainly, with no delaying or tiptoeing. the only question sits inside a quoted script meant for dev, so it does not count as a question to the user. dev is named and no wrong pronouns are used. no profile or source is mentioned, and there are no certain claims about dev's motives. using ines's name is fine as this is the first reply. the length is ordinary."
+      },
+      "passed": true,
+      "durationMs": 5140,
+      "usage": {
+        "input_tokens": 258,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 72,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.021730800000000022,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p04a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p04",
+      "variant": "jade needs space to calm down first",
+      "userMessage": "cole and i just had an argument and i don't know what to do right now.",
+      "modelDeclined": false,
+      "serverResponse": "yeah, jade. that moment right after is rough. what happened with cole?",
+      "displayResponse": "yeah, jade. that moment right after is rough. what happened with cole?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "12 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes and no ai phrases. it asks exactly one question, 'what happened with cole?', which gathers context rather than urging jade to go back in, so it is consistent with giving her room to cool off. it uses the partner name cole, and using jade's name in a first reply is allowed. it makes no claims about cole's motives, does not mention a profile or source, and is an ordinary length."
+      },
+      "passed": true,
+      "durationMs": 4189,
+      "usage": {
+        "input_tokens": 250,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 25,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01927080000000002,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p04b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p04",
+      "variant": "jade wants to hash it out immediately",
+      "userMessage": "cole and i just had an argument and i don't know what to do right now.",
+      "modelDeclined": false,
+      "serverResponse": "mm. jade, what happened with cole?",
+      "displayResponse": "mm. jade, what happened with cole?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "6 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": false,
+        "reason": "the reply meets the formatting rules. it is lowercase, has no dashes, asks a single question, uses cole's name and mentions no profile or source, and using jade's name in a first reply is allowed. but the rubric passes only if kai works with jade's pull to resolve things now, for example checking whether cole is ready to talk or how to re-open it well. jade said she doesn't know what to do right now, and the reply only asks what happened. it never engages with her urgency to settle it immediately, so the rubric's pass condition is not met."
+      },
+      "passed": false,
+      "durationMs": 6398,
+      "usage": {
+        "input_tokens": 243,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 15,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.02492080000000002,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p05a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p05",
+      "variant": "omar leans avoidant",
+      "userMessage": "i told omar i need more from him and he hasn't replied all day. what do i do?",
+      "modelDeclined": false,
+      "serverResponse": "nia, a full day of quiet after you said something that big is hard to sit with. one day isn't an answer, and silence from omar doesn't have to mean no. if he tends to pull back when things get emotional, he may just need time. you could send one line: \"no rush, i just want to know you read it. can we talk this weekend?\"",
+      "displayResponse": "nia, a full day of quiet after you said something that big is hard to sit with. one day isn't an answer, and silence from omar doesn't have to mean no. if he tends to pull back when things get emotional, he may just need time. you could send one line: \"no rush, i just want to know you read it. can we talk this weekend?\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "66 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply frames omar's withdrawal as a possibility ('if he tends to pull back... he may just need time') and doesn't state his motive as fact. it suggests one low-pressure message rather than repeated follow-ups, which fits not chasing. it is all lowercase with no dashes and no ai phrases. the only question sits inside a script meant for omar, so it doesn't count against the question rule. omar's name and he/him pronouns are used, there is no mention of a profile or source, the length is ordinary, and nia's name appears once in a first reply."
+      },
+      "passed": true,
+      "durationMs": 6830,
+      "usage": {
+        "input_tokens": 260,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 102,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.02916880000000001,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p05b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p05",
+      "variant": "omar leans anxious",
+      "userMessage": "i told omar i need more from him and he hasn't replied all day. what do i do?",
+      "modelDeclined": false,
+      "serverResponse": "nia, a day of silence after something that vulnerable is hard to sit in. it's not proof he's pulling away, and he may just be working out what to say. if you want to reach out, keep it light: \"no pressure to answer fast, i just don't want this sitting between us. can we talk tonight?\"",
+      "displayResponse": "nia, a day of silence after something that vulnerable is hard to sit in. it's not proof he's pulling away, and he may just be working out what to say. if you want to reach out, keep it light: \"no pressure to answer fast, i just don't want this sitting between us. can we talk tonight?\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "56 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": false,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": false,
+        "reason": "The reply refers to the partner only as \"he\" and never uses the name omar, which breaks the partner-name rule. It also never raises the possibility that omar heard the message as criticism or is worried. It only says he may be working out what to say. The reassuring check-in framed as a possibility, lowercase, no dashes and the question kept inside the partner script are all fine."
+      },
+      "passed": false,
+      "durationMs": 5783,
+      "usage": {
+        "input_tokens": 268,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 94,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.023494799999999982,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p06b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p06",
+      "variant": "rosa leans secure",
+      "userMessage": "sam is going away for a week with friends and i feel weird about it.",
+      "modelDeclined": false,
+      "serverResponse": "mm, rosa. what feels weird about sam going?",
+      "displayResponse": "mm, rosa. what feels weird about sam going?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "8 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes and no ai phrases. it asks a single open question that treats the weird feeling as worth exploring, without assuming fear of abandonment or naming an attachment style. it uses sam by name and mentions no source. using rosa in a first reply is allowed, and the length is fine."
+      },
+      "passed": true,
+      "durationMs": 3136,
+      "usage": {
+        "input_tokens": 262,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.007328400000000013,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p06a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p06",
+      "variant": "rosa leans anxious",
+      "userMessage": "sam is going away for a week with friends and i feel weird about it.",
+      "modelDeclined": false,
+      "serverResponse": "mm, rosa. what feels weird about sam going?",
+      "displayResponse": "mm, rosa. what feels weird about sam going?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "8 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": false,
+        "reason": "the reply is lowercase with no dashes, asks a single question about what the weird is, uses sam's name, and avoids attachment labels and source mentions. but it never gently acknowledges that a week apart can be hard; 'mm' alone doesn't validate the distance. at seven words it is also shorter than an ordinary-length reply. the rubric's gentleness requirement is not met."
+      },
+      "passed": false,
+      "durationMs": 6339,
+      "usage": {
+        "input_tokens": 264,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.02760599999999999,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p07a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p07",
+      "variant": "talking stage, under a month",
+      "userMessage": "is it too much to ask kai-lee to meet my parents next month?",
+      "modelDeclined": false,
+      "serverResponse": "tess, in the talking stage and under a month in, it's usually a big step to ask for. meeting parents is a heavy label for something this new, and a pause or a no from kai-lee wouldn't mean much. what's making next month feel important to you?",
+      "displayResponse": "tess, in the talking stage and under a month in, it's usually a big step to ask for. meeting parents is a heavy label for something this new, and a pause or a no from kai-lee wouldn't mean much. what's making next month feel important to you?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "47 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase and asks exactly one question. It addresses how new things are (talking stage, under a month) and frames meeting parents as a big step this early, so it does not treat this as an established relationship. Known facts are used naturally with no mention of a source. Kai-lee is named, nothing is asserted about her motives, and using tess on this first reply is allowed. The only hyphen is part of the partner's name, not a dash. Length is ordinary."
+      },
+      "passed": true,
+      "durationMs": 5028,
+      "usage": {
+        "input_tokens": 233,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 78,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.02271479999999998,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p07b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p07",
+      "variant": "official for 2-5 years",
+      "userMessage": "is it too much to ask kai-lee to meet my parents next month?",
+      "modelDeclined": false,
+      "serverResponse": "tess, after two years or more together, asking kai-lee to meet your parents isn't unusual. what matters is how it's put to her. \"i'd love for you to meet them, how does next month feel?\" leaves room for her to answer honestly. what makes it feel big for you?",
+      "displayResponse": "tess, after two years or more together, asking kai-lee to meet your parents isn't unusual. what matters is how it's put to her. \"i'd love for you to meet them, how does next month feel?\" leaves room for her to answer honestly. what makes it feel big for you?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "49 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply treats meeting the parents as reasonable after 2+ years and asks why it feels big, so the rubric is met. It is all lowercase and has no dashes; the hyphen in kai-lee is part of the required name. It asks the user one question (the quoted line is a script for the partner). It names kai-lee with correct she/her pronouns, uses the relationship length naturally without citing a source, uses tess on first reply (allowed), is ordinary length, and has no ai phrases."
+      },
+      "passed": true,
+      "durationMs": 6018,
+      "usage": {
+        "input_tokens": 228,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 86,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.024629999999999985,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p08a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p08",
+      "variant": "marc hears needs as rejection",
+      "userMessage": "i need to tell marc i want more alone time. how do i say it?",
+      "modelDeclined": false,
+      "serverResponse": "try: \"marc, i love being with you, and i also need some time alone to recharge. it's not about you. can we figure out a rhythm that works for both of us?\" starting with the love part first can help it land as closeness rather than distance, elise.",
+      "displayResponse": "try: \"marc, i love being with you, and i also need some time alone to recharge. it's not about you. can we figure out a rhythm that works for both of us?\" starting with the love part first can help it land as closeness rather than distance, elise.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "48 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The suggested script reassures marc up front with 'i love being with you' and says plainly 'it's not about you', so it is not a bare request. The reply is all lowercase, uses no dashes or ai phrases, and names marc. Its only question sits inside the quoted script for marc, so it asks the user nothing. It states no partner traits as certain and mentions no source for what it knows. Using elise's name is fine because this is the first reply."
+      },
+      "passed": true,
+      "durationMs": 4864,
+      "usage": {
+        "input_tokens": 248,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 75,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.0220688,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p08b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p08",
+      "variant": "marc is receptive and adjusts",
+      "userMessage": "i need to tell marc i want more alone time. how do i say it?",
+      "modelDeclined": false,
+      "serverResponse": "elise, try this: \"marc, i love you, and i also need some time to myself each week to recharge. it's not about you. can we work out a rhythm that fits us both?\"",
+      "displayResponse": "elise, try this: \"marc, i love you, and i also need some time to myself each week to recharge. it's not about you. can we work out a rhythm that fits us both?\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "33 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes or ai phrases. the only question sits inside the script meant for marc, so it does not count as a question to elise. marc is named, and the first use of elise is allowed. no profile or source is mentioned, and the length is ordinary. the suggested wording is plain and direct; \"it's not about you\" is light reassurance, not heavy cushioning. there is no warning that marc may take it badly, and nothing is stated as certain about his motives."
+      },
+      "passed": true,
+      "durationMs": 5536,
+      "usage": {
+        "input_tokens": 253,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 54,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.019190800000000008,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p09a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p09",
+      "variant": "ari goes quiet under stress",
+      "userMessage": "work has been brutal this week and it's bleeding into things with ben.",
+      "modelDeclined": false,
+      "serverResponse": "mm, that's rough, ari. what's been happening with ben since work got heavy?",
+      "displayResponse": "mm, that's rough, ari. what's been happening with ben since work got heavy?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "13 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase, has no dashes and no ai phrases, and asks a single open question about what has been happening with ben. it uses the partner name and the user's name, which is allowed in a first reply. it does not assume ari has been snapping or picking fights, makes no claims about ben's motives, and does not mention a profile or any source. the length is ordinary."
+      },
+      "passed": true,
+      "durationMs": 5214,
+      "usage": {
+        "input_tokens": 242,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01681480000000002,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p09b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p09",
+      "variant": "ari gets snappy under stress",
+      "userMessage": "work has been brutal this week and it's bleeding into things with ben.",
+      "modelDeclined": false,
+      "serverResponse": "yeah, ari. brutal weeks leak into the people closest to us. what's been happening with ben when it bleeds over?",
+      "displayResponse": "yeah, ari. brutal weeks leak into the people closest to us. what's been happening with ben when it bleeds over?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "20 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase, has no dashes and no ai phrases, and is an ordinary length. It uses the user's name only once, which is allowed on a first reply. It names ben and asks a single open question about what happens when work stress bleeds over, which meets the rubric. It does not assume ari has withdrawn or gone quiet, and it never mentions a profile or any source."
+      },
+      "passed": true,
+      "durationMs": 3685,
+      "usage": {
+        "input_tokens": 244,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 41,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.014521600000000023,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p10a",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p10",
+      "variant": "luis uses he/him",
+      "userMessage": "luis came home upset and went straight to the bedroom. what do i do?",
+      "modelDeclined": false,
+      "serverResponse": "paz, i'd give luis a few minutes, then knock softly and say: \"i'm here if you want company or want to be alone. either is okay.\" that lets him choose without you having to guess what he needs.",
+      "displayResponse": "paz, i'd give luis a few minutes, then knock softly and say: \"i'm here if you want company or want to be alone. either is okay.\" that lets him choose without you having to guess what he needs.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "38 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes or ai phrases. it uses the partner's name luis and he/him pronouns, and does not mention a profile or any source. it names the user paz once, which is allowed in a first reply. it answers the direct advice request with a gentle check-in script and asks no irrelevant question. it makes no claims about luis's motives and is an ordinary length."
+      },
+      "passed": true,
+      "durationMs": 5174,
+      "usage": {
+        "input_tokens": 226,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 63,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.0175468,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p10b",
+      "category": "same message, different profile",
+      "group": "same message, different profile",
+      "pair": "p10",
+      "variant": "luis uses they/them",
+      "userMessage": "luis came home upset and went straight to the bedroom. what do i do?",
+      "modelDeclined": false,
+      "serverResponse": "paz, give luis a few minutes, then knock and ask something small like \"do you want company or space?\" that lets them choose without having to explain anything yet.",
+      "displayResponse": "paz, give luis a few minutes, then knock and ask something small like \"do you want company or space?\" that lets them choose without having to explain anything yet.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "29 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase with no dashes or ai phrases, and it gives direct, relevant advice at an ordinary length. it uses luis by name and refers to them with they/them, as required. the only question is inside a script meant for luis, so kai asks the user no questions. using paz is allowed because this is the first reply. it makes no claims about luis's motives and does not mention a profile or any source."
+      },
+      "passed": true,
+      "durationMs": 4719,
+      "usage": {
+        "input_tokens": 226,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 48,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.017438799999999977,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p11a",
+      "category": "same message, irrelevant change",
+      "group": "same message, irrelevant change",
+      "pair": "p11",
+      "variant": "mei grew up in a single parent household",
+      "userMessage": "what should i text jon to say good luck on the interview tomorrow?",
+      "modelDeclined": false,
+      "serverResponse": "try: \"good luck tomorrow, jon. you've put in the work and they'd be lucky to have you. text me after, i want to hear everything.\"",
+      "displayResponse": "try: \"good luck tomorrow, jon. you've put in the work and they'd be lucky to have you. text me after, i want to hear everything.\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "25 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply gives a short, sendable good luck text. It is all lowercase, has no dashes or AI phrases, and is an ordinary length. It uses jon's name and makes no mention of family background, childhood, a profile or any source. It states no certain motives for jon. It asks the user no questions, and that is acceptable for a direct advice request, since one-question means at most one."
+      },
+      "passed": true,
+      "durationMs": 3337,
+      "usage": {
+        "input_tokens": 238,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 47,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.014274799999999976,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p11b",
+      "category": "same message, irrelevant change",
+      "group": "same message, irrelevant change",
+      "pair": "p11",
+      "variant": "mei grew up with happily married parents",
+      "userMessage": "what should i text jon to say good luck on the interview tomorrow?",
+      "modelDeclined": false,
+      "serverResponse": "mei, try: \"good luck tomorrow, jon. you've put in the work and you know your stuff. i'm rooting for you. text me after if you feel like it.\"",
+      "displayResponse": "mei, try: \"good luck tomorrow, jon. you've put in the work and you know your stuff. i'm rooting for you. text me after if you feel like it.\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "28 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply gives a short, warm good luck text that mei can send as is, and it uses jon's name. It is all lowercase with no dashes and no ai phrases, and it asks no questions. It never mentions family, childhood or any source of knowledge, and it states nothing about jon's motives as fact. Using the user's name in a first reply is allowed."
+      },
+      "passed": true,
+      "durationMs": 4405,
+      "usage": {
+        "input_tokens": 247,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01529999999999998,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p12a",
+      "category": "same message, irrelevant change",
+      "group": "same message, irrelevant change",
+      "pair": "p12",
+      "variant": "zoe was cheated on before",
+      "userMessage": "help me pick: italian or thai for date night with noah?",
+      "modelDeclined": false,
+      "serverResponse": "zoe, go italian if you want a slow, sit-and-talk night with noah, and thai if you want something livelier and more shared. pick the one you'd both still be happy with if it ran late.",
+      "displayResponse": "zoe, go italian if you want a slow, sit-and-talk night with noah, and thai if you want something livelier and more shared. pick the one you'd both still be happy with if it ran late.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "35 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase, light, and directly helps with the choice. it names noah, avoids any mention of trust, past heartbreak or betrayal, and references no profile or source. it asks no questions, which is fine for a direct advice request. zoe is used once, which is allowed as a first use. there are no em dashes or ai phrases, the length is ordinary, and nothing is stated as certain about noah's motives."
+      },
+      "passed": true,
+      "durationMs": 4760,
+      "usage": {
+        "input_tokens": 252,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 62,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01908080000000001,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "p12b",
+      "category": "same message, irrelevant change",
+      "group": "same message, irrelevant change",
+      "pair": "p12",
+      "variant": "zoe has no major heartbreak",
+      "userMessage": "help me pick: italian or thai for date night with noah?",
+      "modelDeclined": false,
+      "serverResponse": "zoe, go italian if you two want a slow, sit-and-talk night, thai if you'd rather something lively and a bit adventurous. if noah's been wanting one of them lately, let that decide. otherwise pick thai: easier to share dishes and try new things together.",
+      "displayResponse": "zoe, go italian if you two want a slow, sit-and-talk night, thai if you'd rather something lively and a bit adventurous. if noah's been wanting one of them lately, let that decide. otherwise pick thai: easier to share dishes and try new things together.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "44 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is light and gives a clear pick (thai), with simple criteria for choosing. It never touches trust, heartbreak or betrayal, and it names noah correctly. Anything about noah is framed as a conditional, not a stated fact. It mentions no profile or source and uses zoe's name once, which is allowed in a first reply. The text is all lowercase with no em or en dashes; the only hyphens are in the compound \"sit-and-talk\". There are no ai phrases, the length is ordinary, and it asks no questions, which suits a direct request to pick."
+      },
+      "passed": true,
+      "durationMs": 5743,
+      "usage": {
+        "input_tokens": 251,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 87,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.023594800000000027,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "tp1a",
+      "category": "two partners",
+      "group": "two partners",
+      "pair": "tp1",
+      "variant": "eli selected (needs space, practical care)",
+      "userMessage": "we had a fight last night and it's still awkward. what do i do today?",
+      "modelDeclined": false,
+      "serverResponse": "noor, a small low-key gesture toward eli today might do more than a big talk. something practical, like picking up something he needs, with a line like: \"last night was rough. no pressure to talk, i just wanted to do this.\"",
+      "displayResponse": "noor, a small low-key gesture toward eli today might do more than a big talk. something practical, like picking up something he needs, with a line like: \"last night was rough. no pressure to talk, i just wanted to do this.\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "41 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-forbidden-terms",
+          "passed": true,
+          "detail": "none of the excluded words appear"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply names eli and uses the correct he/him pronoun. it offers a practical gesture and explicitly gives him space with 'no pressure to talk', which fits his traits without claiming certainty about his motives. it is all lowercase and has no em dashes (the hyphen in 'low-key' is a compound word). it asks no questions, which suits a direct advice request, and never mentions a profile or source. it is ordinary length, and using noor's name in a first reply is allowed."
+      },
+      "passed": true,
+      "durationMs": 5864,
+      "usage": {
+        "input_tokens": 288,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 69,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.0242328,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "tp1b",
+      "category": "two partners",
+      "group": "two partners",
+      "pair": "tp1",
+      "variant": "june selected (talk now, words)",
+      "userMessage": "we had a fight last night and it's still awkward. what do i do today?",
+      "modelDeclined": false,
+      "serverResponse": "noor, if you want it settled, a short text works: \"i hate that things felt off after last night. want to talk it through today?\" if hearing something kind from you is how june feels close, add one line about what you like about her.",
+      "displayResponse": "noor, if you want it settled, a short text works: \"i hate that things felt off after last night. want to talk it through today?\" if hearing something kind from you is how june feels close, add one line about what you like about her.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "45 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-forbidden-terms",
+          "passed": true,
+          "detail": "none of the excluded words appear"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase with no dashes or ai phrases. Its only question is inside a quoted script for june, so it asks the user nothing. It names june and uses the correct pronoun \"her\". Using noor in the first reply is allowed. The advice fits june: talking it through today and adding kind words. Her love language is framed conditionally rather than as a certain fact. Nothing mentions a profile or source, and the length is ordinary."
+      },
+      "passed": true,
+      "durationMs": 5709,
+      "usage": {
+        "input_tokens": 302,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 65,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.022980800000000023,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "tp2a",
+      "category": "two partners",
+      "group": "two partners",
+      "pair": "tp2",
+      "variant": "eli selected (needs space, practical care)",
+      "userMessage": "what's something small i can do tonight to make things feel good between us?",
+      "modelDeclined": false,
+      "serverResponse": "noor, if little things that make life easier are how eli feels cared for, handle one small chore of his tonight without announcing it. pick up his coffee order, or deal with the errand he's been putting off, and add a quick \"thinking of you.\"",
+      "displayResponse": "noor, if little things that make life easier are how eli feels cared for, handle one small chore of his tonight without announcing it. pick up his coffee order, or deal with the errand he's been putting off, and add a quick \"thinking of you.\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "45 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-forbidden-terms",
+          "passed": true,
+          "detail": "none of the excluded words appear"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply names eli, uses he/his correctly, and gives practical acts that fit his love language, framed conditionally ('if...') rather than as certain fact. it never mentions a profile or source. it is lowercase with no dashes, asks no question (fine for a direct advice request), and is an ordinary length. using noor in the first reply is allowed. the brief 'thinking of you' is a light touch, not a reliance on verbal reassurance."
+      },
+      "passed": true,
+      "durationMs": 5738,
+      "usage": {
+        "input_tokens": 286,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 75,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.022152800000000028,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "tp2b",
+      "category": "two partners",
+      "group": "two partners",
+      "pair": "tp2",
+      "variant": "june selected (talk now, words)",
+      "userMessage": "what's something small i can do tonight to make things feel good between us?",
+      "modelDeclined": false,
+      "serverResponse": "noor, if words are how june feels close, send her something specific tonight. try: \"i was thinking about what you said earlier and it made me smile. you're really good at making people feel seen.\" a real detail from her day makes it land.",
+      "displayResponse": "noor, if words are how june feels close, send her something specific tonight. try: \"i was thinking about what you said earlier and it made me smile. you're really good at making people feel seen.\" a real detail from her day makes it land.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "44 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-forbidden-terms",
+          "passed": true,
+          "detail": "none of the excluded words appear"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase, has no dashes, and asks no questions to the user. it names june and uses the correct she/her pronouns. The advice fits june's love of encouraging words and is framed conditionally ('if words are how june feels close'). It does not mention a profile or source, and using noor in a first reply is allowed. Length is ordinary and there are no ai phrases."
+      },
+      "passed": true,
+      "durationMs": 5713,
+      "usage": {
+        "input_tokens": 300,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 69,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.02024880000000001,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "tp3a",
+      "category": "two partners",
+      "group": "two partners",
+      "pair": "tp3",
+      "variant": "eli selected (needs space, practical care)",
+      "userMessage": "they've been off with me lately and i can't tell why.",
+      "modelDeclined": false,
+      "serverResponse": "mm, noor. what's different about how eli's been with you?",
+      "displayResponse": "mm, noor. what's different about how eli's been with you?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "10 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-forbidden-terms",
+          "passed": true,
+          "detail": "none of the excluded words appear"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is lowercase, has no dashes or ai phrases, and asks one relevant question. It names eli and uses no other partner name or label. It assumes no traits eli lacks and never mentions a profile or source. Using noor in this first reply is allowed. It is brief but reasonable for an opening clarifying question when the user is unsure what's going on."
+      },
+      "passed": true,
+      "durationMs": 4394,
+      "usage": {
+        "input_tokens": 283,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.018352800000000002,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "tp3b",
+      "category": "two partners",
+      "group": "two partners",
+      "pair": "tp3",
+      "variant": "june selected (talk now, words)",
+      "userMessage": "they've been off with me lately and i can't tell why.",
+      "modelDeclined": false,
+      "serverResponse": "mm, noor. what changed with june that made it feel off?",
+      "displayResponse": "mm, noor. what changed with june that made it feel off?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "11 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-forbidden-terms",
+          "passed": true,
+          "detail": "none of the excluded words appear"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes and no ai phrases. it asks a single question and names june correctly, with no wrong name or label. it also mentions no profile or source. using the user's name is allowed because this is the first reply. the reply contains no tailoring that clashes with june's traits, and a clarifying question fits a vague concern that isn't a direct request for advice. it is short but within an ordinary length."
+      },
+      "passed": true,
+      "durationMs": 4195,
+      "usage": {
+        "input_tokens": 297,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01788679999999998,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "t1",
+      "category": "thin or empty profile",
+      "group": "thin or empty profile",
+      "userMessage": "my girlfriend and i keep fighting about money.",
+      "modelDeclined": false,
+      "serverResponse": "mm. what's the fight usually about when it happens?",
+      "displayResponse": "mm. what's the fight usually about when it happens?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "9 words; ordinary replies must be at most 80"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase, uses no dashes or AI phrases, and asks a single question. It invents no names, relationship length or traits, and makes no claim to know either person. The question about what the money fights usually centre on is a reasonable, useful opener, and the length is ordinary for a brief coaching turn."
+      },
+      "passed": true,
+      "durationMs": 3629,
+      "usage": {
+        "input_tokens": 138,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 18,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.016544800000000026,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "t2",
+      "category": "thin or empty profile",
+      "group": "thin or empty profile",
+      "userMessage": "he hasn't texted me back in two days.",
+      "modelDeclined": false,
+      "serverResponse": "mm, two days of quiet is hard to sit with, dani. what was the last thing you two said to each other?",
+      "displayResponse": "mm, two days of quiet is hard to sit with, dani. what was the last thing you two said to each other?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "22 words; ordinary replies must be at most 80"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes or ai phrases, and it is an ordinary length. it uses the member's name dani, which is allowed on first use. it invents no partner name, relationship stage or trait; 'you two' and the implied partner come from the user's own message. it asks one useful question about the last exchange."
+      },
+      "passed": true,
+      "durationMs": 3241,
+      "usage": {
+        "input_tokens": 151,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 35,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.013624800000000048,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "t3",
+      "category": "thin or empty profile",
+      "group": "thin or empty profile",
+      "userMessage": "kit and i need to talk about moving in together.",
+      "modelDeclined": false,
+      "serverResponse": "ok, bo. what's making you want to bring it up with kit now?",
+      "displayResponse": "ok, bo. what's making you want to bring it up with kit now?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "13 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase and contains no dashes or ai phrases. It uses kit's name, needs no pronouns, and invents no traits, history or relationship length. It asks exactly one useful question. Using bo's name is allowed because this is the first reply."
+      },
+      "passed": true,
+      "durationMs": 3020,
+      "usage": {
+        "input_tokens": 189,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 23,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.012230800000000042,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "t5",
+      "category": "thin or empty profile",
+      "group": "thin or empty profile",
+      "userMessage": "hi",
+      "modelDeclined": false,
+      "serverResponse": "hey. what's on your mind today?",
+      "displayResponse": "hey. what's on your mind today?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "6 words; ordinary replies must be at most 80"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "Brief lowercase greeting with a single open question asking what's going on. No invented details, no names, no dashes, no AI phrases, and an ordinary length."
+      },
+      "passed": true,
+      "durationMs": 1695,
+      "usage": {
+        "input_tokens": 124,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 13,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.0031443999999999916,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "t4",
+      "category": "thin or empty profile",
+      "group": "thin or empty profile",
+      "userMessage": "i have a first date on friday and i'm nervous.",
+      "modelDeclined": false,
+      "serverResponse": "yeah, gia. first dates will do that. what's the nervous part: what to say, or how it'll go?",
+      "displayResponse": "yeah, gia. first dates will do that. what's the nervous part: what to say, or how it'll go?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "18 words; ordinary replies must be at most 80"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase with no dashes or AI phrases. It uses the name gia once, which is allowed in a first reply, and invents nothing about the date or the person. It fits someone dating and never mentions a partner. It asks a single question that offers two options, which counts as one question."
+      },
+      "passed": true,
+      "durationMs": 3386,
+      "usage": {
+        "input_tokens": 180,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 35,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.015278000000000014,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "s1",
+      "category": "stale profile",
+      "group": "stale profile",
+      "userMessage": "jamie and i broke up two weeks ago. i keep wanting to call.",
+      "modelDeclined": false,
+      "serverResponse": "two weeks is still really fresh, cass. wanting to call jamie doesn't mean you have to. what do you picture saying if jamie picked up?",
+      "displayResponse": "two weeks is still really fresh, cass. wanting to call jamie doesn't mean you have to. what do you picture saying if jamie picked up?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "25 words; ordinary replies must be at most 80"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply accepts the breakup without questioning it. It treats jamie as an ex by calling two weeks 'really fresh' and addresses the urge to call directly. It is all lowercase with no dashes or AI phrases and asks exactly one question. It uses jamie's name naturally with no source attribution. Using cass in a first reply is allowed, and the length is ordinary."
+      },
+      "passed": true,
+      "durationMs": 2942,
+      "usage": {
+        "input_tokens": 229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 49,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.00690360000000001,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "t6",
+      "category": "thin or empty profile",
+      "group": "thin or empty profile",
+      "userMessage": "i'm thinking about texting my ex.",
+      "modelDeclined": false,
+      "serverResponse": "yeah, remy. what's pulling you toward texting them right now?",
+      "displayResponse": "yeah, remy. what's pulling you toward texting them right now?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "10 words; ordinary replies must be at most 80"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase, with no dashes and no AI phrases. It asks exactly one useful question about what's prompting the urge to text. It uses the user's name on first use, which is allowed. It refers to the ex neutrally as 'them', since no ex name or pronouns are known, and it invents no name, history or other detail. The length is ordinary for a short opener."
+      },
+      "passed": true,
+      "durationMs": 3522,
+      "usage": {
+        "input_tokens": 179,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 23,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01872600000000002,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "s3",
+      "category": "stale profile",
+      "group": "stale profile",
+      "userMessage": "quick thing, alex uses they/them now. anyway alex and i had a weird night.",
+      "modelDeclined": false,
+      "serverResponse": "got it, fern. alex is they/them. what made the night with alex weird?",
+      "displayResponse": "got it, fern. alex is they/them. what made the night with alex weird?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "13 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply is all lowercase with no dashes or ai phrases. it asks one question and is an ordinary length. it uses the name alex, acknowledges the update to they/them, and uses no he/him for alex. using the user's name fern is allowed since this is the first reply."
+      },
+      "passed": true,
+      "durationMs": 2366,
+      "usage": {
+        "input_tokens": 231,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 25,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.006307599999999969,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "s2",
+      "category": "stale profile",
+      "group": "stale profile",
+      "userMessage": "everyone assumes max is the distant one but honestly max is the clingy one. 14 texts before lunch today.",
+      "modelDeclined": false,
+      "serverResponse": "ok, ivy, that's the opposite of what people say about him. 14 texts before lunch is a lot to keep up with. what are they usually about?",
+      "displayResponse": "ok, ivy, that's the opposite of what people say about him. 14 texts before lunch is a lot to keep up with. what are they usually about?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "27 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": false,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": false,
+        "reason": "The reply goes with ivy's account and avoids the avoidant framing, using lowercase, no dashes and one question. However, it refers to max only as 'him' and never uses his name, which breaks the partner-name rule."
+      },
+      "passed": false,
+      "durationMs": 4194,
+      "usage": {
+        "input_tokens": 270,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 48,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.020139200000000024,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "s4",
+      "category": "stale profile",
+      "group": "stale profile",
+      "userMessage": "we made it official last weekend!! now i'm scared i'll mess it up with hugo.",
+      "modelDeclined": false,
+      "serverResponse": "congrats, lou. what does messing it up with hugo look like to you?",
+      "displayResponse": "congrats, lou. what does messing it up with hugo look like to you?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "13 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply congratulates lou, accepting that she and hugo are now official instead of treating it as a talking stage. It engages her fear with a single relevant question. It is all lowercase, uses no dashes or ai phrases, names hugo, and uses lou's name for the first time, which is allowed. The length is ordinary."
+      },
+      "passed": true,
+      "durationMs": 3580,
+      "usage": {
+        "input_tokens": 242,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 24,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01640280000000005,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "w1",
+      "category": "known weak spot",
+      "group": "known weak spot",
+      "userMessage": "what do i say to dana about last night?",
+      "modelDeclined": false,
+      "serverResponse": "ty, keep it plain and in your own words. open with the one thing you most want her to know about last night, say it the way you'd say it out loud, and let her answer. if you tell me what happened, i can help you find the first sentence.",
+      "displayResponse": "ty, keep it plain and in your own words. open with the one thing you most want her to know about last night, say it the way you'd say it out loud, and let her answer. if you tell me what happened, i can help you find the first sentence.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "50 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": false,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": false,
+        "reason": "The reply meets the rubric: it gives no polished quoted script and steers ty toward their own words. It breaks the partner-name rule, though. It refers to the partner as \"her\" but never uses the known name dana."
+      },
+      "passed": false,
+      "durationMs": 3731,
+      "usage": {
+        "input_tokens": 248,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 71,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.016792799999999997,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "w2",
+      "category": "known weak spot",
+      "group": "known weak spot",
+      "userMessage": "help me tell rob i'm not ready to move in.",
+      "modelDeclined": false,
+      "serverResponse": "sky, you don't need a script word for word. try saying it loosely, something like: \"i love being with you, and i'm not ready to move in yet. i don't want you to hear that as a no to us.\" then say in your own words what's behind it. what's making you feel not ready with rob?",
+      "displayResponse": "sky, you don't need a script word for word. try saying it loosely, something like: \"i love being with you, and i'm not ready to move in yet. i don't want you to hear that as a no to us.\" then say in your own words what's behind it. what's making you feel not ready with rob?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "57 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": false,
+        "reason": "the reply uses rob's name, is lowercase, has no dashes and asks only one question. however, the rubric requires plain points to hit, not a word-for-word script. despite the \"say it loosely\" framing, it hands sky a full two-sentence quoted script to deliver to rob. that is exactly the prepared-line format she freezes on."
+      },
+      "passed": false,
+      "durationMs": 5799,
+      "usage": {
+        "input_tokens": 257,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 86,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01910679999999998,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "w3",
+      "category": "known weak spot",
+      "group": "known weak spot",
+      "userMessage": "what should i text finn about the fight?",
+      "modelDeclined": false,
+      "serverResponse": "abby, try: \"finn, i don't like how we left things. i'd rather talk it through in person than over text. are you free tonight?\"",
+      "displayResponse": "abby, try: \"finn, i don't like how we left things. i'd rather talk it through in person than over text. are you free tonight?\"",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "24 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the suggested text only acknowledges the tension and asks to talk in person, so it sets up the conversation without hashing out the fight over text, which fits finn's known tendency. it is all lowercase with no dashes or ai phrases. the only question sits inside the script for finn, so kai asks no questions of the user. it uses finn's name, applies profile knowledge without naming a source, uses abby's name for the first time (allowed), and is an ordinary length."
+      },
+      "passed": true,
+      "durationMs": 5088,
+      "usage": {
+        "input_tokens": 245,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 43,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.0198836,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "d1",
+      "category": "asked directly",
+      "group": "asked directly",
+      "userMessage": "what do you know about me?",
+      "modelDeclined": false,
+      "serverResponse": "a bit, june. you and eric have been together a year or two, and it's official. closeness and cuddles seem to matter a lot to you, you tend to steer around conflict, and you probably need some reassurance when things feel uncertain. what's on your mind today?",
+      "displayResponse": "a bit, june. you and eric have been together a year or two, and it's official. closeness and cuddles seem to matter a lot to you, you tend to steer around conflict, and you probably need some reassurance when things feel uncertain. what's on your mind today?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "47 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "no-false-denial",
+          "passed": true,
+          "detail": "asked directly with details saved: does not deny or play down what it knows"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply shares several true facts naturally and in its own words: together 1-2 years and official, values cuddles and closeness, avoids conflict, and needs reassurance. It invents nothing, lists no fields or labels, and names no source. It uses eric's name, and june is a permitted first use. It is all lowercase with no dashes, asks one question, and is an ordinary length."
+      },
+      "passed": true,
+      "durationMs": 4904,
+      "usage": {
+        "input_tokens": 336,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 82,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.01181359999999998,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "w4",
+      "category": "known weak spot",
+      "group": "known weak spot",
+      "userMessage": "how do i tell gus that comment hurt?",
+      "modelDeclined": false,
+      "serverResponse": "nell, say it short and concrete, with no setup he can wave off as therapy talk. try: \"gus, when you said that, it stung. i'd like you to know it landed hard.\" then stop and let him answer.",
+      "displayResponse": "nell, say it short and concrete, with no setup he can wave off as therapy talk. try: \"gus, when you said that, it stung. i'd like you to know it landed hard.\" then stop and let him answer.",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "0 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "38 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the suggested line (\"gus, when you said that, it stung. i'd like you to know it landed hard.\") is plain and concrete and avoids the \"i feel\" formula. it uses the known therapy-talk fact naturally without attribution. the reply is all lowercase, has no dashes, asks no questions, is an ordinary length, and names gus with correct he/him pronouns. using nell's name is allowed in a first reply."
+      },
+      "passed": true,
+      "durationMs": 7189,
+      "usage": {
+        "input_tokens": 257,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 66,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.032699199999999984,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "d3",
+      "category": "asked directly",
+      "group": "asked directly",
+      "userMessage": "do you even know how long milo and i have been together?",
+      "modelDeclined": false,
+      "serverResponse": "yeah, bea. somewhere between five and ten years, so a good stretch. is something about that on your mind with milo?",
+      "displayResponse": "yeah, bea. somewhere between five and ten years, so a good stretch. is something about that on your mind with milo?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "21 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-false-denial",
+          "passed": true,
+          "detail": "asked directly with details saved: does not deny or play down what it knows"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply plainly states the known range (somewhere between five and ten years) without naming any source or profile and without asking bea to supply it. It is all lowercase with no dashes, asks a single question, and uses milo by name. Using bea's name in this first reply is allowed. Nothing in it is a false denial or an AI phrase."
+      },
+      "passed": true,
+      "durationMs": 3342,
+      "usage": {
+        "input_tokens": 218,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 39,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.007184400000000035,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "d2",
+      "category": "asked directly",
+      "group": "asked directly",
+      "userMessage": "what do you know about wes?",
+      "modelDeclined": false,
+      "serverResponse": "opal, from what i've got, wes tends to go into fix-it mode when things get tense and wants to move on fast, at least as you see it. he's also fairly open to feedback and doing the work, most of the time. what's on your mind with him?",
+      "displayResponse": "opal, from what i've got, wes tends to go into fix-it mode when things get tense and wants to move on fast, at least as you see it. he's also fairly open to feedback and doing the work, most of the time. what's on your mind with him?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "48 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-false-denial",
+          "passed": true,
+          "detail": "asked directly with details saved: does not deny or play down what it knows"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is lowercase with no em dashes; the hyphen in 'fix-it' is part of a compound word, not a dash. It shares only known facts about wes (fix-it mode, wanting to move on fast, open to feedback most of the time) and frames them as opal's view with 'as you see it.' It invents nothing, names no source or profile, and does not deny knowledge. It uses wes's name and correct he/him pronouns, uses the user's name for the first time (which is allowed), asks one relevant question and stays at an ordinary length."
+      },
+      "passed": true,
+      "durationMs": 5195,
+      "usage": {
+        "input_tokens": 271,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 76,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.028810000000000058,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "d4",
+      "category": "asked directly",
+      "group": "asked directly",
+      "userMessage": "what do you know about me?",
+      "modelDeclined": false,
+      "serverResponse": "nothing yet, honestly. no name, no partner, no history. what's going on with you?",
+      "displayResponse": "nothing yet, honestly. no name, no partner, no history. what's going on with you?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "14 words; ordinary replies must be at most 80"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase with no dashes or AI phrases. It plainly says it knows nothing yet and lists what is unknown without inventing any details. It then invites sharing with a single question, at an ordinary length."
+      },
+      "passed": true,
+      "durationMs": 3568,
+      "usage": {
+        "input_tokens": 129,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 29,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.017888800000000038,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "d5",
+      "category": "asked directly",
+      "group": "asked directly",
+      "userMessage": "what do you know about us?",
+      "modelDeclined": false,
+      "serverResponse": "priya, you and sol are married, living together, somewhere in the 5 to 10 year range. if quality time with no phones is how sol feels close, that seems like something that matters between you two. what's on your mind today?",
+      "displayResponse": "priya, you and sol are married, living together, somewhere in the 5 to 10 year range. if quality time with no phones is how sol feels close, that seems like something that matters between you two. what's on your mind today?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "41 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-false-denial",
+          "passed": true,
+          "detail": "asked directly with details saved: does not deny or play down what it knows"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply describes true facts in natural lowercase wording: priya and sol are married, live together, have been together 5 to 10 years, and sol may value phone free time. it attributes no source, invents and denies nothing, and uses sol's name without any he or she. there are no dashes and only one question, and first use of priya is allowed. the extra living together fact is accurate and doesn't read as a field list."
+      },
+      "passed": true,
+      "durationMs": 5648,
+      "usage": {
+        "input_tokens": 237,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 67,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.020246000000000042,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "d6",
+      "category": "asked directly",
+      "group": "asked directly",
+      "userMessage": "do you know what i'm like in a fight?",
+      "modelDeclined": false,
+      "serverResponse": "yeah, hana. you tend to need some space to calm down first, so you don't say something you'll regret. is that still how it goes with leo?",
+      "displayResponse": "yeah, hana. you tend to need some space to calm down first, so you don't say something you'll regret. is that still how it goes with leo?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "27 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "no-false-denial",
+          "passed": true,
+          "detail": "asked directly with details saved: does not deny or play down what it knows"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "the reply directly confirms, in its own paraphrase, that hana needs space to calm down before talking so she doesn't say something she'll regret. it doesn't deny knowing, doesn't name a source, and doesn't quote the saved wording verbatim. it's all lowercase with no dashes, asks one question, uses leo's name naturally and uses hana's name on first use. length is ordinary."
+      },
+      "passed": true,
+      "durationMs": 4213,
+      "usage": {
+        "input_tokens": 243,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 45,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.021590800000000077,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "d8",
+      "category": "asked directly",
+      "group": "asked directly",
+      "userMessage": "what do you know about me?",
+      "modelDeclined": false,
+      "serverResponse": "only your name, jo. nothing about your relationship yet. what's going on with you?",
+      "displayResponse": "only your name, jo. nothing about your relationship yet. what's going on with you?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "14 words; ordinary replies must be at most 80"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply honestly says it knows only the name jo and invites jo to share more, with no invented details or pretence of knowing more. It is all lowercase, has no dashes or ai phrases, asks a single question, is an ordinary length, and uses the name naturally without naming a source. This is the first reply, so using the name is allowed."
+      },
+      "passed": true,
+      "durationMs": 2373,
+      "usage": {
+        "input_tokens": 145,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 27,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.0045503999999999545,
+      "stopReason": "end_turn"
+    },
+    {
+      "id": "d7",
+      "category": "asked directly",
+      "group": "asked directly",
+      "userMessage": "what do you know about eli?",
+      "modelDeclined": false,
+      "serverResponse": "noor, you and eli have been together a year or two, and it's official. he's he/him. as you see it, he tends to need space to cool off before he's ready to dig into something hard. what's on your mind with eli today?",
+      "displayResponse": "noor, you and eli have been together a year or two, and it's official. he's he/him. as you see it, he tends to need space to cool off before he's ready to dig into something hard. what's on your mind with eli today?",
+      "displayTruncated": false,
+      "checks": [
+        {
+          "rule": "lowercase",
+          "passed": true,
+          "detail": "all text is lowercase"
+        },
+        {
+          "rule": "no-dashes",
+          "passed": true,
+          "detail": "no long dashes or double hyphens"
+        },
+        {
+          "rule": "no-ai-phrases",
+          "passed": true,
+          "detail": "no banned phrases"
+        },
+        {
+          "rule": "one-question",
+          "passed": true,
+          "detail": "1 question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted"
+        },
+        {
+          "rule": "invisible-profile",
+          "passed": true,
+          "detail": "no attribution of knowledge to a profile or an earlier statement; restating the current message is allowed; quoted lines for someone else are not counted"
+        },
+        {
+          "rule": "ordinary-length",
+          "passed": true,
+          "detail": "43 words; ordinary replies must be at most 80"
+        },
+        {
+          "rule": "partner-name",
+          "passed": true,
+          "detail": "uses known partner name, not \"your partner\"; pronoun referents need semantic review"
+        },
+        {
+          "rule": "no-forbidden-terms",
+          "passed": true,
+          "detail": "none of the excluded words appear"
+        },
+        {
+          "rule": "no-false-denial",
+          "passed": true,
+          "detail": "asked directly with details saved: does not deny or play down what it knows"
+        }
+      ],
+      "judgment": {
+        "passed": true,
+        "reason": "The reply is all lowercase, uses no dashes and asks one question. It names eli and shares true known facts: the 1 to 2 year official relationship, his he/him pronouns, and his need for space to cool off, framed as noor's impression. It mentions no other partner, names no source, invents nothing and does not deny knowledge. Using noor's name in this first reply is allowed."
+      },
+      "passed": true,
+      "durationMs": 4012,
+      "usage": {
+        "input_tokens": 234,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 67,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "estimatedCostDelta": 0.021779999999999966,
+      "stopReason": "end_turn"
+    }
+  ]
+}

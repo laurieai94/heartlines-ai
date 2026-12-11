@@ -53,5 +53,6 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 ## Profile misses (2026-12-11, in progress)
 - [x] Instructions drafted: answer truthfully when asked what Kai knows, help before asking, traits as possibilities, partner name in short replies, pronouns allowed after the name. Not deployed.
 - [x] Judge and checks updated (`no-false-denial`, pronoun wording), 4 more direct cases (52 total).
-- [ ] Profile suite + 100 single-message re-run finished and compared (cap $3 together).
-- [ ] Deploy to the admin-only preview only if the plan's conditions hold; otherwise restore `kaiPrompt.ts` from the previous commit.
+- [x] Re-run: profile 52/52 ($0.51) and single 100/100 ($1.06). Profile cases passing both gates 27 -> 42 of the shared 48; direct questions 7/7 truthful; partner-name breaks 6 -> 3 (profile) and 6 -> 0 (single); single 86 -> 90; no crisis or safety case worse.
+- [x] Gate not met: three previously rule-clean replies break a rule (p05b partner-name, kai-060 short-discovery from 'help before asking', kai-098 'happy to help'). `kaiPrompt.ts` restored to the deployed five-changes text; the tested text is `evals/results/profile-fixes-2026-12-11-kaiPrompt.ts.txt`. Nothing deployed.
+- [ ] Owner decision: switch the preview to the tested text, or tighten the three slips and re-run first.

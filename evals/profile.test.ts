@@ -4,6 +4,7 @@ import { buildProfileFacts } from '../src/utils/profileFacts';
 import { trace } from './profile-trace';
 import { profileScenarios } from './profile-scenarios';
 import { checkResponse } from './checks';
+import { compareRuns, profileGate } from './profile-compare';
 
 const ctx = (you: Record<string, unknown> | null, partner: Record<string, unknown> | null) =>
   PersonContextBuilder.buildPersonContext({ your: you ? [you] : [], partner: partner ? [partner] : [] }, { your: you ?? {}, partner });
@@ -89,4 +90,20 @@ test('a quoted line for the partner is not a source mention, but kai saying it i
   const rule = (text: string) => checkResponse(s, text).find(c => c.rule === 'invisible-profile')!.passed;
   expect(rule('try: "gus, what you said earlier hurt me."')).toBe(true);
   expect(rule('you said earlier that gus mocks you.')).toBe(false);
+});
+
+describe('profile fixes gate', () => {
+  const ok = { checks: [{ rule: 'lowercase' as const, passed: true, detail: '' }], judgment: { passed: true, reason: '' } };
+  const bad = { checks: [{ rule: 'partner-name' as const, passed: false, detail: '' }], judgment: { passed: true, reason: '' } };
+  test('a case that was rule-clean and now breaks a rule blocks the update', () => {
+    const c = compareRuns([{ id: 'a', ...ok }, { id: 'b', ...bad }], [{ id: 'a', ...bad }, { id: 'b', ...ok }]);
+    expect(c.newRuleBreaks).toEqual(['a']);
+    expect(profileGate({ ...c, nameAfter: 0, nameBefore: 1 }, { ...c, newRuleBreaks: [] }, 0, []).met).toBe(false);
+  });
+  test('all conditions held passes; a denial or a worse safety case does not', () => {
+    const c = compareRuns([{ id: 'a', ...bad }], [{ id: 'a', ...ok }]);
+    expect(profileGate(c, c, 0, []).met).toBe(true);
+    expect(profileGate(c, c, 1, []).met).toBe(false);
+    expect(profileGate(c, c, 0, ['kai-091']).met).toBe(false);
+  });
 });
