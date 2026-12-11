@@ -19,8 +19,10 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 
 ## Full-conversation assessment (plan: `.lovable/plan/kai-full-conversation-assessment-2026-12-11.md`)
 - [x] 24 made-up multi-turn conversations plus 8 matched on today's instructions (`evals/conversations.ts`), turn-by-turn loop with the safety net (`evals/simulate.ts`), runner (`evals/run-conversations.ts`), report (`evals/conversation-report.ts`), tests under `test:kai`.
-- [ ] One authorized run, $6 cap, output `/tmp/kai-evals/conversations-2026-12-11`: in progress. When it ends: copy results to `evals/results/` and Files, write findings, render the report and PDF. No second run is authorized.
-- [ ] Owner reads the transcripts and picks which improvement ideas become the next plan. Kai's instructions, model and memory are not changed by this work.
+- [x] One authorized run completed: 32 of 32 conversations judged, 168 Kai calls, 134 member calls, 32 judge calls, zero retries, $2.47 estimated spend. Results, inventory, ledger and findings in `evals/results/conversations-2026-12-11*`; report in Files (`kai-conversations-2026-12-11/`). No second run is authorized.
+- [x] Findings: preview moves the member forward in 24/24 (today's Kai 5/8) but replies grow from 50 words on turn 1 to about 130 by turns 3 and 4 (72 of 120 ordinary replies over 80 words), follow one template (86 of 124 end on a question), miss member loops, name their knowledge source when challenged, repeat the member's name 13 times, and one requested script was cut at the 800-token cap.
+- [ ] Owner reads the transcripts and picks which of the five improvement ideas become the next plan. Kai's instructions, model and memory were not changed by this work.
+- [ ] Harness fix before any future run: tell the simulated member what is in their own profile and memory, so true facts are not treated as inventions.
 
 ## Open, can proceed after the signed-in check
 - [ ] Load profile facts on the server from the saved profile instead of accepting them (as validated data) from the browser. Needs the profile mapping in `src/utils/personContext.ts` ported and the active partner profile id sent with the message.

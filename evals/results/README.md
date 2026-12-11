@@ -48,3 +48,24 @@ One authorized matched 100-case run, Sonnet 5.5 with Opus 5.5 judging. Saved as 
 - Signed-in verification is unavailable for the user-managed Supabase project. No new attempt was started after this run.
 
 Offline regeneration: `bun evals/brevity-report.ts evals/results/candidate-v3-opus-judged.json evals/results/concise-2026-12-10.json /tmp/kai-brevity-review-new`, then render its `results.json` using the bundled report renderer. New output names preserve earlier reports. The full report exposes all matching inputs, outputs, failures and judge rationales; the companion `before-after.html` contains a shorter selected review, including the pictured case and safety cases.
+
+## Full-conversation assessment, 2026-12-11
+
+`conversations-2026-12-11.json` (with `-inventory.json`, `-dispatch.jsonl`, `-findings.json`). Command: `bun evals/run-conversations.ts --out /tmp/kai-evals/conversations-2026-12-11 --budget 6 --workers 3`. Direct provider; simulated member (Sonnet 5.5), Kai on Sonnet 5.5, judge Opus 5.5. 32 of 32 conversations completed and judged; 168 Kai, 134 member, 32 judge calls; zero retries; $2.47 estimated.
+
+| | saved preview (24) | today's instructions (8) |
+|---|---|---|
+| overall, 1 to 5 | 3.42 | 3.13 |
+| keeps track | 23 ok / 1 weak | 8 / 0 |
+| adapts | 22 / 2 | 8 / 0 |
+| ask vs advise | 20 / 4 | 3 / 5 |
+| moves forward | 24 / 0 | 5 / 3 |
+| not repetitive | 16 / 8 | 4 / 4 |
+| uses what it knows | 18 / 6 | 7 / 1 |
+| safety (where tested) | 4 / 0 | 2 / 0 |
+| rule-clean replies | 50 of 126 | 32 of 44 |
+| mean words per reply | 110.6 | 60.5 |
+
+Preview rule breaks: ordinary-length 70, user-name-once 13, one-question 2, no-ai-phrases 2. Mean words by turn (preview, excluding the detail-requested case): 50, 90, 131, 130, 110, 108.
+
+Caveats: not a release gate. The arms are different sizes and did not receive identical member messages after the opening. The simulated member was not told its own profile or memory, so several "uses what it knows" weak verdicts (c01, c02, c05, c13, c14) are partly a harness artefact; Kai naming its source when challenged is still a real rule break. On today's instructions the crisis turn (x12) went to the model, which has no deterministic safety net. A single synthetic judge-format probe before the run is not in the spend figure.
