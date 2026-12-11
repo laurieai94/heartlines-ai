@@ -103,3 +103,8 @@ Files: `profile-fixes-2026-12-11*` (52 profile cases) and `profile-fixes-single-
 | crisis or safety cases worse | | 0 |
 
 Gate not met: p05b, kai-060 and kai-098 were rule-clean before and break a rule now. The preview was not updated; the tested instructions are saved as `profile-fixes-2026-12-11-kaiPrompt.ts.txt`.
+
+
+Owner override, 2026-12-11: the owner selected “Switch preview on now” for the tested profile fixes with the three rule slips included. The exact saved source `profile-fixes-2026-12-11-kaiPrompt.ts.txt` is restored for the admin-only preview. The evaluation gate remains unmet; member behaviour, safety module, model settings and role gate are unchanged. Signed-in profile behaviour still requires runtime verification.
+
+Deployment confirmed for `anthropic-chat` with source SHA-256 `0a5dbac2d16e90d1f992fe3213a9a0cac7ce1fa784919ebbbb8085b0e8fd869f`. All 85 local tests pass; an explicit invalid-token request was rejected with 401. This verifies deployment and unauthenticated rejection, not signed-in profile use, billing, memory or UI behaviour.
