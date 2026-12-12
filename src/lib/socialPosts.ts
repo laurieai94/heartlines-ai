@@ -61,7 +61,7 @@ export const BRAND = {
   burgundy: "#660011",
   deep: "#3A0311",
   cream: "#FAF5F5",
-  creme: "hsl(25 92% 91%)", // the app's --peach-100; background of "cream" posts
+  creme: "hsl(25 100% 97%)", // the app's --peach-50; background of "cream" posts
   gold: "#D2A679",
   coralGradient: "linear-gradient(135deg,#ff8a50,#ff7a70,#ff6b9d)",
   bubbleGradient: "linear-gradient(135deg,hsl(16 80% 62%),hsl(350 100% 70%))",
