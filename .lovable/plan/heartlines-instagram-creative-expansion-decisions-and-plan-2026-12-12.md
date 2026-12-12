@@ -28,6 +28,8 @@ Not included
 - No change to the app, the brand kit, the campaign guide or the main Instagram set.
 - Nothing posted, scheduled, connected or spent.
 
+Done 2026-12-12: three mock-ups and a side-by-side sheet saved in Files as heartlines_threads_mockup_*; awaiting the owner's pick. On C the flip phone's sparkles are covered so the messages fit, and the artwork is enlarged about twice so its edges are slightly soft.
+
 After the mock-ups: the owner picks or combines a style, it is recorded above, and discovery continues with decision 3.
 
 ## Open decisions, in order
