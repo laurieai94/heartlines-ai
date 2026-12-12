@@ -33,6 +33,10 @@ Done 2026-12-12: three mock-ups and a side-by-side sheet saved in Files as heart
 
 After the mock-ups: the owner picks or combines a style, it is recorded above, and discovery continues with decision 3.
 
+## Working mock-ups (not approved)
+
+- 2026-12-12: owner answered the title card question with "mock it all up". A nine-post launch grid mock-up was made (heartlines_grid_mockup_* in Files) using the centred title card as a working choice only, the three existing main Instagram photos unchanged with their existing hooks, and the brief's starter copy for the six burgundy graphics. Title card choice, grid order, pins and copy all still await the owner.
+
 ## Open decisions, in order
 
 3. 2085 title card
