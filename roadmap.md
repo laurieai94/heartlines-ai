@@ -115,3 +115,9 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [x] Reference-inspired older woman-and-man photograph; portrait and square campaign previews checked at full and phone size.
 - [x] New design-system revision and brief in Files; campaign collection updated.
 - [ ] Visual approval and claim verification before publication; no launch authorized.
+
+## 2085 photographic grain and realism guide (2026-12-12)
+- [x] Grain-only finish on four current clean photographs and five campaign previews; no regenerated people or rooms.
+- [x] Full-size/feed inspection and revised guide checks at 1280 and 390 pixels.
+- [x] New guide, brief and previews grouped in campaign collection.
+- [ ] Visual approval and claim verification remain with the owner; no publication authorized.
