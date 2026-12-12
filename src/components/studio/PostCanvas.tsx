@@ -14,7 +14,7 @@ type Draft = Pick<
 
 const surface = (bg: Draft["background"]) =>
   bg === "cream"
-    ? { background: BRAND.cream, color: BRAND.burgundy, label: "rgba(102,0,17,.7)" }
+    ? { background: BRAND.creme, color: BRAND.burgundy, label: "rgba(102,0,17,.7)" }
     : bg === "coral"
       ? { background: BRAND.coralGradient, color: BRAND.deep, label: "rgba(58,3,17,.75)" }
       : { background: BRAND.burgundy, color: BRAND.cream, label: BRAND.gold };

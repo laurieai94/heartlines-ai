@@ -39,7 +39,7 @@ export const POST_TYPES: { value: PostType; label: string }[] = [
 
 export const BACKGROUNDS: { value: PostBackground; label: string }[] = [
   { value: "burgundy", label: "Burgundy" },
-  { value: "cream", label: "Cream" },
+  { value: "cream", label: "Creme" },
   { value: "coral", label: "Coral to rose" },
 ];
 
@@ -61,6 +61,7 @@ export const BRAND = {
   burgundy: "#660011",
   deep: "#3A0311",
   cream: "#FAF5F5",
+  creme: "hsl(25 92% 91%)", // the app's --peach-100; background of "cream" posts
   gold: "#D2A679",
   coralGradient: "linear-gradient(135deg,#ff8a50,#ff7a70,#ff6b9d)",
   bubbleGradient: "linear-gradient(135deg,hsl(16 80% 62%),hsl(350 100% 70%))",
