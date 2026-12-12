@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { useAdminAnalytics, useAdminCostAnalytics } from "@/hooks/useAdminAnalytics";
 import { useSubscriptionAnalytics, useRevenueSnapshots } from "@/hooks/useSubscriptionAnalytics";
@@ -65,14 +65,19 @@ const AdminDashboard = () => {
             </h1>
             <p className="text-white/80">Monitor users, costs, and platform analytics</p>
           </div>
-          <Button 
-            variant="ghost"
-            onClick={() => navigate('/profile')}
-            className="text-white hover:text-white hover:bg-white/10"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to App
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" className="text-white hover:text-white hover:bg-white/10">
+              <Link to="/studio">Post studio</Link>
+            </Button>
+            <Button 
+              variant="ghost"
+              onClick={() => navigate('/profile')}
+              className="text-white hover:text-white hover:bg-white/10"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to App
+            </Button>
+          </div>
         </div>
 
         {/* Budget Monitor - Top Priority */}

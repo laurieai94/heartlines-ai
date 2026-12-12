@@ -558,6 +558,70 @@ export type Database = {
         }
         Relationships: []
       }
+      social_posts: {
+        Row: {
+          background: string
+          caption: string
+          created_at: string
+          cta: string
+          headline: string
+          id: string
+          photo_key: string | null
+          pinned: boolean
+          position: number
+          post_type: string
+          posted_at: string | null
+          scheduled_for: string | null
+          show_subhead: boolean
+          status: string
+          subhead: string
+          thread_messages: NonNullable<Json>
+          unpaid_only: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          background?: string
+          caption?: string
+          created_at?: string
+          cta?: string
+          headline?: string
+          id?: string
+          photo_key?: string | null
+          pinned?: boolean
+          position?: number
+          post_type?: string
+          posted_at?: string | null
+          scheduled_for?: string | null
+          show_subhead?: boolean
+          status?: string
+          subhead?: string
+          thread_messages?: NonNullable<Json>
+          unpaid_only?: boolean
+          updated_at?: string
+        }
+        Update: {
+          background?: string
+          caption?: string
+          created_at?: string
+          cta?: string
+          headline?: string
+          id?: string
+          photo_key?: string | null
+          pinned?: boolean
+          position?: number
+          post_type?: string
+          posted_at?: string | null
+          scheduled_for?: string | null
+          show_subhead?: boolean
+          status?: string
+          subhead?: string
+          thread_messages?: NonNullable<Json>
+          unpaid_only?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       subscribers: {
         Row: {
           created_at: string

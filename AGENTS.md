@@ -21,3 +21,6 @@
 - Select and format memory only through `_shared/kaiMemoryRead.ts` (re-exported by `src/utils/kaiMemory.ts`), filtered by the selected partner; on the gated path the server reads it itself. Log memory counts only, never the text.
 - Cross-session evaluations use empty earlier-message history for recall probes and disclose local storage substitutes, so history reuse cannot masquerade as authenticated memory persistence.
 - Cross-session judges treat per-probe profile facts as valid identity data alongside original dialogue for events; exact wording checks additionally block universal memory denials and assumed plan completion, so profile names are not misgraded as invented history.
+- Draw Instagram studio posts only from `BRAND` and the templates in `src/lib/socialPosts.ts` and `src/components/studio/PostCanvas.tsx`, so every post shares the app's colours, fonts, margins and logo placement; no new colours or typefaces.
+- Keep the post studio (`/studio`, table `social_posts`) admin-only through `useIsAdmin` and `has_role` policies, and enforce status and pin rules in both `socialPosts.ts` and the table trigger, so members never see it and the rules hold outside the page.
+- Run front-end rule tests with `bunx vitest run --maxWorkers=2 --minWorkers=1` (Vitest 2, matching Vite 5); Kai evaluations stay on `bun test`.

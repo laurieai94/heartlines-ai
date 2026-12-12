@@ -26,6 +26,7 @@ import Mission from "@/pages/Mission";
 import Terms from "@/pages/Terms";
 import Contact from "@/pages/Contact";
 import AdminDashboard from "@/pages/AdminDashboard";
+import Studio from "@/pages/Studio";
 import BrandGuidelines from "@/pages/BrandGuidelines";
 import Showcase from "@/pages/Showcase";
 import ShowcaseDemo from "@/pages/ShowcaseDemo";
@@ -69,6 +70,7 @@ const AppContent = () => {
         <Route path="/terms" element={<Terms />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/studio" element={<Studio />} />
         <Route path="/brand-guidelines" element={<BrandGuidelines />} />
         <Route path="/showcase" element={<Showcase />} />
         <Route path="/showcase/demo" element={<ShowcaseDemo />} />

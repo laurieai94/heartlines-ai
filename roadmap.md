@@ -126,3 +126,9 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [x] Bedroom image promoted to main pillar 2 image, skyline removed; three main images in 4:5 and square with identical lettering and grain; checked at full and feed size.
 - [x] Both main hooks recorded as verified by the owner; guide v7 and brief v7 in Files, collection updated.
 - [ ] Owner's visual sign-off on the set, captions, Instagram connection and measurement. Nothing posted or spent.
+
+## Instagram post studio (plan: `.lovable/plan/heartlines-post-studio-the-nine-posts-one-by-one-2026-12-12.md`)
+- [x] Private `/studio` page (admin only), nine owner posts loaded as drafts, five templates, image download, caption copy, planner with dates, pins and status rules.
+- [ ] Owner opens the studio signed in as admin and confirms it loads with the nine posts (checked here only with a stand-in admin and sample data).
+- [ ] Review posts one at a time with the owner, starting with post 1. Open points: long dashes in two sign-offs; "private by design." off the image until confirmed; post 5 photo (kitchen photo, existing couple or text card); post 8 card or photo; posts 1 and 4 unpaid only.
+- [ ] Later, separate approvals: automatic posting to Instagram; uploading own photos; copy library.
