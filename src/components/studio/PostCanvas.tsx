@@ -128,7 +128,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, { post: Draft }>(({ post },
     const meet = /^meet\s+/i.test(post.headline);
     return (
       <div ref={ref} style={base}>
-        <img src="/heartlines-icon.png" alt="" style={{ position: "absolute", right: -210, top: 330, width: 1040 }} />
+        <img src="/heartlines-icon.png" alt="" style={{ position: "absolute", left: 270, top: 472, width: 840 }} />
         <div style={{ position: "absolute", left: M, top: M, right: M }}>
           {meet && <div style={{ fontSize: 76, fontWeight: 600, letterSpacing: "-.02em" }}>meet</div>}
           <div style={{ fontFamily: SHRIKHAND, fontSize: 122, lineHeight: 1.05 }}>{post.headline.replace(/^meet\s+/i, "")}</div>
