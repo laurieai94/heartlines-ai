@@ -14,6 +14,13 @@ Aim for fine photographic texture, not heavy noise, scratches, blur, colour spec
 ## Design-system update
 Save a new revision of the current guide and brief. Specify restrained, fine film grain on all campaign photographs, with consistent apparent strength across formats. Keep natural skin detail and clear shadows; do not add fake damage or excessive smoothing. Show the newly finished current previews and retain all other campaign rules.
 
+## Real-life photographic prompting
+Add a reusable prompting guide for future imagery: ordinary quiet moments, natural aged skin, flyaway hair, believable hands, relaxed asymmetrical posture, rumpled textiles, worn materials, personal clutter, one-sided window light, gentle uneven shadows, restrained colour and fine film grain. Use an eye-level 35mm photographic perspective where it fits the scene. Keep future architecture subtle and homes lived in.
+
+Exclude beauty retouching, waxy or airbrushed skin, glossy CGI surfaces, perfectly symmetrical staging, exaggerated cinematic glow, oversaturated colours and stock-photo smiles. Avoid treating “8K” or “photorealistic” as a substitute for concrete scene and lighting choices.
+
+For existing imagery, the current revision remains a grain-only finish that preserves the scene. A broader generative realism pass may change faces and details; explain that trade-off in the guide, but do not regenerate the current people or rooms without a separate request. Prompting improves the odds of realism, not a guarantee or proof of a real photograph.
+
 ## Checks and delivery
 Inspect each revised image at full resolution and around 350 pixels wide. Compare against its source for unchanged people, composition, wording and colour; check that grain is visible but not distracting and the smallest lettering remains readable. Check the updated guide on desktop and phone.
 
