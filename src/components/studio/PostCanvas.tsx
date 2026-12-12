@@ -1,5 +1,5 @@
 import { forwardRef, type CSSProperties } from "react";
-import { BRAND, PHOTOS, type SocialPost } from "@/lib/socialPosts";
+import { BRAND, PHOTOS, isKaiThread, type SocialPost } from "@/lib/socialPosts";
 
 export const CANVAS_W = 1080;
 export const CANVAS_H = 1350;
@@ -32,6 +32,13 @@ const Wordmark = ({ size = 42, style }: { size?: number; style?: CSSProperties }
     <img src="/heartlines-icon.png" alt="" style={{ height: size + 2 }} />
     <span style={{ fontFamily: SHRIKHAND, fontSize: size, lineHeight: 1 }}>heartlines</span>
   </div>
+);
+
+/** Four-point sparkle drawn as a shape so it survives image download (no font glyph needed). */
+const Sparkle = ({ size }: { size: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flexShrink: 0 }}>
+    <path d="M12 0c.9 6.6 4.5 10.200 12 12-7.500 1.800-11.100 5.400-12 12-.9-6.600-4.500-10.200-12-12C7.500 10.200 11.100 6.600 12 0z" />
+  </svg>
 );
 
 const headlineSize = (text: string) => (text.length <= 30 ? 140 : text.length <= 48 ? 124 : 104);
@@ -98,24 +105,33 @@ export const PostCanvas = forwardRef<HTMLDivElement, { post: Draft }>(({ post },
       post.background === "coral"
         ? { background: BRAND.burgundy, color: BRAND.cream }
         : { background: BRAND.bubbleGradient, color: BRAND.deep };
+    const kai = isKaiThread(post);
     return (
       <div ref={ref} style={base}>
-        <div style={{ position: "absolute", left: M, top: M, fontSize: 32, fontWeight: 500, color: s.label }}>{post.headline}</div>
+        <div style={{ position: "absolute", left: M, top: M, fontSize: 32, fontWeight: 500, color: s.label, display: "flex", alignItems: "center", gap: 12 }}>
+          {post.headline}
+          {kai && <Sparkle size={28} />}
+        </div>
         <div style={{ position: "absolute", left: M, right: M, top: "50%", transform: "translateY(-50%)", display: "flex", flexDirection: "column", gap: 34 }}>
           {post.thread_messages.map((m, i) => (
+            <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: m.side === "left" ? "flex-start" : "flex-end" }}>
+              {kai && m.side === "left" && (
+                <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 30, fontWeight: 500, color: s.label, margin: "0 0 14px 6px" }}>
+                  kai <Sparkle size={24} />
+                </div>
+              )}
             <div
-              key={i}
               style={{
                 maxWidth: "80%",
                 padding: "32px 40px",
                 borderRadius: 46,
                 fontSize: 54,
                 lineHeight: 1.25,
-                alignSelf: m.side === "left" ? "flex-start" : "flex-end",
                 ...(m.side === "left" ? { borderBottomLeftRadius: 10, ...left } : { borderBottomRightRadius: 10, fontWeight: 500, ...right }),
               }}
             >
               {m.text}
+            </div>
             </div>
           ))}
         </div>

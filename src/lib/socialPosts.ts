@@ -68,6 +68,11 @@ export const BRAND = {
 
 export const MAX_PINS = 3;
 
+/** A thread whose label names Kai ("ask kai.") is a member asking and Kai answering: left bubbles are Kai's. */
+export function isKaiThread(post: Pick<SocialPost, "post_type" | "headline">): boolean {
+  return post.post_type === "thread" && /\bkai\b/i.test(post.headline);
+}
+
 /** Returns a plain-language reason the status change is not allowed, or null when it is. */
 export function statusChangeError(
   current: PostStatus,

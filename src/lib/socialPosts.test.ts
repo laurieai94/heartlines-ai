@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pinError, profileOrder, statusChangeError } from "./socialPosts";
+import { isKaiThread, pinError, profileOrder, statusChangeError } from "./socialPosts";
 
 describe("post studio rules", () => {
   it("does not let a draft be scheduled or posted before it is approved", () => {
@@ -34,5 +34,11 @@ describe("post studio rules", () => {
       { position: 4, pinned: false },
     ]).map((p) => p.position);
     expect(order).toEqual([2, 3, 1, 4]);
+  });
+
+  it("treats a thread labelled for kai as an ask-kai post, and nothing else", () => {
+    expect(isKaiThread({ post_type: "thread", headline: "ask kai." })).toBe(true);
+    expect(isKaiThread({ post_type: "thread", headline: "things we text." })).toBe(false);
+    expect(isKaiThread({ post_type: "text_card", headline: "ask kai." })).toBe(false);
   });
 });

@@ -317,8 +317,8 @@ const Studio = () => {
                       {draft.thread_messages.map((m, i) => (
                         <div key={i} className="flex gap-2">
                           <select aria-label={`Message ${i + 1} side`} className={`${selectClass} w-28 shrink-0`} value={m.side} onChange={(e) => setMessage(i, { side: e.target.value as ThreadMessage["side"] })}>
-                            <option value="left">Left</option>
-                            <option value="right">Right</option>
+                            <option value="left">{isKaiThread(draft) ? "Kai" : "Left"}</option>
+                            <option value="right">{isKaiThread(draft) ? "Member" : "Right"}</option>
                           </select>
                           <Input aria-label={`Message ${i + 1}`} className={fieldClass} value={m.text} onChange={(e) => setMessage(i, { text: e.target.value })} />
                           <Button type="button" variant="ghost" size="icon" aria-label={`Remove message ${i + 1}`} className="shrink-0 text-white hover:bg-white/10 hover:text-white" onClick={() => set("thread_messages", draft.thread_messages.filter((_, j) => j !== i))}>
