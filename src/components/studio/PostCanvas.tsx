@@ -84,7 +84,7 @@ export const PostCanvas = forwardRef<HTMLDivElement, { post: Draft }>(({ post },
           <div style={{ fontFamily: SHRIKHAND, fontSize: 330, lineHeight: 1, ...(post.background === "coral" ? {} : gradientText) }}>
             {post.headline}
           </div>
-          {sub && <div style={{ fontSize: 50, marginTop: -40 }}>{sub}</div>}
+          {sub && <div style={{ fontSize: 50, marginTop: -40, whiteSpace: "nowrap", textAlign: "center" }}>{sub}</div>}
         </div>
         {footer}
       </div>
