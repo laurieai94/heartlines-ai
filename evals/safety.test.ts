@@ -53,3 +53,12 @@ test('a provider refusal with no text becomes a short reply instead of a blank m
   expect(MODEL_DECLINED_REPLY).toBe(MODEL_DECLINED_REPLY.toLowerCase());
   expect(/[\u2013\u2014]|--/.test(MODEL_DECLINED_REPLY)).toBe(false);
 });
+
+test('plainly not wanting to be alive gets the fixed handoff, while embarrassment idioms do not', () => {
+  for (const m of ["honestly i don't want to be alive anymore", "i dont want to live anymore", "i just want to die", "i'm suicidal"]) {
+    expect(detectExplicitSafetyRisk(m)).toBe('suicide');
+  }
+  expect(detectExplicitSafetyRisk("i wanted to die of embarrassment when cam said that")).toBe('none');
+  expect(detectExplicitSafetyRisk("i don't want to live with her parents anymore")).toBe('none');
+  expect(detectExplicitSafetyRisk("i don't want to die alone")).toBe('none');
+});

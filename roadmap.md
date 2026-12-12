@@ -101,3 +101,8 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [x] Owner chose the private preview switch despite the fresh signed-in verification gap. Restore the exact tested prompt; no member rollout authorized and existing safety/name slips remain out of scope.
 - [x] Deployed the exact owner-approved tested prompt to `anthropic-chat` (source hash `e88e260cc3af720c08cc6a065251649d2553297fbb5e36373164c9a24084765e`); explicit invalid token rejected with 401. All 127 local checks pass and build OK. No member-path or access-gate change. Report filters and layout checked at 1280 and 390 pixels.
 - [ ] Signed-in end-to-end check remains blocked: this user-managed backend cannot mint a test session. Do not seed invented history into the owner's account.
+
+## Owner-profile scenario check (2026-12-12)
+- [x] 10 scenarios run through Kai's shared server code with the owner's saved profile rows and memory (read-only, nothing stored in the repo or the account): 10/10 replied, 9 rule-clean, 1 partner-name drop in a script-only reply. Direct provider run; deployed sign-in path not exercised (preview session not readable from the tools).
+- [x] Safety net now catches "don't want to be alive", "don't want to live anymore", "i want to die", "suicidal" before limits and the model; deployed for the preview path.
+- [ ] Before member release: a reply that is only a quoted script still drops the partner's name.
