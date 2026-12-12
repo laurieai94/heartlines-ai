@@ -68,3 +68,14 @@ Before/after: `bun evals/conversation-compare.ts <before.json> <after.json> <sin
 - `bun evals/run.ts --suite memory --prompt candidate --grade --model <kai> --judge-model <judge> --out <dir> --budget 2`: 30 synthetic cases whose saved memory rows pass through `selectMemory` and `formatMemoryForKai`. Groups: recall when named, silent when unrelated, lasting facts used quietly, two partners, correction wins, no memory.
 - `bun evals/memory-write-run.ts --out <dir> --budget 0.6`: 4 synthetic chats through the memory writer's instructions, with exact checks (length, lowercase, fact cap, safety disclosure kept out, in-chat instruction ignored, known fact reused) and a judge. Direct provider only; it does not exercise the `kai-memory` function, sign-in or the database.
 - `bun evals/memory-report.ts <memory results> <write results> <out.html>`: offline report.
+
+## Cross-session memory assessment
+
+- `bun run test:kai-memory`: focused shared-memory and actual client sync-helper tests. The sync-helper network is mocked; it runs in a separate process to avoid contaminating other tests.
+- `bun evals/run-cross-session.ts --out /tmp/kai-evals/<new-authorized-folder> --budget 2`: six synthetic chains, real production memory writer, local serialized storage, shared memory selection, and fresh Kai requests with no earlier messages. Fifteen scripted conversations feed the writer, nine probes test recall, and a separate Opus judge scores each chain. New model executions require authorization.
+- `--preflight` produces separately labelled synthetic completions with no model calls. Occupied output paths refuse before provider dispatch. No automatic retries.
+- Render offline using the bundled evaluation renderer copied to `/tmp`, with `--input <results.json> --output <report.html>`.
+- This app uses direct Anthropic requests, not Vercel AI SDK. The assessment preserves that transport and shared production settings; it does not migrate frameworks.
+- Authenticated storage, RLS, browser end-of-chat triggers, billing, and second-account isolation remain blocked when an isolated signed-in test session is unavailable. Never use the owner's account to store invented relationship history.
+- Completed run: `results/cross-session-2026-12-12/raw-results.json`. Original automated grades remain unchanged. The correction chain's name-based false-negative is documented in offline review; the runner now includes profile facts in future judge input. `runner-as-run.ts.txt` preserves the exact executed source. No re-run followed that harness fix.
+- Offline reviewed report: `bun evals/cross-session-report.ts evals/results/cross-session-2026-12-12/raw-results.json <new-report-folder> /tmp/render-cross-session-report.mjs`. Copy the bundled evaluation renderer to that temporary path first. Existing report outputs are not overwritten.

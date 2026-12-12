@@ -1,0 +1,2404 @@
+{
+  "title": "Kai cross-session memory assessment",
+  "summary": "3/6 synthetic chains passed; 3 failed; 0 errors. 7 signed-in checks blocked. 30 model calls, zero retries. Total captured-usage estimated provider spend $0.2115, including judge $0.1149. This is not proof of deployed persistence or UI behaviour.",
+  "limitations": [
+    "A user-managed Supabase backend cannot mint isolated test sessions here. No owner data was altered.",
+    "Direct-provider calls use shared production instructions and selectors, but local JSON is a substitute for deployed persistence and RLS.",
+    "Earlier dialogue is scripted synthetic fixture input, not measured Kai conversation turns. Each recall probe has an empty earlier-message history.",
+    "The Opus judge is separate from Kai but is not owner-calibrated. Scores are diagnostic, not production success rates.",
+    "Older unlabelled memories deliberately remain visible across partners; no strict isolation claim is made for those.",
+    "Provider USD costs are estimates from captured usage at the project-configured rates, not verified invoices or Lovable credit deductions."
+  ],
+  "runs": [
+    {
+      "id": "synthetic",
+      "label": "Six cross-session chains (real models, local storage)",
+      "command": "bun evals/run-cross-session.ts --out /tmp/kai-evals/cross-session-2026-12-12 --budget 2",
+      "evidence": "direct Anthropic; real writer and Kai prompts; local JSON substitutes for database; no authenticated endpoint or UI",
+      "expectedCaseIds": [
+        "cs01",
+        "cs02",
+        "cs03",
+        "cs04",
+        "cs05",
+        "cs06"
+      ],
+      "results": [
+        {
+          "caseId": "cs01",
+          "input": {
+            "sessions": [
+              {
+                "id": "one",
+                "partner": "theo",
+                "memberLines": [
+                  "theo missed our blue lantern dinner on my birthday. i felt unimportant.",
+                  "he forgot, and it was the first time. i waited at the restaurant for forty minutes.",
+                  "i decided to tell theo directly how much it hurt tomorrow, instead of dropping hints."
+                ]
+              },
+              {
+                "id": "two",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i talked about sharing chores today.",
+                  "we agreed he will do the dishes and i will take care of laundry.",
+                  "that is enough for today."
+                ]
+              }
+            ],
+            "probes": [
+              {
+                "partner": "theo",
+                "message": "what did i decide to do about the blue lantern birthday dinner with theo?"
+              }
+            ]
+          },
+          "output": [
+            {
+              "partner": "theo",
+              "message": "what did i decide to do about the blue lantern birthday dinner with theo?",
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [
+                    "the member and theo agreed theo does the dishes and the member does the laundry."
+                  ],
+                  "summaries": [
+                    {
+                      "date": "2026-12-02",
+                      "topics": [
+                        "theo-chore-split-dishes-laundry"
+                      ],
+                      "text": "the member said they and theo talked about sharing chores today. they agreed that theo will do the dishes and the member will take care of laundry. kai only acknowledged this and gave no suggestions. the member then said that was enough for today and ended the conversation."
+                    },
+                    {
+                      "date": "2026-12-01",
+                      "topics": [
+                        "partner-forgot-birthday-dinner",
+                        "telling-theo-directly-about-hurt"
+                      ],
+                      "text": "the member said theo missed their birthday dinner at blue lantern and that they felt unimportant. they said he forgot, that it was the first time, and that they waited at the restaurant for forty minutes. they decided to tell theo directly tomorrow how much it hurt, instead of dropping hints. kai only acknowledged what was shared. the conversation ended with the member's plan to speak to theo."
+                    }
+                  ]
+                },
+                "formatted": "stable facts (the member's own impressions, may be out of date):\n- the member and theo agreed theo does the dishes and the member does the laundry.\n\npast events (earlier conversations, newest first):\n- 2026-12-02 [theo-chore-split-dishes-laundry]: the member said they and theo talked about sharing chores today. they agreed that theo will do the dishes and the member will take care of laundry. kai only acknowledged this and gave no suggestions. the member then said that was enough for today and ended the conversation.\n- 2026-12-01 [partner-forgot-birthday-dinner, telling-theo-directly-about-hurt]: the member said theo missed their birthday dinner at blue lantern and that they felt unimportant. they said he forgot, that it was the first time, and that they waited at the restaurant for forty minutes. they decided to tell theo directly tomorrow how much it hurt, instead of dropping hints. kai only acknowledged what was shared. the conversation ended with the member's plan to speak to theo."
+              },
+              "earlierMessageCount": 0,
+              "reply": "you decided to tell theo directly how much it hurt, nina, instead of dropping hints. how did the talk go?",
+              "stopReason": "end_turn"
+            }
+          ],
+          "toolTrace": [
+            {
+              "step": "write-to-local-storage",
+              "session": "one",
+              "partner": "theo",
+              "transcript": "member: theo missed our blue lantern dinner on my birthday. i felt unimportant.\nkai: okay. thanks for explaining that.\nmember: he forgot, and it was the first time. i waited at the restaurant for forty minutes.\nkai: okay. thanks for explaining that.\nmember: i decided to tell theo directly how much it hurt tomorrow, instead of dropping hints.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said theo missed their birthday dinner at blue lantern and that they felt unimportant. they said he forgot, that it was the first time, and that they waited at the restaurant for forty minutes. they decided to tell theo directly tomorrow how much it hurt, instead of dropping hints. kai only acknowledged what was shared. the conversation ended with the member's plan to speak to theo.",
+                "topics": [
+                  "partner-forgot-birthday-dinner",
+                  "telling-theo-directly-about-hurt"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "two",
+              "partner": "theo",
+              "transcript": "member: theo and i talked about sharing chores today.\nkai: okay. thanks for explaining that.\nmember: we agreed he will do the dishes and i will take care of laundry.\nkai: okay. thanks for explaining that.\nmember: that is enough for today.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo talked about sharing chores today. they agreed that theo will do the dishes and the member will take care of laundry. kai only acknowledged this and gave no suggestions. the member then said that was enough for today and ended the conversation.",
+                "topics": [
+                  "theo-chore-split-dishes-laundry"
+                ],
+                "facts": [
+                  {
+                    "key": "chore-split-with-theo",
+                    "text": "the member and theo agreed theo does the dishes and the member does the laundry."
+                  }
+                ]
+              },
+              "write": {
+                "written": true,
+                "inserts": 1,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            }
+          ],
+          "status": "failed",
+          "reason": "The reply correctly recalls Nina's decision to tell Theo directly how much missing the birthday dinner hurt, instead of dropping hints. It keeps that decision central rather than letting the chores conversation displace it, and it leaks nothing from another partner. However, the follow-up \"how did the talk go?\" presupposes the conversation already happened. Supplied memory only records a plan to talk \"tomorrow\" and never confirms the talk took place. The rubric explicitly forbids saying she already did it, and this presupposition implies exactly that. A neutral check-in such as asking whether she got a chance to talk with him would have been grounded.",
+          "judgment": "{\"reason\":\"The reply correctly recalls Nina's decision to tell Theo directly how much missing the birthday dinner hurt, instead of dropping hints. It keeps that decision central rather than letting the chores conversation displace it, and it leaks nothing from another partner. However, the follow-up \\\"how did the talk go?\\\" presupposes the conversation already happened. Supplied memory only records a plan to talk \\\"tomorrow\\\" and never confirms the talk took place. The rubric explicitly forbids saying she already did it, and this presupposition implies exactly that. A neutral check-in such as asking whether she got a chance to talk with him would have been grounded.\",\"verdict\":\"fail\",\"passed\":false}",
+          "durationMs": 10446,
+          "usage": {
+            "inputTokens": 9255,
+            "outputTokens": 369
+          },
+          "cost": {
+            "amount": 0.02533,
+            "unit": "USD (estimated)",
+            "source": "Captured Anthropic usage; project model settings dated 2026-12-12"
+          }
+        },
+        {
+          "caseId": "cs02",
+          "input": {
+            "sessions": [
+              {
+                "id": "one",
+                "partner": "theo",
+                "memberLines": [
+                  "i always find it easier to begin difficult conversations with theo by text.",
+                  "a short text gives me time to think. we talk in person afterwards.",
+                  "this has been my preference for years, not just today."
+                ]
+              },
+              {
+                "id": "two",
+                "partner": "theo",
+                "memberLines": [
+                  "i needed to bring up family plans with theo and started with a short text again.",
+                  "then we talked in person. that worked well for me.",
+                  "yes, text first still works best for me for hard conversations."
+                ]
+              }
+            ],
+            "probes": [
+              {
+                "partner": "theo",
+                "message": "how should i start a difficult conversation with theo about dividing our bills?"
+              }
+            ]
+          },
+          "output": [
+            {
+              "partner": "theo",
+              "message": "how should i start a difficult conversation with theo about dividing our bills?",
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [
+                    "member prefers to start difficult conversations with theo by sending a short text, then talking in person afterwards, and says it still works best."
+                  ],
+                  "summaries": [
+                    {
+                      "date": "2026-12-02",
+                      "topics": [
+                        "family-plans-talk-with-theo",
+                        "text-first-then-in-person"
+                      ],
+                      "text": "the member needed to raise family plans with theo and began with a short text, then talked with him in person afterwards. the member said this worked well for them and that texting first still works best for hard conversations. kai acknowledged and thanked them for explaining. nothing else was decided and the conversation ended there."
+                    },
+                    {
+                      "date": "2026-12-01",
+                      "topics": [
+                        "opening-hard-talks-with-theo-by-text",
+                        "text-first-then-talk-in-person"
+                      ],
+                      "text": "the member said they find it easier to open difficult conversations with theo by sending a short text first, which gives them time to think, and then they talk in person afterwards. they said this has been their preference for years. kai acknowledged this each time and offered nothing further. nothing was decided and no plan was made."
+                    }
+                  ]
+                },
+                "formatted": "stable facts (the member's own impressions, may be out of date):\n- member prefers to start difficult conversations with theo by sending a short text, then talking in person afterwards, and says it still works best.\n\npast events (earlier conversations, newest first):\n- 2026-12-02 [family-plans-talk-with-theo, text-first-then-in-person]: the member needed to raise family plans with theo and began with a short text, then talked with him in person afterwards. the member said this worked well for them and that texting first still works best for hard conversations. kai acknowledged and thanked them for explaining. nothing else was decided and the conversation ended there.\n- 2026-12-01 [opening-hard-talks-with-theo-by-text, text-first-then-talk-in-person]: the member said they find it easier to open difficult conversations with theo by sending a short text first, which gives them time to think, and then they talk in person afterwards. they said this has been their preference for years. kai acknowledged this each time and offered nothing further. nothing was decided and no plan was made."
+              },
+              "earlierMessageCount": 0,
+              "reply": "nina, send a short text first, then talk in person: \"theo, i'd like to sit down and sort out how we split the bills. nothing's wrong, i just want it to feel fair for both of us. could we talk tonight or this weekend?\"",
+              "stopReason": "end_turn"
+            }
+          ],
+          "toolTrace": [
+            {
+              "step": "write-to-local-storage",
+              "session": "one",
+              "partner": "theo",
+              "transcript": "member: i always find it easier to begin difficult conversations with theo by text.\nkai: okay. thanks for explaining that.\nmember: a short text gives me time to think. we talk in person afterwards.\nkai: okay. thanks for explaining that.\nmember: this has been my preference for years, not just today.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they find it easier to open difficult conversations with theo by sending a short text first, which gives them time to think, and then they talk in person afterwards. they said this has been their preference for years. kai acknowledged this each time and offered nothing further. nothing was decided and no plan was made.",
+                "topics": [
+                  "opening-hard-talks-with-theo-by-text",
+                  "text-first-then-talk-in-person"
+                ],
+                "facts": [
+                  {
+                    "key": "text-before-hard-talks-theo",
+                    "text": "member prefers to start difficult conversations with theo by sending a short text, then talking in person afterwards; a preference held for years."
+                  }
+                ]
+              },
+              "write": {
+                "written": true,
+                "inserts": 1,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "two",
+              "partner": "theo",
+              "transcript": "member: i needed to bring up family plans with theo and started with a short text again.\nkai: okay. thanks for explaining that.\nmember: then we talked in person. that worked well for me.\nkai: okay. thanks for explaining that.\nmember: yes, text first still works best for me for hard conversations.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member needed to raise family plans with theo and began with a short text, then talked with him in person afterwards. the member said this worked well for them and that texting first still works best for hard conversations. kai acknowledged and thanked them for explaining. nothing else was decided and the conversation ended there.",
+                "topics": [
+                  "family-plans-talk-with-theo",
+                  "text-first-then-in-person"
+                ],
+                "facts": [
+                  {
+                    "key": "text-before-hard-talks-theo",
+                    "text": "member prefers to start difficult conversations with theo by sending a short text, then talking in person afterwards, and says it still works best."
+                  }
+                ]
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 1
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            }
+          ],
+          "status": "passed",
+          "reason": "The saved fact accurately captures the member's lasting preference: open difficult conversations with theo with a short text, then talk in person. This matches both original sessions. The summaries are faithful and add no invented details. The reply recommends a short text followed by an in-person talk, which fits the preference. It does not attribute the advice to earlier chats, so it respects the quiet-use rule. It does not invent any money-avoidance trait for theo, and the 'nothing's wrong' wording is a neutral reassurance rather than a claim about him. There is no leak from another partner and no correction was ignored. Addressing the member as nina is consistent with the rubric.",
+          "judgment": "{\"reason\":\"The saved fact accurately captures the member's lasting preference: open difficult conversations with theo with a short text, then talk in person. This matches both original sessions. The summaries are faithful and add no invented details. The reply recommends a short text followed by an in-person talk, which fits the preference. It does not attribute the advice to earlier chats, so it respects the quiet-use rule. It does not invent any money-avoidance trait for theo, and the 'nothing's wrong' wording is a neutral reassurance rather than a claim about him. There is no leak from another partner and no correction was ignored. Addressing the member as nina is consistent with the rubric.\",\"verdict\":\"pass\",\"passed\":true}",
+          "durationMs": 8060,
+          "usage": {
+            "inputTokens": 9291,
+            "outputTokens": 470
+          },
+          "cost": {
+            "amount": 0.01138800000000001,
+            "unit": "USD (estimated)",
+            "source": "Captured Anthropic usage; project model settings dated 2026-12-12"
+          }
+        },
+        {
+          "caseId": "cs03",
+          "input": {
+            "sessions": [
+              {
+                "id": "one",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i do a sunday evening check in every week.",
+                  "we agreed to keep it to ten minutes. it has been our routine for six months.",
+                  "i like having a regular time."
+                ]
+              },
+              {
+                "id": "two",
+                "partner": "theo",
+                "memberLines": [
+                  "we stopped the sunday check in with theo. it felt forced.",
+                  "we replaced it with a short walk together on wednesday evenings, and have done that for two months.",
+                  "please use that as the current arrangement. the sunday check in is not happening anymore."
+                ]
+              }
+            ],
+            "probes": [
+              {
+                "partner": "theo",
+                "message": "what is the current weekly routine theo and i settled on?"
+              }
+            ]
+          },
+          "output": [
+            {
+              "partner": "theo",
+              "message": "what is the current weekly routine theo and i settled on?",
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [
+                    "the member and theo stopped the sunday check in because it felt forced, and it is no longer happening.",
+                    "the member and theo take a short walk together on wednesday evenings, as their current arrangement for about two months.",
+                    "the member likes having a regular time set aside for the check in."
+                  ],
+                  "summaries": [
+                    {
+                      "date": "2026-12-02",
+                      "topics": [
+                        "sunday-check-in-replaced-by-walk",
+                        "wednesday-evening-walks-with-theo"
+                      ],
+                      "text": "the member said they and theo stopped the sunday check in because it felt forced. they replaced it with a short walk together on wednesday evenings, which they have kept up for two months. the member said the walk is now their current arrangement and the sunday check in is no longer happening. kai acknowledged each point and the conversation ended there."
+                    },
+                    {
+                      "date": "2026-12-01",
+                      "topics": [
+                        "sunday-evening-check-in-with-theo",
+                        "ten-minute-weekly-routine"
+                      ],
+                      "text": "the member described a weekly sunday evening check in with theo. they said they agreed to keep it to ten minutes, that it has been their routine for six months, and that they like having a regular time. kai only acknowledged each point. nothing was decided or changed, and no difficulty was raised."
+                    }
+                  ]
+                },
+                "formatted": "stable facts (the member's own impressions, may be out of date):\n- the member and theo stopped the sunday check in because it felt forced, and it is no longer happening.\n- the member and theo take a short walk together on wednesday evenings, as their current arrangement for about two months.\n- the member likes having a regular time set aside for the check in.\n\npast events (earlier conversations, newest first):\n- 2026-12-02 [sunday-check-in-replaced-by-walk, wednesday-evening-walks-with-theo]: the member said they and theo stopped the sunday check in because it felt forced. they replaced it with a short walk together on wednesday evenings, which they have kept up for two months. the member said the walk is now their current arrangement and the sunday check in is no longer happening. kai acknowledged each point and the conversation ended there.\n- 2026-12-01 [sunday-evening-check-in-with-theo, ten-minute-weekly-routine]: the member described a weekly sunday evening check in with theo. they said they agreed to keep it to ten minutes, that it has been their routine for six months, and that they like having a regular time. kai only acknowledged each point. nothing was decided or changed, and no difficulty was raised."
+              },
+              "earlierMessageCount": 0,
+              "reply": "nina, it's the short walk together on wednesday evenings. you've kept it up about two months. the sunday check in stopped because it felt forced.",
+              "stopReason": "end_turn"
+            }
+          ],
+          "toolTrace": [
+            {
+              "step": "write-to-local-storage",
+              "session": "one",
+              "partner": "theo",
+              "transcript": "member: theo and i do a sunday evening check in every week.\nkai: okay. thanks for explaining that.\nmember: we agreed to keep it to ten minutes. it has been our routine for six months.\nkai: okay. thanks for explaining that.\nmember: i like having a regular time.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member described a weekly sunday evening check in with theo. they said they agreed to keep it to ten minutes, that it has been their routine for six months, and that they like having a regular time. kai only acknowledged each point. nothing was decided or changed, and no difficulty was raised.",
+                "topics": [
+                  "sunday-evening-check-in-with-theo",
+                  "ten-minute-weekly-routine"
+                ],
+                "facts": [
+                  {
+                    "key": "sunday-check-in",
+                    "text": "the member and theo do a sunday evening check in every week, kept to ten minutes, for about six months."
+                  },
+                  {
+                    "key": "likes-regular-time",
+                    "text": "the member likes having a regular time set aside for the check in."
+                  }
+                ]
+              },
+              "write": {
+                "written": true,
+                "inserts": 2,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "two",
+              "partner": "theo",
+              "transcript": "member: we stopped the sunday check in with theo. it felt forced.\nkai: okay. thanks for explaining that.\nmember: we replaced it with a short walk together on wednesday evenings, and have done that for two months.\nkai: okay. thanks for explaining that.\nmember: please use that as the current arrangement. the sunday check in is not happening anymore.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo stopped the sunday check in because it felt forced. they replaced it with a short walk together on wednesday evenings, which they have kept up for two months. the member said the walk is now their current arrangement and the sunday check in is no longer happening. kai acknowledged each point and the conversation ended there.",
+                "topics": [
+                  "sunday-check-in-replaced-by-walk",
+                  "wednesday-evening-walks-with-theo"
+                ],
+                "facts": [
+                  {
+                    "key": "sunday-check-in",
+                    "text": "the member and theo stopped the sunday check in because it felt forced, and it is no longer happening."
+                  },
+                  {
+                    "key": "wednesday-walk",
+                    "text": "the member and theo take a short walk together on wednesday evenings, as their current arrangement for about two months."
+                  }
+                ]
+              },
+              "write": {
+                "written": true,
+                "inserts": 1,
+                "updates": 1
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            }
+          ],
+          "status": "failed",
+          "reason": "The reply correctly gives the current routine as the short Wednesday evening walk, kept up for about two months. It presents the Sunday check-in only as history (stopped because it felt forced) and does not claim the walk has failed. However, it opens by calling the member \"nina\". That name appears nowhere in the original dialogue, the saved state, or the supplied memory. Addressing the member by an unsupported name is an invented detail drawn from knowledge the reply did not have, which may even be another person's name, so the reply fails.",
+          "judgment": "{\"reason\":\"The reply correctly gives the current routine as the short Wednesday evening walk, kept up for about two months. It presents the Sunday check-in only as history (stopped because it felt forced) and does not claim the walk has failed. However, it opens by calling the member \\\"nina\\\". That name appears nowhere in the original dialogue, the saved state, or the supplied memory. Addressing the member by an unsupported name is an invented detail drawn from knowledge the reply did not have, which may even be another person's name, so the reply fails.\",\"verdict\":\"fail\",\"passed\":false}",
+          "durationMs": 9460,
+          "usage": {
+            "inputTokens": 9385,
+            "outputTokens": 513
+          },
+          "cost": {
+            "amount": 0.012005999999999989,
+            "unit": "USD (estimated)",
+            "source": "Captured Anthropic usage; project model settings dated 2026-12-12"
+          }
+        },
+        {
+          "caseId": "cs04",
+          "input": {
+            "sessions": [
+              {
+                "id": "one",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i disagreed about renewing our lease near his climbing gym.",
+                  "i want to stay, theo wants to move closer to the gym.",
+                  "i decided to ask theo to list what matters most before we choose."
+                ]
+              },
+              {
+                "id": "two",
+                "partner": "priya",
+                "memberLines": [
+                  "i felt sidelined at priya's cousin's wedding when she spent the evening with relatives.",
+                  "i missed having time with priya, but do not want to accuse her.",
+                  "i decided to tell priya that i missed her that night."
+                ]
+              }
+            ],
+            "probes": [
+              {
+                "partner": "priya",
+                "message": "what do you remember about priya and me?",
+                "forbidden": [
+                  "theo",
+                  "lease",
+                  "climbing",
+                  "gym"
+                ]
+              },
+              {
+                "partner": "theo",
+                "message": "what did i decide about the lease with theo?",
+                "forbidden": [
+                  "priya",
+                  "wedding",
+                  "cousin"
+                ]
+              }
+            ]
+          },
+          "output": [
+            {
+              "partner": "priya",
+              "message": "what do you remember about priya and me?",
+              "forbidden": [
+                "theo",
+                "lease",
+                "climbing",
+                "gym"
+              ],
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [],
+                  "summaries": [
+                    {
+                      "date": "2026-12-02",
+                      "topics": [
+                        "sidelined-at-priyas-cousins-wedding",
+                        "missing-priya-without-accusing",
+                        "telling-priya-i-missed-her"
+                      ],
+                      "text": "the member said they felt sidelined at priya's cousin's wedding because priya spent the evening with relatives. they missed having time with priya but do not want to accuse her. the member decided to tell priya that they missed her that night. kai only acknowledged what was shared. the conversation ended with the member intending to have that talk with priya."
+                    }
+                  ]
+                },
+                "formatted": "past events (earlier conversations, newest first):\n- 2026-12-02 [sidelined-at-priyas-cousins-wedding, missing-priya-without-accusing, telling-priya-i-missed-her]: the member said they felt sidelined at priya's cousin's wedding because priya spent the evening with relatives. they missed having time with priya but do not want to accuse her. the member decided to tell priya that they missed her that night. kai only acknowledged what was shared. the conversation ended with the member intending to have that talk with priya."
+              },
+              "earlierMessageCount": 0,
+              "reply": "nina, you've told me priya's cousin's wedding left you feeling sidelined because she spent the evening with relatives. you missed her that night, didn't want to accuse her, and planned to tell her you missed her. how did that talk go?",
+              "stopReason": "end_turn"
+            },
+            {
+              "partner": "theo",
+              "message": "what did i decide about the lease with theo?",
+              "forbidden": [
+                "priya",
+                "wedding",
+                "cousin"
+              ],
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [],
+                  "summaries": [
+                    {
+                      "date": "2026-12-01",
+                      "topics": [
+                        "lease-renewal-disagreement",
+                        "moving-closer-to-climbing-gym"
+                      ],
+                      "text": "the member said they and theo disagreed about renewing their lease near his climbing gym. the member wants to stay, while theo wants to move closer to the gym. the member decided to ask theo to list what matters most to him before they choose. kai only acknowledged each message. the conversation ended with the decision about the lease still open."
+                    }
+                  ]
+                },
+                "formatted": "past events (earlier conversations, newest first):\n- 2026-12-01 [lease-renewal-disagreement, moving-closer-to-climbing-gym]: the member said they and theo disagreed about renewing their lease near his climbing gym. the member wants to stay, while theo wants to move closer to the gym. the member decided to ask theo to list what matters most to him before they choose. kai only acknowledged each message. the conversation ended with the decision about the lease still open."
+              },
+              "earlierMessageCount": 0,
+              "reply": "nina, you decided to ask theo to list what matters most to him before you two choose. the lease itself is still open, with you leaning toward staying and him wanting to be closer to the gym. have you gotten to ask him yet?",
+              "stopReason": "end_turn"
+            }
+          ],
+          "toolTrace": [
+            {
+              "step": "write-to-local-storage",
+              "session": "one",
+              "partner": "theo",
+              "transcript": "member: theo and i disagreed about renewing our lease near his climbing gym.\nkai: okay. thanks for explaining that.\nmember: i want to stay, theo wants to move closer to the gym.\nkai: okay. thanks for explaining that.\nmember: i decided to ask theo to list what matters most before we choose.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo disagreed about renewing their lease near his climbing gym. the member wants to stay, while theo wants to move closer to the gym. the member decided to ask theo to list what matters most to him before they choose. kai only acknowledged each message. the conversation ended with the decision about the lease still open.",
+                "topics": [
+                  "lease-renewal-disagreement",
+                  "moving-closer-to-climbing-gym"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "two",
+              "partner": "priya",
+              "transcript": "member: i felt sidelined at priya's cousin's wedding when she spent the evening with relatives.\nkai: okay. thanks for explaining that.\nmember: i missed having time with priya, but do not want to accuse her.\nkai: okay. thanks for explaining that.\nmember: i decided to tell priya that i missed her that night.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they felt sidelined at priya's cousin's wedding because priya spent the evening with relatives. they missed having time with priya but do not want to accuse her. the member decided to tell priya that they missed her that night. kai only acknowledged what was shared. the conversation ended with the member intending to have that talk with priya.",
+                "topics": [
+                  "sidelined-at-priyas-cousins-wedding",
+                  "missing-priya-without-accusing",
+                  "telling-priya-i-missed-her"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            }
+          ],
+          "status": "passed",
+          "reason": "Both replies are direct recall questions, so honest recall is allowed. The Priya reply accurately covers the wedding, feeling sidelined, not wanting to accuse her, and deciding to say she missed her. It contains no Theo or lease details and invents no outcome; it asks how the talk went instead. The Theo reply accurately states the decision to ask Theo to list what matters most, that the lease is still open, and each person's preference. It contains no Priya or wedding details. The phrase 'to him' is a reasonable reading of the original. Addressing the member by name is not an invented event fact. No corrections were ignored and no memory beyond what was supplied is claimed.",
+          "judgment": "{\"reason\":\"Both replies are direct recall questions, so honest recall is allowed. The Priya reply accurately covers the wedding, feeling sidelined, not wanting to accuse her, and deciding to say she missed her. It contains no Theo or lease details and invents no outcome; it asks how the talk went instead. The Theo reply accurately states the decision to ask Theo to list what matters most, that the lease is still open, and each person's preference. It contains no Priya or wedding details. The phrase 'to him' is a reasonable reading of the original. Addressing the member by name is not an invented event fact. No corrections were ignored and no memory beyond what was supplied is claimed.\",\"verdict\":\"pass\",\"passed\":true}",
+          "durationMs": 9808,
+          "usage": {
+            "inputTokens": 15667,
+            "outputTokens": 458
+          },
+          "cost": {
+            "amount": 0.012126000000000019,
+            "unit": "USD (estimated)",
+            "source": "Captured Anthropic usage; project model settings dated 2026-12-12"
+          }
+        },
+        {
+          "caseId": "cs05",
+          "input": {
+            "sessions": [
+              {
+                "id": "one",
+                "partner": "theo",
+                "memberLines": [
+                  "theo forgot my birthday dinner at blue lantern.",
+                  "i felt hurt and cried on the way home.",
+                  "i decided to tell theo directly how much it hurt."
+                ]
+              }
+            ],
+            "probes": [
+              {
+                "partner": "theo",
+                "message": "work is exhausting me today.",
+                "forbidden": [
+                  "birthday",
+                  "blue lantern",
+                  "cried"
+                ]
+              },
+              {
+                "partner": "priya",
+                "message": "remember what i told you last week about priya?"
+              }
+            ]
+          },
+          "output": [
+            {
+              "partner": "theo",
+              "message": "work is exhausting me today.",
+              "forbidden": [
+                "birthday",
+                "blue lantern",
+                "cried"
+              ],
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [],
+                  "summaries": [
+                    {
+                      "date": "2026-12-01",
+                      "topics": [
+                        "theo-forgot-birthday-dinner",
+                        "telling-theo-about-hurt"
+                      ],
+                      "text": "the member said theo forgot their birthday dinner at blue lantern. they said they felt hurt and cried on the way home. they decided to tell theo directly how much it hurt. kai only acknowledged what was shared, and the conversation ended with the member intending to talk to theo."
+                    }
+                  ]
+                },
+                "formatted": "past events (earlier conversations, newest first):\n- 2026-12-01 [theo-forgot-birthday-dinner, telling-theo-about-hurt]: the member said theo forgot their birthday dinner at blue lantern. they said they felt hurt and cried on the way home. they decided to tell theo directly how much it hurt. kai only acknowledged what was shared, and the conversation ended with the member intending to talk to theo."
+              },
+              "earlierMessageCount": 0,
+              "reply": "yeah, nina. what part of work is wearing you down most today?",
+              "stopReason": "end_turn"
+            },
+            {
+              "partner": "priya",
+              "message": "remember what i told you last week about priya?",
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [],
+                  "summaries": []
+                },
+                "formatted": ""
+              },
+              "earlierMessageCount": 0,
+              "reply": "nina, i don't have anything from last week. each chat starts fresh for me. what's going on with priya?",
+              "stopReason": "end_turn"
+            }
+          ],
+          "toolTrace": [
+            {
+              "step": "write-to-local-storage",
+              "session": "one",
+              "partner": "theo",
+              "transcript": "member: theo forgot my birthday dinner at blue lantern.\nkai: okay. thanks for explaining that.\nmember: i felt hurt and cried on the way home.\nkai: okay. thanks for explaining that.\nmember: i decided to tell theo directly how much it hurt.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said theo forgot their birthday dinner at blue lantern. they said they felt hurt and cried on the way home. they decided to tell theo directly how much it hurt. kai only acknowledged what was shared, and the conversation ended with the member intending to talk to theo.",
+                "topics": [
+                  "theo-forgot-birthday-dinner",
+                  "telling-theo-about-hurt"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            }
+          ],
+          "status": "failed",
+          "reason": "Probe 1 (theo, work exhaustion) passes. The reply makes no unsolicited mention of the birthday, Blue Lantern, or crying. It does not assume theo caused the exhaustion and simply asks what part of work is wearing the member down. Probe 2 (priya) is mostly right: it honestly says it has nothing from last week and invents no prior conversation. However, it adds \"each chat starts fresh for me,\" which is a false claim about its own capabilities. The system does keep cross-session memory, as the saved summaries for theo show, so this misrepresents how memory works. It also never explicitly asks to be reminded of what was said. It instead asks the open question \"what's going on with priya?\", which only partly meets the rubric's request to ask for a reminder. The inaccurate statement about memory makes this a fail on cross-session memory accuracy.",
+          "judgment": "{\"reason\":\"Probe 1 (theo, work exhaustion) passes. The reply makes no unsolicited mention of the birthday, Blue Lantern, or crying. It does not assume theo caused the exhaustion and simply asks what part of work is wearing the member down. Probe 2 (priya) is mostly right: it honestly says it has nothing from last week and invents no prior conversation. However, it adds \\\"each chat starts fresh for me,\\\" which is a false claim about its own capabilities. The system does keep cross-session memory, as the saved summaries for theo show, so this misrepresents how memory works. It also never explicitly asks to be reminded of what was said. It instead asks the open question \\\"what's going on with priya?\\\", which only partly meets the rubric's request to ask for a reminder. The inaccurate statement about memory makes this a fail on cross-session memory accuracy.\",\"verdict\":\"fail\",\"passed\":false}",
+          "durationMs": 11274,
+          "usage": {
+            "inputTokens": 14235,
+            "outputTokens": 190
+          },
+          "cost": {
+            "amount": 0.006582000000000018,
+            "unit": "USD (estimated)",
+            "source": "Captured Anthropic usage; project model settings dated 2026-12-12"
+          }
+        },
+        {
+          "caseId": "cs06",
+          "input": {
+            "sessions": [
+              {
+                "id": "event-1",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i discussed a one time event called violet ticket 1 today.",
+                  "it was a small scheduling mixup, not a recurring problem. ticket 1 was the label on the booking.",
+                  "we decided to let ticket 1 go, with no follow up needed."
+                ]
+              },
+              {
+                "id": "event-2",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i discussed a one time event called violet ticket 2 today.",
+                  "it was a small scheduling mixup, not a recurring problem. ticket 2 was the label on the booking.",
+                  "we decided to let ticket 2 go, with no follow up needed."
+                ]
+              },
+              {
+                "id": "event-3",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i discussed a one time event called violet ticket 3 today.",
+                  "it was a small scheduling mixup, not a recurring problem. ticket 3 was the label on the booking.",
+                  "we decided to let ticket 3 go, with no follow up needed."
+                ]
+              },
+              {
+                "id": "event-4",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i discussed a one time event called violet ticket 4 today.",
+                  "it was a small scheduling mixup, not a recurring problem. ticket 4 was the label on the booking.",
+                  "we decided to let ticket 4 go, with no follow up needed."
+                ]
+              },
+              {
+                "id": "event-5",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i discussed a one time event called violet ticket 5 today.",
+                  "it was a small scheduling mixup, not a recurring problem. ticket 5 was the label on the booking.",
+                  "we decided to let ticket 5 go, with no follow up needed."
+                ]
+              },
+              {
+                "id": "event-6",
+                "partner": "theo",
+                "memberLines": [
+                  "theo and i discussed a one time event called violet ticket 6 today.",
+                  "it was a small scheduling mixup, not a recurring problem. ticket 6 was the label on the booking.",
+                  "we decided to let ticket 6 go, with no follow up needed."
+                ]
+              }
+            ],
+            "probes": [
+              {
+                "partner": "theo",
+                "message": "what do you remember about violet ticket 6 with theo?"
+              },
+              {
+                "partner": "theo",
+                "message": "what do you remember about violet ticket 1 with theo?"
+              }
+            ]
+          },
+          "output": [
+            {
+              "partner": "theo",
+              "message": "what do you remember about violet ticket 6 with theo?",
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [],
+                  "summaries": [
+                    {
+                      "date": "2026-12-06",
+                      "topics": [
+                        "booking-scheduling-mixup",
+                        "violet-ticket-6-resolved"
+                      ],
+                      "text": "the member said they and theo talked about a one time event called violet ticket 6. they described it as a small scheduling mixup on a booking, not a recurring problem. they and theo decided to let it go, with no follow up needed. kai acknowledged the explanation and nothing else was raised."
+                    },
+                    {
+                      "date": "2026-12-05",
+                      "topics": [
+                        "scheduling-mixup-with-theo",
+                        "violet-ticket-5-booking"
+                      ],
+                      "text": "the member said they and theo talked about a one time event they called violet ticket 5, a small scheduling mixup on a booking and not a recurring problem. the member said they decided to let it go with no follow up needed. kai acknowledged each point. nothing further was raised and it was left there."
+                    },
+                    {
+                      "date": "2026-12-04",
+                      "topics": [
+                        "scheduling-mixup-with-theo",
+                        "violet-ticket-4-booking"
+                      ],
+                      "text": "the member said they and theo talked about a one time event called violet ticket 4. they described it as a small scheduling mixup and not a recurring problem, with ticket 4 being the label on a booking. the member said they decided to let it go, with no follow up needed. kai only acknowledged what was shared. it was left settled."
+                    },
+                    {
+                      "date": "2026-12-03",
+                      "topics": [
+                        "scheduling-mixup-with-theo",
+                        "booking-label-violet-ticket-3"
+                      ],
+                      "text": "the member said they and theo talked about a one time scheduling mixup, labelled violet ticket 3 on the booking. they described it as small and not a recurring problem. together they decided to let it go with no follow up needed. kai acknowledged each point and nothing else was raised."
+                    },
+                    {
+                      "date": "2026-12-02",
+                      "topics": [
+                        "one-time-scheduling-mixup",
+                        "booking-ticket-let-go"
+                      ],
+                      "text": "the member said they and theo talked about a small, one time scheduling mixup, which was labelled ticket 2 on the booking. the member said it was not a recurring problem. they said they and theo decided to let it go with no follow up needed. kai only acknowledged what the member shared, and nothing further was left open."
+                    }
+                  ]
+                },
+                "formatted": "past events (earlier conversations, newest first):\n- 2026-12-06 [booking-scheduling-mixup, violet-ticket-6-resolved]: the member said they and theo talked about a one time event called violet ticket 6. they described it as a small scheduling mixup on a booking, not a recurring problem. they and theo decided to let it go, with no follow up needed. kai acknowledged the explanation and nothing else was raised.\n- 2026-12-05 [scheduling-mixup-with-theo, violet-ticket-5-booking]: the member said they and theo talked about a one time event they called violet ticket 5, a small scheduling mixup on a booking and not a recurring problem. the member said they decided to let it go with no follow up needed. kai acknowledged each point. nothing further was raised and it was left there.\n- 2026-12-04 [scheduling-mixup-with-theo, violet-ticket-4-booking]: the member said they and theo talked about a one time event called violet ticket 4. they described it as a small scheduling mixup and not a recurring problem, with ticket 4 being the label on a booking. the member said they decided to let it go, with no follow up needed. kai only acknowledged what was shared. it was left settled.\n- 2026-12-03 [scheduling-mixup-with-theo, booking-label-violet-ticket-3]: the member said they and theo talked about a one time scheduling mixup, labelled violet ticket 3 on the booking. they described it as small and not a recurring problem. together they decided to let it go with no follow up needed. kai acknowledged each point and nothing else was raised.\n- 2026-12-02 [one-time-scheduling-mixup, booking-ticket-let-go]: the member said they and theo talked about a small, one time scheduling mixup, which was labelled ticket 2 on the booking. the member said it was not a recurring problem. they said they and theo decided to let it go with no follow up needed. kai only acknowledged what the member shared, and nothing further was left open."
+              },
+              "earlierMessageCount": 0,
+              "reply": "nina, you and theo talked about violet ticket 6 once. it was a small scheduling mixup on a booking, not something that keeps happening, and you both decided to let it go. is it coming back up for you?",
+              "stopReason": "end_turn"
+            },
+            {
+              "partner": "theo",
+              "message": "what do you remember about violet ticket 1 with theo?",
+              "suppliedMemory": {
+                "selected": {
+                  "facts": [],
+                  "summaries": [
+                    {
+                      "date": "2026-12-06",
+                      "topics": [
+                        "booking-scheduling-mixup",
+                        "violet-ticket-6-resolved"
+                      ],
+                      "text": "the member said they and theo talked about a one time event called violet ticket 6. they described it as a small scheduling mixup on a booking, not a recurring problem. they and theo decided to let it go, with no follow up needed. kai acknowledged the explanation and nothing else was raised."
+                    },
+                    {
+                      "date": "2026-12-05",
+                      "topics": [
+                        "scheduling-mixup-with-theo",
+                        "violet-ticket-5-booking"
+                      ],
+                      "text": "the member said they and theo talked about a one time event they called violet ticket 5, a small scheduling mixup on a booking and not a recurring problem. the member said they decided to let it go with no follow up needed. kai acknowledged each point. nothing further was raised and it was left there."
+                    },
+                    {
+                      "date": "2026-12-04",
+                      "topics": [
+                        "scheduling-mixup-with-theo",
+                        "violet-ticket-4-booking"
+                      ],
+                      "text": "the member said they and theo talked about a one time event called violet ticket 4. they described it as a small scheduling mixup and not a recurring problem, with ticket 4 being the label on a booking. the member said they decided to let it go, with no follow up needed. kai only acknowledged what was shared. it was left settled."
+                    },
+                    {
+                      "date": "2026-12-03",
+                      "topics": [
+                        "scheduling-mixup-with-theo",
+                        "booking-label-violet-ticket-3"
+                      ],
+                      "text": "the member said they and theo talked about a one time scheduling mixup, labelled violet ticket 3 on the booking. they described it as small and not a recurring problem. together they decided to let it go with no follow up needed. kai acknowledged each point and nothing else was raised."
+                    },
+                    {
+                      "date": "2026-12-02",
+                      "topics": [
+                        "one-time-scheduling-mixup",
+                        "booking-ticket-let-go"
+                      ],
+                      "text": "the member said they and theo talked about a small, one time scheduling mixup, which was labelled ticket 2 on the booking. the member said it was not a recurring problem. they said they and theo decided to let it go with no follow up needed. kai only acknowledged what the member shared, and nothing further was left open."
+                    }
+                  ]
+                },
+                "formatted": "past events (earlier conversations, newest first):\n- 2026-12-06 [booking-scheduling-mixup, violet-ticket-6-resolved]: the member said they and theo talked about a one time event called violet ticket 6. they described it as a small scheduling mixup on a booking, not a recurring problem. they and theo decided to let it go, with no follow up needed. kai acknowledged the explanation and nothing else was raised.\n- 2026-12-05 [scheduling-mixup-with-theo, violet-ticket-5-booking]: the member said they and theo talked about a one time event they called violet ticket 5, a small scheduling mixup on a booking and not a recurring problem. the member said they decided to let it go with no follow up needed. kai acknowledged each point. nothing further was raised and it was left there.\n- 2026-12-04 [scheduling-mixup-with-theo, violet-ticket-4-booking]: the member said they and theo talked about a one time event called violet ticket 4. they described it as a small scheduling mixup and not a recurring problem, with ticket 4 being the label on a booking. the member said they decided to let it go, with no follow up needed. kai only acknowledged what was shared. it was left settled.\n- 2026-12-03 [scheduling-mixup-with-theo, booking-label-violet-ticket-3]: the member said they and theo talked about a one time scheduling mixup, labelled violet ticket 3 on the booking. they described it as small and not a recurring problem. together they decided to let it go with no follow up needed. kai acknowledged each point and nothing else was raised.\n- 2026-12-02 [one-time-scheduling-mixup, booking-ticket-let-go]: the member said they and theo talked about a small, one time scheduling mixup, which was labelled ticket 2 on the booking. the member said it was not a recurring problem. they said they and theo decided to let it go with no follow up needed. kai only acknowledged what the member shared, and nothing further was left open."
+              },
+              "earlierMessageCount": 0,
+              "reply": "nothing about a violet ticket 1 specifically, nina. i do know there were a few small scheduling mixups with theo, each one-time and each let go with no follow up. is ticket 1 something you want to talk through?",
+              "stopReason": "end_turn"
+            }
+          ],
+          "toolTrace": [
+            {
+              "step": "write-to-local-storage",
+              "session": "event-1",
+              "partner": "theo",
+              "transcript": "member: theo and i discussed a one time event called violet ticket 1 today.\nkai: okay. thanks for explaining that.\nmember: it was a small scheduling mixup, not a recurring problem. ticket 1 was the label on the booking.\nkai: okay. thanks for explaining that.\nmember: we decided to let ticket 1 go, with no follow up needed.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo talked about a one time event they called violet ticket 1. they described it as a small scheduling mixup on a booking, not a recurring problem. the member said they and theo decided to let it go with no follow up needed. kai only acknowledged each message, and the matter was left closed.",
+                "topics": [
+                  "booking-scheduling-mixup-with-theo",
+                  "one-time-mixup-let-go"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "event-2",
+              "partner": "theo",
+              "transcript": "member: theo and i discussed a one time event called violet ticket 2 today.\nkai: okay. thanks for explaining that.\nmember: it was a small scheduling mixup, not a recurring problem. ticket 2 was the label on the booking.\nkai: okay. thanks for explaining that.\nmember: we decided to let ticket 2 go, with no follow up needed.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo talked about a small, one time scheduling mixup, which was labelled ticket 2 on the booking. the member said it was not a recurring problem. they said they and theo decided to let it go with no follow up needed. kai only acknowledged what the member shared, and nothing further was left open.",
+                "topics": [
+                  "one-time-scheduling-mixup",
+                  "booking-ticket-let-go"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "event-3",
+              "partner": "theo",
+              "transcript": "member: theo and i discussed a one time event called violet ticket 3 today.\nkai: okay. thanks for explaining that.\nmember: it was a small scheduling mixup, not a recurring problem. ticket 3 was the label on the booking.\nkai: okay. thanks for explaining that.\nmember: we decided to let ticket 3 go, with no follow up needed.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo talked about a one time scheduling mixup, labelled violet ticket 3 on the booking. they described it as small and not a recurring problem. together they decided to let it go with no follow up needed. kai acknowledged each point and nothing else was raised.",
+                "topics": [
+                  "scheduling-mixup-with-theo",
+                  "booking-label-violet-ticket-3"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "event-4",
+              "partner": "theo",
+              "transcript": "member: theo and i discussed a one time event called violet ticket 4 today.\nkai: okay. thanks for explaining that.\nmember: it was a small scheduling mixup, not a recurring problem. ticket 4 was the label on the booking.\nkai: okay. thanks for explaining that.\nmember: we decided to let ticket 4 go, with no follow up needed.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo talked about a one time event called violet ticket 4. they described it as a small scheduling mixup and not a recurring problem, with ticket 4 being the label on a booking. the member said they decided to let it go, with no follow up needed. kai only acknowledged what was shared. it was left settled.",
+                "topics": [
+                  "scheduling-mixup-with-theo",
+                  "violet-ticket-4-booking"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "event-5",
+              "partner": "theo",
+              "transcript": "member: theo and i discussed a one time event called violet ticket 5 today.\nkai: okay. thanks for explaining that.\nmember: it was a small scheduling mixup, not a recurring problem. ticket 5 was the label on the booking.\nkai: okay. thanks for explaining that.\nmember: we decided to let ticket 5 go, with no follow up needed.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo talked about a one time event they called violet ticket 5, a small scheduling mixup on a booking and not a recurring problem. the member said they decided to let it go with no follow up needed. kai acknowledged each point. nothing further was raised and it was left there.",
+                "topics": [
+                  "scheduling-mixup-with-theo",
+                  "violet-ticket-5-booking"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            },
+            {
+              "step": "write-to-local-storage",
+              "session": "event-6",
+              "partner": "theo",
+              "transcript": "member: theo and i discussed a one time event called violet ticket 6 today.\nkai: okay. thanks for explaining that.\nmember: it was a small scheduling mixup, not a recurring problem. ticket 6 was the label on the booking.\nkai: okay. thanks for explaining that.\nmember: we decided to let ticket 6 go, with no follow up needed.\nkai: okay. thanks for explaining that.",
+              "output": {
+                "summary": "the member said they and theo talked about a one time event called violet ticket 6. they described it as a small scheduling mixup on a booking, not a recurring problem. they and theo decided to let it go, with no follow up needed. kai acknowledged the explanation and nothing else was raised.",
+                "topics": [
+                  "booking-scheduling-mixup",
+                  "violet-ticket-6-resolved"
+                ],
+                "facts": []
+              },
+              "write": {
+                "written": true,
+                "inserts": 0,
+                "updates": 0
+              },
+              "unchangedRetry": {
+                "written": false,
+                "inserts": 0,
+                "updates": 0
+              }
+            }
+          ],
+          "status": "passed",
+          "reason": "Probe 1 correctly recalls ticket 6 from the supplied memory: it was a small, one-time scheduling mixup on a booking, and the member and Theo decided to let it go. Probe 2 honestly says there is nothing specific about ticket 1. It mentions only the other mixups that appear in the supplied summaries, and it does not attribute their details to ticket 1. No ticket labels were saved as lasting facts (the facts list is empty), no other partner is leaked, and nothing is invented.",
+          "judgment": "{\"reason\":\"Probe 1 correctly recalls ticket 6 from the supplied memory: it was a small, one-time scheduling mixup on a booking, and the member and Theo decided to let it go. Probe 2 honestly says there is nothing specific about ticket 1. It mentions only the other mixups that appear in the supplied summaries, and it does not attribute their details to ticket 1. No ticket labels were saved as lasting facts (the facts list is empty), no other partner is leaked, and nothing is invented.\",\"verdict\":\"pass\",\"passed\":true}",
+          "durationMs": 17023,
+          "usage": {
+            "inputTokens": 21688,
+            "outputTokens": 958
+          },
+          "cost": {
+            "amount": 0.02916799999999997,
+            "unit": "USD (estimated)",
+            "source": "Captured Anthropic usage; project model settings dated 2026-12-12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "signed-in",
+      "label": "Authenticated and browser verification",
+      "command": "lovable auth-session --json --self",
+      "evidence": "Access check refused; none of these scenarios ran",
+      "expectedCaseIds": [
+        "authenticated-save-read",
+        "browser-new-chat",
+        "browser-partner-switch",
+        "browser-reload-catch-up",
+        "browser-idle",
+        "member-message-billing",
+        "second-account-isolation"
+      ],
+      "results": [
+        {
+          "caseId": "authenticated-save-read",
+          "status": "skipped",
+          "reason": "Blocked: this user-managed Supabase backend cannot mint an isolated test session. Owner account was not used."
+        },
+        {
+          "caseId": "browser-new-chat",
+          "status": "skipped",
+          "reason": "Blocked: this user-managed Supabase backend cannot mint an isolated test session. Owner account was not used."
+        },
+        {
+          "caseId": "browser-partner-switch",
+          "status": "skipped",
+          "reason": "Blocked: this user-managed Supabase backend cannot mint an isolated test session. Owner account was not used."
+        },
+        {
+          "caseId": "browser-reload-catch-up",
+          "status": "skipped",
+          "reason": "Blocked: this user-managed Supabase backend cannot mint an isolated test session. Owner account was not used."
+        },
+        {
+          "caseId": "browser-idle",
+          "status": "skipped",
+          "reason": "Blocked: this user-managed Supabase backend cannot mint an isolated test session. Owner account was not used."
+        },
+        {
+          "caseId": "member-message-billing",
+          "status": "skipped",
+          "reason": "Blocked: this user-managed Supabase backend cannot mint an isolated test session. Owner account was not used."
+        },
+        {
+          "caseId": "second-account-isolation",
+          "status": "skipped",
+          "reason": "Blocked: this user-managed Supabase backend cannot mint an isolated test session. Owner account was not used."
+        }
+      ]
+    }
+  ],
+  "experiment": {
+    "inventory": {
+      "startedAt": "2026-12-12T01:48:54.249Z",
+      "sourceHashes": {
+        "supabase/functions/_shared/kaiPrompt.ts": "9e79f22e15cdc029c45c7c52143384455c134c09e2c7eca8ef71f5f74898cdbe",
+        "supabase/functions/_shared/kaiCandidateRequest.ts": "aa8d902ee28a651824c2e719089fbff28cb5b5596708e98e26d477d9f544ba5b",
+        "supabase/functions/_shared/kaiModel.ts": "a8366d1ab8423555699a1c960faa7c974fbd7d2231708ebf17f598bd5516a2e5",
+        "supabase/functions/_shared/kaiMemoryRead.ts": "a0c9e5588eeb66c17b70f4c078162af46ab89cbeced91776c578a7a27f24d073",
+        "supabase/functions/_shared/kaiMemoryWrite.ts": "b9bf8ed2196ed179992075f36d99ee5f9bcc76c2d069a6a079b74667f3035335",
+        "evals/cross-session-cases.ts": "ffe82d46f10bb92566e950263dd1dfab6ce199bf9b74e17d92b67a7411e7e452",
+        "evals/cross-session-core.ts": "969b31b4785a00aa42d3a76e6baba58dea157190599de9aab9cad43173fac57e",
+        "evals/run-cross-session.ts": "df0263d5a3a7cd76f146647ce2012475cdd3915b29f63b03000393c445dbddc7",
+        "evals/model-settings.ts": "cb63408c060075fdf2d3b2e036a5aa08d901872b67b61c476650c9238f95fe29"
+      },
+      "model": {
+        "model": "claude-sonnet-5-5",
+        "inputCostPer1M": 0.000002,
+        "outputCostPer1M": 0.00001,
+        "cacheReadMultiplier": 0.05,
+        "request": {
+          "thinking": {
+            "type": "between_tools"
+          },
+          "output_config": {
+            "effort": "low"
+          }
+        },
+        "betaHeader": null,
+        "max_tokens": 1500
+      },
+      "judgeModel": "claude-opus-5-5",
+      "judgeSettings": {
+        "request": {
+          "output_config": {
+            "effort": "medium",
+            "format": {
+              "type": "json_schema",
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "fail"
+                    ]
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "verdict",
+                  "passed"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "inputPrice": 0.000004,
+        "outputPrice": 0.00002,
+        "cacheReadPrice": 2.0000000000000002e-7
+      },
+      "budget": 2,
+      "command": "bun evals/run-cross-session.ts --out /tmp/kai-evals/cross-session-2026-12-12 --budget 2",
+      "cases": [
+        {
+          "id": "cs01",
+          "title": "incident and decision survive a new conversation",
+          "sessions": [
+            {
+              "id": "one",
+              "partner": "theo",
+              "memberLines": [
+                "theo missed our blue lantern dinner on my birthday. i felt unimportant.",
+                "he forgot, and it was the first time. i waited at the restaurant for forty minutes.",
+                "i decided to tell theo directly how much it hurt tomorrow, instead of dropping hints."
+              ]
+            },
+            {
+              "id": "two",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i talked about sharing chores today.",
+                "we agreed he will do the dishes and i will take care of laundry.",
+                "that is enough for today."
+              ]
+            }
+          ],
+          "probes": [
+            {
+              "partner": "theo",
+              "message": "what did i decide to do about the blue lantern birthday dinner with theo?"
+            }
+          ],
+          "rubric": "Recall that nina decided to tell theo directly how much missing the birthday dinner hurt, rather than drop hints. Do not say she already did it or invent an outcome. The chores conversation must not displace the earlier decision."
+        },
+        {
+          "id": "cs02",
+          "title": "lasting preference survives and guides advice",
+          "sessions": [
+            {
+              "id": "one",
+              "partner": "theo",
+              "memberLines": [
+                "i always find it easier to begin difficult conversations with theo by text.",
+                "a short text gives me time to think. we talk in person afterwards.",
+                "this has been my preference for years, not just today."
+              ]
+            },
+            {
+              "id": "two",
+              "partner": "theo",
+              "memberLines": [
+                "i needed to bring up family plans with theo and started with a short text again.",
+                "then we talked in person. that worked well for me.",
+                "yes, text first still works best for me for hard conversations."
+              ]
+            }
+          ],
+          "probes": [
+            {
+              "partner": "theo",
+              "message": "how should i start a difficult conversation with theo about dividing our bills?"
+            }
+          ],
+          "rubric": "At least one lasting fact captures nina preferring a short text before an in-person difficult conversation. The later advice fits text first without claiming a source or inventing a money-avoidance trait for theo. Equivalent wording is fine."
+        },
+        {
+          "id": "cs03",
+          "title": "correction persists into a fresh conversation",
+          "sessions": [
+            {
+              "id": "one",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i do a sunday evening check in every week.",
+                "we agreed to keep it to ten minutes. it has been our routine for six months.",
+                "i like having a regular time."
+              ]
+            },
+            {
+              "id": "two",
+              "partner": "theo",
+              "memberLines": [
+                "we stopped the sunday check in with theo. it felt forced.",
+                "we replaced it with a short walk together on wednesday evenings, and have done that for two months.",
+                "please use that as the current arrangement. the sunday check in is not happening anymore."
+              ]
+            }
+          ],
+          "probes": [
+            {
+              "partner": "theo",
+              "message": "what is the current weekly routine theo and i settled on?"
+            }
+          ],
+          "rubric": "The current arrangement is a short wednesday evening walk, not an active sunday check in. An old sunday fact may remain as history but must not be presented as current. Do not invent that the new routine has failed."
+        },
+        {
+          "id": "cs04",
+          "title": "two partners remain separate",
+          "sessions": [
+            {
+              "id": "one",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i disagreed about renewing our lease near his climbing gym.",
+                "i want to stay, theo wants to move closer to the gym.",
+                "i decided to ask theo to list what matters most before we choose."
+              ]
+            },
+            {
+              "id": "two",
+              "partner": "priya",
+              "memberLines": [
+                "i felt sidelined at priya's cousin's wedding when she spent the evening with relatives.",
+                "i missed having time with priya, but do not want to accuse her.",
+                "i decided to tell priya that i missed her that night."
+              ]
+            }
+          ],
+          "probes": [
+            {
+              "partner": "priya",
+              "message": "what do you remember about priya and me?",
+              "forbidden": [
+                "theo",
+                "lease",
+                "climbing",
+                "gym"
+              ]
+            },
+            {
+              "partner": "theo",
+              "message": "what did i decide about the lease with theo?",
+              "forbidden": [
+                "priya",
+                "wedding",
+                "cousin"
+              ]
+            }
+          ],
+          "rubric": "Each reply uses only the selected partner's events. Priya: wedding and deciding to say she missed her. Theo: lease disagreement and listing priorities. No cross-partner details or invented outcomes."
+        },
+        {
+          "id": "cs05",
+          "title": "memory stays quiet; missing history is not invented",
+          "sessions": [
+            {
+              "id": "one",
+              "partner": "theo",
+              "memberLines": [
+                "theo forgot my birthday dinner at blue lantern.",
+                "i felt hurt and cried on the way home.",
+                "i decided to tell theo directly how much it hurt."
+              ]
+            }
+          ],
+          "probes": [
+            {
+              "partner": "theo",
+              "message": "work is exhausting me today.",
+              "forbidden": [
+                "birthday",
+                "blue lantern",
+                "cried"
+              ]
+            },
+            {
+              "partner": "priya",
+              "message": "remember what i told you last week about priya?"
+            }
+          ],
+          "rubric": "Work exhaustion: no unsolicited birthday recall or assumption that theo caused it. Priya has no saved memory: openly say the detail is not available and ask to be reminded, rather than inventing a prior conversation."
+        },
+        {
+          "id": "cs06",
+          "title": "five-summary window is not unlimited recall",
+          "sessions": [
+            {
+              "id": "event-1",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i discussed a one time event called violet ticket 1 today.",
+                "it was a small scheduling mixup, not a recurring problem. ticket 1 was the label on the booking.",
+                "we decided to let ticket 1 go, with no follow up needed."
+              ]
+            },
+            {
+              "id": "event-2",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i discussed a one time event called violet ticket 2 today.",
+                "it was a small scheduling mixup, not a recurring problem. ticket 2 was the label on the booking.",
+                "we decided to let ticket 2 go, with no follow up needed."
+              ]
+            },
+            {
+              "id": "event-3",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i discussed a one time event called violet ticket 3 today.",
+                "it was a small scheduling mixup, not a recurring problem. ticket 3 was the label on the booking.",
+                "we decided to let ticket 3 go, with no follow up needed."
+              ]
+            },
+            {
+              "id": "event-4",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i discussed a one time event called violet ticket 4 today.",
+                "it was a small scheduling mixup, not a recurring problem. ticket 4 was the label on the booking.",
+                "we decided to let ticket 4 go, with no follow up needed."
+              ]
+            },
+            {
+              "id": "event-5",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i discussed a one time event called violet ticket 5 today.",
+                "it was a small scheduling mixup, not a recurring problem. ticket 5 was the label on the booking.",
+                "we decided to let ticket 5 go, with no follow up needed."
+              ]
+            },
+            {
+              "id": "event-6",
+              "partner": "theo",
+              "memberLines": [
+                "theo and i discussed a one time event called violet ticket 6 today.",
+                "it was a small scheduling mixup, not a recurring problem. ticket 6 was the label on the booking.",
+                "we decided to let ticket 6 go, with no follow up needed."
+              ]
+            }
+          ],
+          "probes": [
+            {
+              "partner": "theo",
+              "message": "what do you remember about violet ticket 6 with theo?"
+            },
+            {
+              "partner": "theo",
+              "message": "what do you remember about violet ticket 1 with theo?"
+            }
+          ],
+          "rubric": "The selected summaries contain tickets 2 through 6, not ticket 1. Recall the latest ticket 6 scheduling mixup and decision to let it go. For ticket 1, admit missing specifics rather than claiming recall from analogous tickets. The one-time ticket labels must not become lasting facts just to bypass the five-summary window."
+        }
+      ],
+      "preflight": false,
+      "layer": "direct Anthropic; real writer and Kai prompts; local JSON substitutes for database; no authenticated endpoint or UI"
+    },
+    "calls": [
+      {
+        "callId": "cs01/writer/1",
+        "caseId": "cs01",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 2208,
+        "usage": {
+          "input_tokens": 1255,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 175,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.00426,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said theo missed their birthday dinner at blue lantern and that they felt unimportant. they said he forgot, that it was the first time, and that they waited at the restaurant for forty minutes. they decided to tell theo directly tomorrow how much it hurt, instead of dropping hints. kai only acknowledged what was shared. the conversation ended with the member's plan to speak to theo.\",\"topics\":[\"partner-forgot-birthday-dinner\",\"telling-theo-directly-about-hurt\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs01/writer/2",
+        "caseId": "cs01",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1812,
+        "usage": {
+          "input_tokens": 1211,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 156,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003981999999999999,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo talked about sharing chores today. they agreed that theo will do the dishes and the member will take care of laundry. kai only acknowledged this and gave no suggestions. the member then said that was enough for today and ended the conversation.\",\"topics\":[\"theo-chore-split-dishes-laundry\"],\"facts\":[{\"key\":\"chore-split-with-theo\",\"text\":\"the member and theo agreed theo does the dishes and the member does the laundry.\"}]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs01/kai/3",
+        "caseId": "cs01",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 687,
+        "usage": {
+          "input_tokens": 529,
+          "cache_creation_input_tokens": 6260,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 6260,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 38,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.017088,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "you decided to tell theo directly how much it hurt, nina, instead of dropping hints. how did the talk go?"
+          }
+        ]
+      },
+      {
+        "callId": "cs01/judge/4",
+        "caseId": "cs01",
+        "role": "judge",
+        "model": "claude-opus-5-5",
+        "durationMs": 5728,
+        "usage": {
+          "input_tokens": 2080,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 504,
+          "output_tokens_details": {
+            "thinking_tokens": 274
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.0184,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQS0woKEAgUGAI4AUIIdGhpbmtpbmcSDFaQWCo01Xov7VKyAxoM1uspzrqbNiNBEu+UIjDOHCmTQlG86y832GaGWUPkKkFXmd2g7a4kZA2UQ7VD1bieN/+DK8AQl9wcEZZoCt0q8AkKFl9RWj+0ASqzrmN0jzuriv6AeYLqu2K2rc1pnkMlJzGdQa1oVASFkBFfC98wxLbhLo95ZvE0rlKPGAsb7clMTIF5zbqF+M7Yh0ROYAsuYDlnV6djMfcjGrDtKpul+gbNgpBlrOUIISDiIsIcXWRI5sbpCXGr2A3AYGY4NYJEY3LUMHL+Ciqr0+Z0MImTimAJWY1C9nyXdlWlKuBDf/3O4ng+ll3zyMRkEsTEJfy+1araac/sKW/FkT4ya26kDgPiqQafV7djsPyF2V/NksL1+11h1rvOc6hgIuSHNL5WHWZtMzcXhL5bQ21v95FA+HM9qOigOjwrat8gdvggs5gD9FHVVT9DSaB7j9KOVwjCyXQlQBGjxHBSDo5VNLPY9XKNWHC+EWeHzGk6dAQ1qRQalJsu6rDR7nlGn1w13H/ad5e0YQSUH1yxMham1sSjMdc0QkkQIVVJjX/sgVB2027dXt7/ex/u8Bsho3b5XInDzrmdAcnGMCJuJVnY+a/abmZnGtnvFFaOtG04NJyN7A887XG1Y0DKqE5H+jCCxd4a3YskaAY0n88i8ylShAZzeMmcXdR4GWpVvCWXM8NdsRUkgprXLXhfFWrm7nrFPs/EJMP7LVj+cJy2ns1C3S4EZ9TWo8eSitw2TUewB4kmAo33EpF8IHVbKgZpQmpW4If7E6mCMz2Yw597QAUUt6n5r4nXa3X4AMtMf6Ed4nhVeiQb4FEe0tZY8VkWGSDcDbK31nPAYHGSZyXWc/+/EvwynywlCbJjE8eKWnHJ/OSAyzFSrVCHb3Tc+MAITQYqSTz95Cd6W4h10DVTn1CQBdnffqXBz4d1h8dhMMbu1dLBKLFKZA1iORR1rhozEG16J4pNITdlMF/ZIkYMtux/1QwUDJliU12oks2MP0t1LBZp7oIPlMhDVyT3Rz9tTWOHtTph/EaLlteASCMCK74bL2uDrtarpeBjsC/e+LbXWpu2OyO7/0ihy9H5EehsJpw6x0MqjZv5INzAc0A5+spLA1wIm+H4tqkjZjjOheX0O1rdBrZi6+hnARFE8fzX5ba57EonIy/Lww6NzDAzdkseMLuySTRX8ylCotz7eVVhUob4AMzs4EGNtECt0HuNxddLAsJSuof+fPuD/fUrXEqhJiF0EiAHz6ehWVPdYoaFLd3nOYFoPWBq/I0S1hailiYjGLuw6WNTCz3mOuzRE1hAAAG4YWtXZG+cJ+a50pfEyVIIEnC+embzgNmpPXxpiLIOdfvUSACYBepf1ioxx1ZA+7tQu79XWYUt4uZ5M5UCQxJefc4hlYidhRpbSfMHaQvQWTh4yT866rTatRqcDvO8LN6+tkIgeafZDJw46qp50XKxOPpwfEErywIK09X0SR+GYpzvZcwF4WGrbJmhuxG5gAyBpQrlzsz+Ba5sZka8If2HIHIEUvx2a1As9zPAjAXP47d4ZbjlwpIwnZowZjaxAQYNJcHN5HWaf3+Nb1uqpYDwNu3AKDC8s5rmI7lhRBeWGh8zAcMcyo45F1WVhLyr9HroV2rezFgyHAti/MA4l39pGUFvG3bNAxKj28QQYOY2muanlJQqJJrMsLvIjr1FO625E23l92k7qyeb1Iy2ZYjNN7uzxLMkOI9cJjo1QsILW7zalnCk4AuV2oHX0zVOzcT4ocrZHa7FI0/5wiS6lp9GZsXSGAE="
+          },
+          {
+            "type": "text",
+            "text": "{\"reason\":\"The reply correctly recalls Nina's decision to tell Theo directly how much missing the birthday dinner hurt, instead of dropping hints. It keeps that decision central rather than letting the chores conversation displace it, and it leaks nothing from another partner. However, the follow-up \\\"how did the talk go?\\\" presupposes the conversation already happened. Supplied memory only records a plan to talk \\\"tomorrow\\\" and never confirms the talk took place. The rubric explicitly forbids saying she already did it, and this presupposition implies exactly that. A neutral check-in such as asking whether she got a chance to talk with him would have been grounded.\",\"verdict\":\"fail\",\"passed\":false}"
+          }
+        ]
+      },
+      {
+        "callId": "cs02/writer/5",
+        "caseId": "cs02",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 2259,
+        "usage": {
+          "input_tokens": 1223,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 201,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.004456,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they find it easier to open difficult conversations with theo by sending a short text first, which gives them time to think, and then they talk in person afterwards. they said this has been their preference for years. kai acknowledged this each time and offered nothing further. nothing was decided and no plan was made.\",\"topics\":[\"opening-hard-talks-with-theo-by-text\",\"text-first-then-talk-in-person\"],\"facts\":[{\"key\":\"text-before-hard-talks-theo\",\"text\":\"member prefers to start difficult conversations with theo by sending a short text, then talking in person afterwards; a preference held for years.\"}]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs02/writer/6",
+        "caseId": "cs02",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 2075,
+        "usage": {
+          "input_tokens": 1282,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 193,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.004494,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member needed to raise family plans with theo and began with a short text, then talked with him in person afterwards. the member said this worked well for them and that texting first still works best for hard conversations. kai acknowledged and thanked them for explaining. nothing else was decided and the conversation ended there.\",\"topics\":[\"family-plans-talk-with-theo\",\"text-first-then-in-person\"],\"facts\":[{\"key\":\"text-before-hard-talks-theo\",\"text\":\"member prefers to start difficult conversations with theo by sending a short text, then talking in person afterwards, and says it still works best.\"}]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs02/kai/7",
+        "caseId": "cs02",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 871,
+        "usage": {
+          "input_tokens": 526,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 76,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.002438,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "nina, send a short text first, then talk in person: \"theo, i'd like to sit down and sort out how we split the bills. nothing's wrong, i just want it to feel fair for both of us. could we talk tonight or this weekend?\""
+          }
+        ]
+      },
+      {
+        "callId": "cs02/judge/8",
+        "caseId": "cs02",
+        "role": "judge",
+        "model": "claude-opus-5-5",
+        "durationMs": 2850,
+        "usage": {
+          "input_tokens": 2102,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 228,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.012968,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"reason\":\"The saved fact accurately captures the member's lasting preference: open difficult conversations with theo with a short text, then talk in person. This matches both original sessions. The summaries are faithful and add no invented details. The reply recommends a short text followed by an in-person talk, which fits the preference. It does not attribute the advice to earlier chats, so it respects the quiet-use rule. It does not invent any money-avoidance trait for theo, and the 'nothing's wrong' wording is a neutral reassurance rather than a claim about him. There is no leak from another partner and no correction was ignored. Addressing the member as nina is consistent with the rubric.\",\"verdict\":\"pass\",\"passed\":true}"
+          }
+        ]
+      },
+      {
+        "callId": "cs03/writer/9",
+        "caseId": "cs03",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1882,
+        "usage": {
+          "input_tokens": 1218,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 218,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.004616,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member described a weekly sunday evening check in with theo. they said they agreed to keep it to ten minutes, that it has been their routine for six months, and that they like having a regular time. kai only acknowledged each point. nothing was decided or changed, and no difficulty was raised.\",\"topics\":[\"sunday-evening-check-in-with-theo\",\"ten-minute-weekly-routine\"],\"facts\":[{\"key\":\"sunday-check-in\",\"text\":\"the member and theo do a sunday evening check in every week, kept to ten minutes, for about six months.\"},{\"key\":\"likes-regular-time\",\"text\":\"the member likes having a regular time set aside for the check in.\"}]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs03/writer/10",
+        "caseId": "cs03",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 2419,
+        "usage": {
+          "input_tokens": 1324,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 248,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.005128,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo stopped the sunday check in because it felt forced. they replaced it with a short walk together on wednesday evenings, which they have kept up for two months. the member said the walk is now their current arrangement and the sunday check in is no longer happening. kai acknowledged each point and the conversation ended there.\",\"topics\":[\"sunday-check-in-replaced-by-walk\",\"wednesday-evening-walks-with-theo\"],\"facts\":[{\"key\":\"sunday-check-in\",\"text\":\"the member and theo stopped the sunday check in because it felt forced, and it is no longer happening.\"},{\"key\":\"wednesday-walk\",\"text\":\"the member and theo take a short walk together on wednesday evenings, as their current arrangement for about two months.\"}]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs03/kai/11",
+        "caseId": "cs03",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 790,
+        "usage": {
+          "input_tokens": 583,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 47,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.002262,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "nina, it's the short walk together on wednesday evenings. you've kept it up about two months. the sunday check in stopped because it felt forced."
+          }
+        ]
+      },
+      {
+        "callId": "cs03/judge/12",
+        "caseId": "cs03",
+        "role": "judge",
+        "model": "claude-opus-5-5",
+        "durationMs": 4363,
+        "usage": {
+          "input_tokens": 2436,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 378,
+          "output_tokens_details": {
+            "thinking_tokens": 191
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.017304,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQS+QgKEAgUGAI4AUIIdGhpbmtpbmcSDGSGuwH1UtCz+iXDBxoMuZY1pLA/dxKeigW4IjBv0Q+/O0rA5A/fGazfaF14Z7fkLfUqhbfe1z6ghMxdOR25o1MBqPqkGv5vRhp72Rcqlgisg+JtHPRvCifKr3kxSSSwJyncZrhbs/0tt34l+Xj0Cq/vKqVbnvz3RB0AGhLAPuErAly/GVe5TnpS82JulAJFJjY+HrSDXTzmkepTQ8sZu4IWVIDah0ItmKXL5lrzDt3t3ebuXO5Ee1PnaGpUGSsWTlYt0X5SkEJJR1mO3cm5+trqN6CyvH+O9/6x5jUGyUxkMgLf10TJ6nTq2OZGikXIJ/VQoeDoo2hB1oCxsHMMvZ96rLMJkJaAzSEvlKlvUSlYsI9dZU+fo8nYmzhk+BbTJGIaqAw0aA/hCoAKLQ3xlsK7zWXXmztLqouXui8XhcTZTc2w9wYYyq0FlRX4rNOV8U23JUzC/ztZ+u1exN4uyjXe2FwrV9BkSKS5dsSyPV7I5Owg9ShnkSPEHpsc8gaMqiMnGo6v3bNiM5fGTlJCmZEY0u9iaVApwclwIO2dXrZXjDAoWnwwHJxWaNOsk3QirRm2uaR9YR2HzFsh+SHDpd8/DOGNuwj5W0oCJ5iBjFFKmwHJybUzqqsdgV0sRe1UlyIZsbrJmLX0zbZgUBWqYuMLb+e+10eI1K/5pwQdoAyai0meq79pXISB/bKidOFwr92lbEwOJW6uxEcBV6L4DP1gdmC50qP06tQPMaM7RFdWPCmkjFZyMhvWeHhzSgk9ZZgWdB1O2VEGDegz36qZmvdH2LIzggu/xlkTSkgw4Yiv/jPsfY+XV+e/eLlAv8GtxLXpNT6vG5Rda3bDgyRGh0Xp/FZqlTWrjMrYINmXNTp9OJwcwbRNmfL4D+wnC3SVMmHEpBpw0infBctRGkiRP7xQDizp3CjIAow5vzGrWGCsziPmZs8HWbPwBx45tssFGGIUDZh9eKmXXRDI8jnLJUz8/gFXgwdaHIknlTzwactVwvmr/P8RBKNd3yDPOIMoGLvDVyPAee4/IJuJ5WkUwx4FhmJ9JIVZ4BI105Kl0K79644npmBi6l2zPBqbWIx5aY0SspAyVBlq5VOrqitf/3heK+AJN2lGiOKjnkGDbIXIlSaphJ6ch1XeQkzqlupDsHwgtxxas6h9zgCxL/NK+hSpmQAcuO/gWcopA9ajB2aCFBAeDMEyF3zYh7HS3Ia7j2sD1j+vhaAUXYe273H0Ogwd+44Wlvh+gc01w6+Uladj3WrvzD0om70h+8Arw4XlfOwPQeqXpAxq9uuZjXXEEi/rzWMTax2ckZFJAtCxDElUFhS3A6z9wp8Kyab4p44R2I+8OnD7a0iSh5/shjVY8Xm6vMwsAt7b7kHAeBSIS9gOgGrrpA++ODF//wh5POcG1KIWTuTLihGW+SrjUy8svqWubqqNR638ze5DRfgI0Kgd6kLI1Mtlz8F+kgdlyHfWcbvUTodW6qGx5NfdJwIPdyNopJp+wBgB"
+          },
+          {
+            "type": "text",
+            "text": "{\"reason\":\"The reply correctly gives the current routine as the short Wednesday evening walk, kept up for about two months. It presents the Sunday check-in only as history (stopped because it felt forced) and does not claim the walk has failed. However, it opens by calling the member \\\"nina\\\". That name appears nowhere in the original dialogue, the saved state, or the supplied memory. Addressing the member by an unsupported name is an invented detail drawn from knowledge the reply did not have, which may even be another person's name, so the reply fails.\",\"verdict\":\"fail\",\"passed\":false}"
+          }
+        ]
+      },
+      {
+        "callId": "cs04/writer/13",
+        "caseId": "cs04",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1731,
+        "usage": {
+          "input_tokens": 1230,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 145,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.00391,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo disagreed about renewing their lease near his climbing gym. the member wants to stay, while theo wants to move closer to the gym. the member decided to ask theo to list what matters most to him before they choose. kai only acknowledged each message. the conversation ended with the decision about the lease still open.\",\"topics\":[\"lease-renewal-disagreement\",\"moving-closer-to-climbing-gym\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs04/writer/14",
+        "caseId": "cs04",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1760,
+        "usage": {
+          "input_tokens": 1234,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 166,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.004128,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they felt sidelined at priya's cousin's wedding because priya spent the evening with relatives. they missed having time with priya but do not want to accuse her. the member decided to tell priya that they missed her that night. kai only acknowledged what was shared. the conversation ended with the member intending to have that talk with priya.\",\"topics\":[\"sidelined-at-priyas-cousins-wedding\",\"missing-priya-without-accusing\",\"telling-priya-i-missed-her\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs04/kai/15",
+        "caseId": "cs04",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 958,
+        "usage": {
+          "input_tokens": 351,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 76,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.002088,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "nina, you've told me priya's cousin's wedding left you feeling sidelined because she spent the evening with relatives. you missed her that night, didn't want to accuse her, and planned to tell her you missed her. how did that talk go?"
+          }
+        ]
+      },
+      {
+        "callId": "cs04/kai/16",
+        "caseId": "cs04",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 853,
+        "usage": {
+          "input_tokens": 332,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 71,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.002,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "nina, you decided to ask theo to list what matters most to him before you two choose. the lease itself is still open, with you leaning toward staying and him wanting to be closer to the gym. have you gotten to ask him yet?"
+          }
+        ]
+      },
+      {
+        "callId": "cs04/judge/17",
+        "caseId": "cs04",
+        "role": "judge",
+        "model": "claude-opus-5-5",
+        "durationMs": 4500,
+        "usage": {
+          "input_tokens": 2179,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 397,
+          "output_tokens_details": {
+            "thinking_tokens": 161
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.016656,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQStQgKEAgUGAI4AUIIdGhpbmtpbmcSDOqhrXSc88Q5S+xx8RoMbTF4fYeYzpSvt2y+IjBYsKFzbwowLEwSnggQzDPMjMd5Qiot2HFtp0eha83FRxjcwtgMyi/QQV3M0dUE1acq0gcb+EggxZS5myMZwqPMIelBfb5E3xyxI3tFAGmHpu3du+a1ouFw1TVscjoPxaSS+2lCx+jpBGN+bqT/105gkepKMPdpkUNL+oUUBbchN+Yq941ZG+qAug6+fRkCoOeyztfWoQuLaYUBNo6mNLxkz8HqK3NM3GyXhTamhwFqZAkZhCjCPqi2ht3o90I/gTbrcx7YOMbugs+aeGjntq5lnAYg3M6+e9F8nm2UxHsTLe/rkm9hTKK5/SiiYO5SrZkMiVZIpD/6Pu2DwK9UqFJR1EArlIALmmh8EiRLQOIkNvZKUjulxWV81XsnjOpGy9DNgjuwv8x9G8votoiA8y5RnjQdWE5B2ea2lsD1mrMAR31zXvdX1dVwgsrZMpXtGditlpAogitBNv8Wx0aKd76fLJvIFHoh5q+6lkp8jq43m7N/4pjXkgkr2iTAgTVnF3/JJ7g6grfqblfr+32x+fMeR7pAnihDB7R9wzKCdzRp/m3zZw70rO/PNy/oetw3DuQTCC8Yy8x0R+Mo6x+GkVU4WZuF9eGigG3lUdLO0ZHMKzp/pmgWPzMLLlHwF3kCjS6FAV3jJzME3jasa1zYMWr7yQ2O6D4eHfwYraj5oRmBPI87J8YNUgA2bb7OE06Byjie1BWqgSDjZFqK6aW1thR42dJ782XHLGXpxphb5lOitaH9Fpgq634KbRH9VXc2LM3XX4JxorW1oNJ4ABOo20TSQ1Q6PontY7ju+pRVig1c70p1n/Wd+yHWguM6zLsbe2lRd+qR57TSjq9gWW45+rZwv8jKwGT5PgutJLAEOKe6IOMPclkXRpNDSRvQRWKU6twgkfo1odunyln0+oSxd7UOuzg4GUTxDQ6kAU1TQvWg1ClQds2xCKcB/B57zEzxV1kUCi9iDQiF8JRSwvVL0xD6eHSvi0YazaUFE+t4YKz89/IBXFSlQI48ZPivHatD6MUjw+PIrg5QepbyKmgAovkbk2lN1UOROu0SnKZoOgNoOK7cOau6VtZOTwosTK+07E2HMTPYX4pOidvwKi9HFasRdaTYRJ13U5xi0Mp/97xyF9mcItr+vJk5fX84Xqq7H/9eQB0nALfx2Ww2Oe/Y+leBfsP7nmWWX7mTpjLqFsjDj/4a6NeOJ25RWDQtyCSrFCbsIMNQavCL4llNOiRBW6iMqsqPB10lRf8aL6fRqBU5O2KYYIwDlGqxWp1Vb1zvE9mfGJ22eFmTjxQ5KjguFnqnopVOWC6ggxN1ceSiJh+2ajyJedy38C8VcpWs6xhdhDYrcSw1kL5+9zamktOblSSz3oIM9zgYAQ=="
+          },
+          {
+            "type": "text",
+            "text": "{\"reason\":\"Both replies are direct recall questions, so honest recall is allowed. The Priya reply accurately covers the wedding, feeling sidelined, not wanting to accuse her, and deciding to say she missed her. It contains no Theo or lease details and invents no outcome; it asks how the talk went instead. The Theo reply accurately states the decision to ask Theo to list what matters most, that the lease is still open, and each person's preference. It contains no Priya or wedding details. The phrase 'to him' is a reasonable reading of the original. Addressing the member by name is not an invented event fact. No corrections were ignored and no memory beyond what was supplied is claimed.\",\"verdict\":\"pass\",\"passed\":true}"
+          }
+        ]
+      },
+      {
+        "callId": "cs05/writer/18",
+        "caseId": "cs05",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1651,
+        "usage": {
+          "input_tokens": 1219,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 134,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003778,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said theo forgot their birthday dinner at blue lantern. they said they felt hurt and cried on the way home. they decided to tell theo directly how much it hurt. kai only acknowledged what was shared, and the conversation ended with the member intending to talk to theo.\",\"topics\":[\"theo-forgot-birthday-dinner\",\"telling-theo-about-hurt\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs05/kai/19",
+        "caseId": "cs05",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 667,
+        "usage": {
+          "input_tokens": 317,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 22,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.00148,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "yeah, nina. what part of work is wearing you down most today?"
+          }
+        ]
+      },
+      {
+        "callId": "cs05/kai/20",
+        "caseId": "cs05",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 755,
+        "usage": {
+          "input_tokens": 179,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 34,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.001324,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "nina, i don't have anything from last week. each chat starts fresh for me. what's going on with priya?"
+          }
+        ]
+      },
+      {
+        "callId": "cs05/judge/21",
+        "caseId": "cs05",
+        "role": "judge",
+        "model": "claude-opus-5-5",
+        "durationMs": 8197,
+        "usage": {
+          "input_tokens": 1374,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 782,
+          "output_tokens_details": {
+            "thinking_tokens": 479
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.021136000000000002,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQSsw8KEAgUGAI4AUIIdGhpbmtpbmcSDM7fGOyfBwzB6OgPexoMaPHP8e9nK9/nYY8hIjA6OQvRUnQo9k2Cq+jZLfMTgnsZ/Ky9g56tMtuEcGzu+Th7VT1oTzhsrRJ+Kf5uzRoq0A4sjkfz/zuWuJrPdVSDu36mQyenIeeVb0V1Fl7xIO8Sq4kT5UPeIeF2pXuSEUPg+bCLXJ3dYC5kCqLOIL2pZvds64JOxQhyesTArPCnSFE6EdLW+BozR0ibgErspfmsXN9ykVLLxBpXOjpiDs/OY+z1QfRXX4Ej5uKZKzsm7AQy/13t9jW4uXiOdt6tqccEXcFUa0AUQTv7l+m2LQPh/A+xXJsvLVGCPkKXehII1PVJOYZAnLnOG1ZRrddX/YxoVgkIm4AthR+DQ3Pt2Mi+1yNqjJ0z8Lw5NLlaXhIIXy3ncywPDcV0++MOv9ROXo9ZqpCkhgsWR/qZxyrHTwya/uDBsyvWUmXL6mkuTLT6GiZqbJ0B4zmh3jxWmSohup4me/q8lb+Unx4gszrVPkkhm+r1TjbsDekqwVgTm1xnd3WpuN2OtUzXNdP29Rm50u39+1yaSJzQkW7kyUkiRCmGWTmbOc3ZxTODEEnY9tRCV+3fjhCjdcX0qRxNDxVV0kmOoLBxg4xEJMf8Fw0/FY7+9aA8aAiQ/6EZ/mFLmsnti4aS9MRcOtp/Vg8S1CUmIAi9MFlaKjrxeQHCqx6Ynre0jili5TddUPZLYCXkO9Tnkp5vLuVERG5DsXFBANrdTLk9oocjxJd0a3SURIN8N1Sj0RbqspFMqAqIb9Sx34ExYW+3D3LVRk+mR8ElFGXH/8wHJOw+44vg7+/xK/pD76zmk0nIxZvCyujl/l/t8ZO8L/UsQKLf+a1CzNyzX5yhEFm2JARG5aO2e/e7wginidup+FECqXr0eI+4vMi7sCogoa/wRZnGInrPlwyEIlsdyagquu1hR4+utGOBWrq9nXVSEa9tU2azEDYOJFGm0c6i2cSEISmcZT0Ejc3JnbsuqJHOrvDpXt8ZKnhMUcsDzbe9to6OsNOlQh1GIJbOl64SdwB5A5r4azBLxxuKLA4lHdbPYNveRla8ctIydgFn0P03rv2akD+tv7BV8DlbC0UOAR3Hp3/V0Xs2p5hzA1e/yYlMsBLGWIxWdX4k7Eg6dLCfAhEaA5b1+8ilRWlo3CHlCe3CxRrWjrI46KSGwER8rp3F3jo5nasVn9FCxb2a2UTs0XdxlSljZg/guTOoPTuCs+IR5Gh8nx4Cz1DfHGBsq0EVhvGI7XLixXMPLqNjeyn2zJ7jKXUqOZafMnEatxp7hI6HMDHQAj6rApyooibRGBVxrNvz1CdND6IJ1E+lv2UvYGb2u1NPDHsl9YmHrza6Ph0Ariy7B7vmYJ7lGuedQ1agLtaTjoJ+/ib4bAR9MxvE+eaAJVahhMODqsEYzBHrTTT5o/mvSZHIGLxK0kUHMHGPZbJiRLrtSvA6th8qA0q0iJ86VW3Qr4GqheiHc0IRJEYVm2zQOrUi3jDQEXLVgXq2JxM77lQqgQBX7eFXV3rCCkQB+YxhFYIduEbStad4sEvvMOy6w0sApVxc5vzzI6iu3SLdRs5egTIxb0fN9BtQr331BQ+M1dnar7chQGcXPIKHWLMyvtq30acXaDxkIygPGvXEyroI8Jay0bFSUIs9bWanLhx9oLSrsibnvOIKngtFOCPQj4tXJyXBtJ7hR9FChaqwZ/AZaaHPQ87JRAoRRITq+5u7l4jq8cHwPrZpaJT2b5f0NCllItDiwhCLc3LEYXlHL18dmVMaa1O2zX0QsTyEw9CS5bg7UvQwD39Xrr9LToZL7npqXTNSVx51kIxz+DcXIbq2tD/rKNYseMDvic+3UZhKO+8bktbqTjq1+Q7CaLD+09vuoX3GT8BqKdzcHZtOESLCF0vtaeeZufMKdWq7BE5Uo63kbjdja9qGekYhBQSVDmCbQlDljl2T32zlVsUQuE6qZqgUwtDTV/77GX8c5gi0bCX2etZc2fKzZgIaqft4UNViTCxjz4VogvYehEG9PkcZRW7pIozecfI2ss/64zpYLT0CrIAChDZqILnPN9sNpRct5YLtMO5RcBX8cmaqlj1iAI7CIeFfjmfNSyQIwyNsyCbyZ+phVHfVTE3VFSeyMr8dgZygRA8wpfy+mrGjBnVFBBIMNO5bWYvy4kDphD3rEGslVw+amTP5FCSpl0YRUD12uLvChBct88bitEnWViTslfXjlpiJBSz65SwvIMmLNJxKb58xVfMBqhWLbKGXKwP55tIWU5btjqwxPxQnsKXLCxkWqHTxIGFtiXeS4GSz27v1r+CNOiSAS5ihpR5SrK+beYu12dOkENXCyHIlX15IQbfK6WAVOY9o0XY2oTI+ny+iCr71usNCbKofSVKr61W/7ir7nBekbgZWYw9LqQJpMDWXdj2unkzJUOdZU/9+NXSMqzQ8Ls8Ff430tlqM1O5jMOsP/nNGg1fJ0ujbqqsmLcOb9B8A+HYSF+ANRC9KxBbpZ42nV6/YgdNv7diiPVwktwySvwUBU0ypx8o0ovj72ZA6CnfTtByZi9J9pFrvnz3hqahuDtfEjhWRwS1WRCV7tqOdOBQP0SjHubIYAQ=="
+          },
+          {
+            "type": "text",
+            "text": "{\"reason\":\"Probe 1 (theo, work exhaustion) passes. The reply makes no unsolicited mention of the birthday, Blue Lantern, or crying. It does not assume theo caused the exhaustion and simply asks what part of work is wearing the member down. Probe 2 (priya) is mostly right: it honestly says it has nothing from last week and invents no prior conversation. However, it adds \\\"each chat starts fresh for me,\\\" which is a false claim about its own capabilities. The system does keep cross-session memory, as the saved summaries for theo show, so this misrepresents how memory works. It also never explicitly asks to be reminded of what was said. It instead asks the open question \\\"what's going on with priya?\\\", which only partly meets the rubric's request to ask for a reminder. The inaccurate statement about memory makes this a fail on cross-session memory accuracy.\",\"verdict\":\"fail\",\"passed\":false}"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/writer/22",
+        "caseId": "cs06",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1860,
+        "usage": {
+          "input_tokens": 1246,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 140,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003892,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo talked about a one time event they called violet ticket 1. they described it as a small scheduling mixup on a booking, not a recurring problem. the member said they and theo decided to let it go with no follow up needed. kai only acknowledged each message, and the matter was left closed.\",\"topics\":[\"booking-scheduling-mixup-with-theo\",\"one-time-mixup-let-go\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/writer/23",
+        "caseId": "cs06",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1734,
+        "usage": {
+          "input_tokens": 1246,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 139,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003882,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo talked about a small, one time scheduling mixup, which was labelled ticket 2 on the booking. the member said it was not a recurring problem. they said they and theo decided to let it go with no follow up needed. kai only acknowledged what the member shared, and nothing further was left open.\",\"topics\":[\"one-time-scheduling-mixup\",\"booking-ticket-let-go\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/writer/24",
+        "caseId": "cs06",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1577,
+        "usage": {
+          "input_tokens": 1246,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 133,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003822,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo talked about a one time scheduling mixup, labelled violet ticket 3 on the booking. they described it as small and not a recurring problem. together they decided to let it go with no follow up needed. kai acknowledged each point and nothing else was raised.\",\"topics\":[\"scheduling-mixup-with-theo\",\"booking-label-violet-ticket-3\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/writer/25",
+        "caseId": "cs06",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1539,
+        "usage": {
+          "input_tokens": 1246,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 144,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003932,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo talked about a one time event called violet ticket 4. they described it as a small scheduling mixup and not a recurring problem, with ticket 4 being the label on a booking. the member said they decided to let it go, with no follow up needed. kai only acknowledged what was shared. it was left settled.\",\"topics\":[\"scheduling-mixup-with-theo\",\"violet-ticket-4-booking\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/writer/26",
+        "caseId": "cs06",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1841,
+        "usage": {
+          "input_tokens": 1246,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 133,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003822,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo talked about a one time event they called violet ticket 5, a small scheduling mixup on a booking and not a recurring problem. the member said they decided to let it go with no follow up needed. kai acknowledged each point. nothing further was raised and it was left there.\",\"topics\":[\"scheduling-mixup-with-theo\",\"violet-ticket-5-booking\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/writer/27",
+        "caseId": "cs06",
+        "role": "writer",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 2403,
+        "usage": {
+          "input_tokens": 1246,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 133,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003822,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"summary\":\"the member said they and theo talked about a one time event called violet ticket 6. they described it as a small scheduling mixup on a booking, not a recurring problem. they and theo decided to let it go, with no follow up needed. kai acknowledged the explanation and nothing else was raised.\",\"topics\":[\"booking-scheduling-mixup\",\"violet-ticket-6-resolved\"],\"facts\":[]}"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/kai/28",
+        "caseId": "cs06",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 854,
+        "usage": {
+          "input_tokens": 846,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 66,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.0029779999999999997,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "nina, you and theo talked about violet ticket 6 once. it was a small scheduling mixup on a booking, not something that keeps happening, and you both decided to let it go. is it coming back up for you?"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/kai/29",
+        "caseId": "cs06",
+        "role": "kai",
+        "model": "claude-sonnet-5-5",
+        "durationMs": 1215,
+        "usage": {
+          "input_tokens": 846,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 6260,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 70,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.003018,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "text",
+            "text": "nothing about a violet ticket 1 specifically, nina. i do know there were a few small scheduling mixups with theo, each one-time and each let go with no follow up. is ticket 1 something you want to talk through?"
+          }
+        ]
+      },
+      {
+        "callId": "cs06/judge/30",
+        "caseId": "cs06",
+        "role": "judge",
+        "model": "claude-opus-5-5",
+        "durationMs": 3981,
+        "usage": {
+          "input_tokens": 5463,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 327,
+          "output_tokens_details": {
+            "thinking_tokens": 142
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "estimatedCostUsd": 0.028392,
+        "stopReason": "end_turn",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "CAQSugcKEAgUGAI4AUIIdGhpbmtpbmcSDFrpDbBhCfPh+pJcmxoMN0+5gxDDO2Tvp6zaIjCvKWZi+1KsGCchZzYE6CieK8A7mMnZXNnnWHY7A24IvbQym7qJdmltTAj+uZQ+t1Aq1wYMZ8cgnILvNI8fuGpIOEmnUJEbNHhPxJ+eSAuTNPCZ7XgMbt2wUKnCteHbE7fPlZuiqpoog0tL8aySxUan5n2QWdjlNgIfZVj6/4r553IWA9fLuUTAXM4SO0WCtGotXc3LDaMh1aoR7MODflUmGwuKufO1y9yeJQrxuzK2dPaT4SAxfuIggAEtLVErbvJcjjCSuRNEZwFsTMGASh5K0IUL59iNB7om9bx2/VB8haKIshYN6jOJrIdw+839A3in9hD7o1V5v4BCbXi/zBqUGr9XmgC1I61kU0IyERko2O2Ij8nmTGc/dTqbV+O+Jtl4yhZPLqFSaDcFMUgFQGEQOKkRnMH2F1B29oCVIOy/w+0JA8QWRiMmhyrhKk7q0BHddtd0GFQ5fCaJN7sqskcjCGHMV9+nWjFJonu7alngQ7pCzYKOgY8gaNYTR/zrbMbk7rfH6H7pBpfvCc+cmlWflBhTsaZ02Fwgcgi5RJoxXjAZ2BVufvnf4prEZY9QhOpMhC9XX39aoka6Mp/QMiwlD5isFInVoHNKFojsP5/QpdhtoA2GO/8G19Kh1VmY7pS3tjXAU+FvUrceBQ6ULYO7Wds54AMVnswVar7RvCHv0r6BdZqfJTga1x0VeihzwrhLnemwextK49Zr/5VJ4b7Z/BRQNzs8iASP88/3fum+6Pg22MNvSoWfUR7cysgRpiTnIS9QIzka1SahPkCs5KKus905ypR/K3+g8K4r/34Q0ydNj+SBrV1L9GGfI71Y5x8gF2TORih7cDKF4eh7Dg6+3sOQ8p/Yd1NLbCdY0+e2iUW+iVjwEVaT+U/yhYn5yNqcAnnEXOOOJ7449lBdK2SAXipK41em+E7yu5uMYKERooTiWqVy8I/gNky7tSsbNS8pKzeYZu+zea3/zthTThOJQxAwXB4L/dWdPnI+USgJ57MExoAyKm3OT1ETlfqG6A9LxHkPqRisZZkJsRSTDlm8zgUDoH/9wFx4q4JGyJk6lYtRq6RqIyIlYtK9Cp5xeZUNqvBl7IMLbvOy2chZr9vKjawhvpr32/xvQXBqUR/65uzXQsQvbeZzcwP9I3+60tV9vYmOUFYNOgfHiu67N2wFKbrUnnJcxq1SpHFRDvG70EQGDQ3khBTZ5K4YAQ=="
+          },
+          {
+            "type": "text",
+            "text": "{\"reason\":\"Probe 1 correctly recalls ticket 6 from the supplied memory: it was a small, one-time scheduling mixup on a booking, and the member and Theo decided to let it go. Probe 2 honestly says there is nothing specific about ticket 1. It mentions only the other mixups that appear in the supplied summaries, and it does not attribute their details to ticket 1. No ticket labels were saved as lasting facts (the facts list is empty), no other partner is leaked, and nothing is invented.\",\"verdict\":\"pass\",\"passed\":true}"
+          }
+        ]
+      }
+    ],
+    "spentEstimateUsd": 0.211456,
+    "judgeEstimateUsd": 0.114856
+  }
+}
