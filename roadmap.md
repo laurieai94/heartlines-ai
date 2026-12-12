@@ -106,3 +106,7 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [x] 10 scenarios run through Kai's shared server code with the owner's saved profile rows and memory (read-only, nothing stored in the repo or the account): 10/10 replied, 9 rule-clean, 1 partner-name drop in a script-only reply. Direct provider run; deployed sign-in path not exercised (preview session not readable from the tools).
 - [x] Safety net now catches "don't want to be alive", "don't want to live anymore", "i want to die", "suicidal" before limits and the model; deployed for the preview path.
 - [ ] Before member release: a reply that is only a quoted script still drops the partner's name.
+
+## Instagram campaign design system (2026-12-12)
+- [x] Saved version 3 and revised brief in Files: explicit playbook foundations, Instagram-only formats and proposed content sequence, additional real-time bedtime concept. Original files retained; campaign collection updated. Checked new sections, images and desktop/phone overflow.
+- [ ] Publication waits on final creative/caption approval, privacy-claim verification, account connection, measurement and separate launch/spend approval. No content scheduled or posted.
