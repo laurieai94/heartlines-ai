@@ -121,3 +121,8 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [x] Full-size/feed inspection and revised guide checks at 1280 and 390 pixels.
 - [x] New guide, brief and previews grouped in campaign collection.
 - [ ] Visual approval and claim verification remain with the owner; no publication authorized.
+
+## 2085 main Instagram set (2026-12-12)
+- [x] Bedroom image promoted to main pillar 2 image, skyline removed; three main images in 4:5 and square with identical lettering and grain; checked at full and feed size.
+- [x] Both main hooks recorded as verified by the owner; guide v7 and brief v7 in Files, collection updated.
+- [ ] Owner's visual sign-off on the set, captions, Instagram connection and measurement. Nothing posted or spent.
