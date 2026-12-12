@@ -110,3 +110,8 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 ## Instagram campaign design system (2026-12-12)
 - [x] Saved version 3 and revised brief in Files: explicit playbook foundations, Instagram-only formats and proposed content sequence, additional real-time bedtime concept. Original files retained; campaign collection updated. Checked new sections, images and desktop/phone overflow.
 - [ ] Publication waits on final creative/caption approval, privacy-claim verification, account connection, measurement and separate launch/spend approval. No content scheduled or posted.
+
+## Pillar 2 bedroom visual v2 (2026-12-12)
+- [x] Reference-inspired older woman-and-man photograph; portrait and square campaign previews checked at full and phone size.
+- [x] New design-system revision and brief in Files; campaign collection updated.
+- [ ] Visual approval and claim verification before publication; no launch authorized.
