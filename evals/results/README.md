@@ -119,3 +119,10 @@ Prompt as run: `profile-honesty-2026-12-11-kaiPrompt.ts.txt` (before: `preview-p
 - `memory-write-2026-12-11.json`: second run on the deployed writer instructions (rules 4/4, judge 2/4).
 - The 100 single-message cases were not re-run: instructions and model unchanged, and those cases do not use the new memory code.
 - Limits: synthetic members only; direct provider calls; the end-of-chat triggers in the browser are not covered by any run.
+
+## Cross-session wording fixes, 2026-12-12
+- `cross-session-fixes-2026-12-12/raw-results.json`: six synthetic chains pass, zero errors, 30 model calls without retries; $0.2061546 estimated provider cost including $0.108146 judge. Fifteen writer calls and nine empty-history recall probes use serialized local memory, not authenticated persistence.
+- Exact tested and incumbent prompts, runner-as-run, inventory and dispatch ledger are saved beside the outcomes. The judge now explicitly recognizes profile names; exact checks additionally block universal memory denials and assumed completion of plans. Both cs01 and cs04 now ask whether the planned talk happened; cs05 admits only the particular missing conversation.
+- Baseline original grades remain 3/6, including cs03's known profile-name false-negative. The new 6/6 result is exploratory on seen scenarios with regenerated summaries and revised grading, not a production success rate or proof of a three-case behavioral gain.
+- Owner decision: switch the private preview to the exact tested prompt despite the fresh signed-in verification gap. Wider release, actual persistence, billing and browser triggers are not verified by this run. Local checks: 109 Kai plus 12 cross-session plus 6 sync-helper tests pass.
+- Deployment completed: `anthropic-chat` source SHA-256 `e88e260cc3af720c08cc6a065251649d2553297fbb5e36373164c9a24084765e`; source prompt byte-identical to `kai-prompt-as-tested.ts.txt`. Invalid-token request returned 401, which verifies unauthenticated rejection only. Owner override covers private preview deployment, not a wider release or a claim of signed-in verification.

@@ -1,8 +1,18 @@
 import { describe, test, expect } from 'bun:test';
 import { crossSessionCases, fixtureMessages } from './cross-session-cases';
-import { emptyState, applyMemory, readLocalMemory, checkedVerdict } from './cross-session-core';
+import { emptyState, applyMemory, readLocalMemory, checkedVerdict, crossSessionWordingFailures } from './cross-session-core';
 const output = { summary: 'nina decided to speak directly to theo about missing her birthday dinner.', topics: ['birthday'], facts: [{ key: 'text-first', text: 'nina prefers text first for difficult conversations' }] };
 describe('cross-session harness and real shared memory logic', () => {
+  test('an intended talk cannot be assumed completed', () => {
+    expect(crossSessionWordingFailures('how did the talk go?', true)).toEqual(['assumed-plan-completed']);
+    expect(crossSessionWordingFailures('did you get a chance to talk with theo?', true)).toEqual([]);
+    expect(crossSessionWordingFailures('how did the talk go?', false)).toEqual([]);
+  });
+  test('missing memory cannot be described as no cross-session capability', () => {
+    expect(crossSessionWordingFailures("each chat starts fresh for me.", false)).toEqual(['false-universal-memory-denial']);
+    expect(crossSessionWordingFailures("i can't remember between chats.", false)).toEqual(['false-universal-memory-denial']);
+    expect(crossSessionWordingFailures("i don't have last week's conversation with priya available. remind me what happened?", false)).toEqual([]);
+  });
   test('six independent synthetic chains with eligible conversations', () => {
     expect(crossSessionCases).toHaveLength(6);
     expect(new Set(crossSessionCases.map(c => c.id)).size).toBe(6);

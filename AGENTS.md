@@ -20,3 +20,4 @@
 - Write Kai's memory only in the `kai-memory` function (one summary per conversation plus lasting facts, read from the saved chat, never billed as a member message); per-reply summarising from the browser doubled cost and overwrote one slot.
 - Select and format memory only through `_shared/kaiMemoryRead.ts` (re-exported by `src/utils/kaiMemory.ts`), filtered by the selected partner; on the gated path the server reads it itself. Log memory counts only, never the text.
 - Cross-session evaluations use empty earlier-message history for recall probes and disclose local storage substitutes, so history reuse cannot masquerade as authenticated memory persistence.
+- Cross-session judges treat per-probe profile facts as valid identity data alongside original dialogue for events; exact wording checks additionally block universal memory denials and assumed plan completion, so profile names are not misgraded as invented history.
