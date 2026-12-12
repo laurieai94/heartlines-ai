@@ -6,6 +6,30 @@ Status: creative discovery in progress. Nothing here authorises changes to the a
 
 1. Graphic post colour (owner, 2026-12-12): burgundy-led. Flat-colour Instagram posts use the app's burgundy background with cream lettering and warm gold details; coral-to-rose stays on the 2085 lettering. No new colours. The brief's strawberry pink, peach, cherry and ink are not adopted.
 
+## Next step: three text-thread mock-ups (owner asked to see each, 2026-12-12)
+
+Purpose: let the owner choose the text-thread style by eye. These are mock-ups for a decision, not finished posts.
+
+What gets made
+- Three Instagram feed mock-ups in the tall 4:5 shape, all on the approved burgundy background with cream lettering, the small "things we text." series label and the existing heartlines wordmark.
+- The same exchange on all three so only the style differs, using the brief's fictional example: "are you mad at me?" / "no babe i'm literally just unloading the dishwasher."
+- A: the app's real chat look (white bubble one side, soft glassy bubble with a coral edge the other).
+- B: simple drawn bubbles (flat cream one side, flat coral-to-rose the other).
+- C: the exchange on the screen of the existing pink flip phone artwork.
+- One side-by-side sheet of all three for quick comparison.
+
+How
+- Lettering, colours, wordmark and flip phone come from the existing brand kit and campaign guide; nothing is redrawn or invented.
+- For C, first check the existing flip phone artwork stays sharp at post size and that the exchange is readable on its screen. If it is not, say so and show the closest honest version rather than replacing the artwork.
+- Save as new files in Files and add them to the existing campaign collection. No existing image, guide or brief is overwritten.
+- Check each at full size and at phone-feed width.
+
+Not included
+- No change to the app, the brand kit, the campaign guide or the main Instagram set.
+- Nothing posted, scheduled, connected or spent.
+
+After the mock-ups: the owner picks or combines a style, it is recorded above, and discovery continues with decision 3.
+
 ## Open decisions, in order
 
 2. Text-thread style
