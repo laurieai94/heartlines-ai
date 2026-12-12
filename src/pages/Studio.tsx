@@ -16,6 +16,7 @@ import {
   PHOTOS,
   POST_TYPES,
   STATUSES,
+  isKaiThread,
   pinError,
   profileOrder,
   statusChangeError,
