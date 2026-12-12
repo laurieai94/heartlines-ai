@@ -5,6 +5,7 @@ Status: creative discovery in progress. Nothing here authorises changes to the a
 ## Approved decisions
 
 1. Graphic post colour (owner, 2026-12-12): burgundy-led. Flat-colour Instagram posts use the app's burgundy background with cream lettering and warm gold details; coral-to-rose stays on the 2085 lettering. No new colours. The brief's strawberry pink, peach, cherry and ink are not adopted.
+2. Text-thread style (owner, 2026-12-12): simple drawn bubbles (flat cream one side, flat coral-to-rose the other, dark burgundy text) are the everyday style for "things we text."; the exchange on the pink flip phone's screen is an occasional special for very short exchanges. The app's real chat look is not used for fictional threads.
 
 ## Next step: three text-thread mock-ups (owner asked to see each, 2026-12-12)
 
@@ -34,7 +35,6 @@ After the mock-ups: the owner picks or combines a style, it is recorded above, a
 
 ## Open decisions, in order
 
-2. Text-thread style
 3. 2085 title card
 4. Nine-post launch grid and pinned posts
 5. How far the raunchier voice goes, and where
