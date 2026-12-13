@@ -75,11 +75,14 @@ serve(async (req) => {
       throw new Error('userMessage and system prompt are required');
     }
 
-    // ============ NEW KAI: OWNER PREVIEW ============
-    // Verified admins and explicitly owner-approved server allowlist accounts get the preview.
-    // KAI_CANDIDATE_MODE=off returns everyone to the existing path. Never decided from request data.
+    // ============ NEW KAI ============
+    // KAI_CANDIDATE_MODE: `all` = every signed-in member; unset or `admin` = verified admins and the
+    // owner-approved server allowlist; anything else = everyone on the existing path. Never decided from request data.
     let useCandidate = false;
-    if (candidateModeFromEnv(Deno.env.get('KAI_CANDIDATE_MODE')) === 'admin') {
+    const candidateMode = candidateModeFromEnv(Deno.env.get('KAI_CANDIDATE_MODE'));
+    if (candidateMode === 'all') {
+      useCandidate = canUseCandidate('all', false, user.id);
+    } else if (candidateMode === 'admin') {
       const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' });
       if (roleError) console.error('[KAI CANDIDATE] role check failed:', roleError.message);
       useCandidate = canUseCandidate('admin', !roleError && isAdmin === true, user.id, Deno.env.get('KAI_CANDIDATE_USER_IDS'));

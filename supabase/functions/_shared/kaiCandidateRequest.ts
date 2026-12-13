@@ -5,19 +5,24 @@
 import { KAI_CANDIDATE_PROMPT, buildKaiCandidateContext } from './kaiPrompt.ts';
 import { KAI_MODEL_CONFIG } from './kaiModel.ts';
 
-export type CandidateMode = 'off' | 'admin';
+export type CandidateMode = 'off' | 'admin' | 'all';
 
-/** Unset means the owner preview is on. Any unrecognised value turns it off, so a typo can never widen access. */
+/**
+ * Unset means owner preview only. The exact value `all` releases it to every signed-in member.
+ * Any unrecognised value turns it off, so a typo can never widen access.
+ */
 export function candidateModeFromEnv(value: string | undefined): CandidateMode {
   if (value === undefined || value.trim() === '') return 'admin';
+  if (value === 'all') return 'all';
   return value.trim().toLowerCase() === 'admin' ? 'admin' : 'off';
 }
 
 /** Only call with the authenticated user ID, a verified role, and the server's private allowlist. */
 export function canUseCandidate(mode: CandidateMode, isAdmin: boolean, userId: string, serverUserIds?: string): boolean {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (mode === 'all') return uuid.test(userId);
   if (mode !== 'admin') return false;
   if (isAdmin) return true;
-  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuid.test(userId)) return false;
   return (serverUserIds || '').split(',').slice(0, 50)
     .map(id => id.trim().toLowerCase())

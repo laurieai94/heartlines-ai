@@ -7,8 +7,17 @@ test('owner preview is on by default and any unknown value turns it off', () => 
   expect(candidateModeFromEnv(undefined)).toBe('admin');
   expect(candidateModeFromEnv('admin')).toBe('admin');
   expect(candidateModeFromEnv('off')).toBe('off');
-  expect(candidateModeFromEnv('all')).toBe('off');
+  expect(candidateModeFromEnv('')).toBe('admin');
   expect(candidateModeFromEnv('everyone')).toBe('off');
+});
+test('members get the new Kai only when the server setting is exactly "all"', () => {
+  const member = '22222222-2222-4222-8222-222222222222';
+  expect(candidateModeFromEnv('all')).toBe('all');
+  for (const typo of ['All', 'ALL', 'all ', ' all', 'true', '1', 'everyone', '*']) expect(candidateModeFromEnv(typo)).not.toBe('all');
+  expect(canUseCandidate('all', false, member)).toBe(true);
+  expect(canUseCandidate('all', false, 'not-a-user-id')).toBe(false);
+  expect(canUseCandidate('admin', false, member)).toBe(false);
+  expect(canUseCandidate('off', false, member)).toBe(false);
 });
 test('an owner-approved non-admin can use only Kai preview through an exact server allowlist match', () => {
   const owner = '11111111-1111-4111-8111-111111111111';

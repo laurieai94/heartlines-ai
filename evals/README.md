@@ -100,3 +100,7 @@ Goal: 15% shorter mean reply on the owner set against `results/owner-conversatio
 - Pass 2 (pass 1 plus "a suggested text stands alone"): mean 53.5 (-4%), median 48, non-safety mean 47.5, mean score 3.7, name-rule breaks 21.
 
 Neither met the target with no regression, so `kaiPrompt.ts` and the length checks were restored to the pre-trial text; nothing was deployed. The two passes differ by more than the effect being measured, so a single run of ten conversations cannot settle a 15% change: repeat each variant at least three times before adopting. Exact prompts and results: `results/owner-conversations-brevity-pass{1,2}-2026-12-13*`.
+
+## Release to members, 2026-12-13 (owner decision)
+
+The candidate ("preview") Kai was released to all members with `KAI_CANDIDATE_MODE=all` on the owner's decision, without a clean no-regression result. Accepted from `results/owner-conversations-compare-2026-12-13-findings.json`: mean judge score 3.8 against 3.9; after a crisis handoff it returns to ordinary advice when the member says they are fine (same on the existing path); slower to say "racist" in one of three runs of o05; reuses the member's name. Rollback: set `KAI_CANDIDATE_MODE=admin`.

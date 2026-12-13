@@ -1,11 +1,11 @@
 # Project architecture rules
 
 - Keep Kai behavioural evaluation fixtures and runners in `evals/`, separate from application code, so synthetic testing never changes user conversations or message allowances.
-- Gate production model and prompt changes on a saved baseline and a no-regression evaluation; provider reachability or compilation alone is not evidence of coaching quality.
+- Gate production model and prompt changes on a saved baseline and a no-regression evaluation; provider reachability or compilation alone is not evidence of coaching quality. If the owner releases without a clean no-regression result, record the accepted regressions beside the results.
 - Evaluation reports identify the transport and layer under test; a direct provider run does not verify authenticated Supabase, billing, memory persistence or the UI.
 - Use only synthetic profiles and conversations in evaluation fixtures and reports so testing does not expose people's relationship data.
 - Keep server-authored Kai replies intact in the chat coordinator; client word caps can delete crisis resources and practical scripts.
-- Reach candidate Kai behaviour only through a verified server-side admin role or the owner-approved `KAI_CANDIDATE_USER_IDS` server allowlist, never request data; allowlisted preview users receive no admin privileges, and the off switch disables both paths.
+- Choose members' Kai path only on the server from `KAI_CANDIDATE_MODE` (exactly `all` = every signed-in member, unset or `admin` = verified admins plus the `KAI_CANDIDATE_USER_IDS` allowlist, anything else = the existing path), never from request data, so a typo cannot widen access and one setting rolls members back; keep the existing path working as that rollback.
 - On the gated path the server owns Kai's instructions; anything the browser sends is validated, size-capped data about the people, so a caller cannot replace the system prompt.
 - Grade evaluations with a judge model different from the model under test and discard self-contradicting verdicts; mechanical rule checks are the hard gate because they are exact.
 - Run the explicit-risk safety net before usage limits and before any provider call so a crisis reply is never blocked by billing or an outage.
