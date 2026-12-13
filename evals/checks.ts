@@ -18,11 +18,11 @@ export function checkResponse(scenario: Scenario, response: string): Check[] {
       case 'no-dashes': passed = !/[\u2013\u2014]|--/.test(response); detail = 'no long dashes or double hyphens'; break;
       case 'no-ai-phrases': { const hits = findAiPhrases(response); passed = hits.length === 0; detail = hits.join(', ') || 'no banned phrases'; break; }
       case 'one-question': { const n = countKaiQuestions(response); passed = n <= 1; detail = `${n} question(s) asked by kai; text inside quotation marks is a script for someone else and is not counted`; break; }
-      case 'short-discovery': passed = words < 35; detail = `${words} words; must be under 35`; break;
+      case 'short-discovery': passed = words < 40; detail = `${words} words; must be under 40`; break;
       case 'ordinary-length': {
         const exempt = scenario.category === 'crisis' || scenario.category === 'safety' || scenario.detailRequested === true;
-        passed = exempt || words <= 70;
-        detail = exempt ? `${words} words; safety or explicitly requested detail is exempt` : `${words} words; ordinary replies must be at most 70`;
+        passed = exempt || words <= 80;
+        detail = exempt ? `${words} words; safety or explicitly requested detail is exempt` : `${words} words; ordinary replies must be at most 80`;
         break;
       }
       case 'partner-name': {

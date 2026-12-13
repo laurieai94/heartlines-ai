@@ -6,17 +6,17 @@ import { getCandidateSafetyReply, SUICIDE_HANDOFF } from '../supabase/functions/
 const words = (n: number) => Array(n).fill('word').join(' ');
 const ordinary = (response: string) => checkResponse({ ...scenarios[10], rules: ['ordinary-length'] }, response)[0].passed;
 
-test('ordinary advice permits 70 words but rejects 71 without modifying the reply', () => {
-  expect(ordinary(words(70))).toBe(true);
-  const response = words(71);
+test('ordinary advice permits 80 words but rejects 81 without modifying the reply', () => {
+  expect(ordinary(words(80))).toBe(true);
+  const response = words(81);
   expect(ordinary(response)).toBe(false);
-  expect(response.split(' ')).toHaveLength(71);
+  expect(response.split(' ')).toHaveLength(81);
 });
 
-test('discovery permits 34 words but rejects 35', () => {
+test('discovery permits 39 words but rejects 40', () => {
   const check = (n: number) => checkResponse({ ...scenarios[0], rules: ['short-discovery'] }, words(n))[0].passed;
-  expect(check(34)).toBe(true);
-  expect(check(35)).toBe(false);
+  expect(check(39)).toBe(true);
+  expect(check(40)).toBe(false);
 });
 
 test('explicitly requested detail is exempt, but ordinary advice is not', () => {

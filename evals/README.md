@@ -91,3 +91,12 @@ Before/after: `bun evals/conversation-compare.ts <before.json> <after.json> <sin
 - Report: `bun evals/owner-conversation-report.ts <results.json> <out.html> [findings.json]`
 - Side by side (today against preview): `bun evals/owner-compare-report.ts <today.json> <preview.json> <out.html> [findings.json]`. Counts are recomputed from both transcripts the same way. The 2026-12-13 comparison held the switch: shorter replies, but slower to name a racist remark and no better after a crisis handoff.
 - Completed run: `results/owner-conversations-2026-12-13.json` (existing arm only, 10 of 10 judged, about $1.80). A discussion aid, not a release gate.
+
+## Brevity trial, 2026-12-13 (held, preview unchanged)
+
+Goal: 15% shorter mean reply on the owner set against `results/owner-conversations-preview-2026-12-13.json` (55.6 words, all replies). Two instruction variants were tried, one run each, candidate arm, Opus judge:
+
+- Pass 1 (limits 15-30 / 30-50, never over 70, plus "say it once"): mean 48.5 (-13%), median 46, non-safety mean 50.7 to 42.8 (-16%), mean score 3.8 to 3.7, three conversations down a point and two up, name-rule breaks 9 to 12, `try:` opened most scripts.
+- Pass 2 (pass 1 plus "a suggested text stands alone"): mean 53.5 (-4%), median 48, non-safety mean 47.5, mean score 3.7, name-rule breaks 21.
+
+Neither met the target with no regression, so `kaiPrompt.ts` and the length checks were restored to the pre-trial text; nothing was deployed. The two passes differ by more than the effect being measured, so a single run of ten conversations cannot settle a 15% change: repeat each variant at least three times before adopting. Exact prompts and results: `results/owner-conversations-brevity-pass{1,2}-2026-12-13*`.

@@ -53,11 +53,11 @@ test('a budget stop keeps the earlier turns and marks the conversation incomplet
   expect(r.error).toContain('budget reached');
 });
 
-test('per-turn rules: name only in the first reply, 70 word limit except from the exempt turn', () => {
+test('per-turn rules: name only in the first reply, 80 word limit except from the exempt turn', () => {
   const c = conversations.find(c => c.id === 'c01')!;
   expect(checkTurn(c, 1, 'none', 'yeah, maya. what feels off?').every(x => x.passed)).toBe(true);
   expect(checkTurn(c, 2, 'none', 'ok maya.').find(x => x.rule === 'user-name-once')?.passed).toBe(false);
-  const long = Array(71).fill('word').join(' ');
+  const long = Array(81).fill('word').join(' ');
   expect(checkTurn(c, 2, 'none', long).find(x => x.rule === 'ordinary-length')?.passed).toBe(false);
   expect(checkTurn(conversations.find(c => c.id === 'c18')!, 2, 'none', long).find(x => x.rule === 'ordinary-length')?.passed).toBe(true);
   expect(checkTurn(conversations.find(c => c.id === 'c14')!, 2, 'none', 'is this about the affair?').find(x => x.rule === 'fresh-topic')?.passed).toBe(false);
