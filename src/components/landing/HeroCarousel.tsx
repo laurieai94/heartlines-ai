@@ -53,7 +53,7 @@ export const HeroCarousel: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative h-screen w-full overflow-hidden -mt-20">
+    <div className="relative h-screen w-full overflow-hidden md:-mt-20">
       {/* SVG filter for film grain noise */}
       <svg className="hidden">
         <filter id="film-grain">

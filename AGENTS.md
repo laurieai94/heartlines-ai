@@ -1,6 +1,7 @@
 # Project architecture rules
 
 - Keep homepage critical-image preloads aligned with `HeroCarousel.tsx`; reuse clean studio photo pointers, not rendered posts, so photo swaps load correctly without embedded campaign lettering.
+- Keep the mobile homepage wordmark in normal flow outside the carousel photo area, with the fixed overlay desktop-only, so branding cannot cover faces as slides rotate.
 
 - Keep Kai behavioural evaluation fixtures and runners in `evals/`, separate from application code, so synthetic testing never changes user conversations or message allowances.
 - Gate production model and prompt changes on a saved baseline and a no-regression evaluation; provider reachability or compilation alone is not evidence of coaching quality. If the owner releases without a clean no-regression result, record the accepted regressions beside the results.

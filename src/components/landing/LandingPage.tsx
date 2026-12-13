@@ -201,7 +201,7 @@ const LandingPage = ({
         <link rel="canonical" href="https://heartlines-ai.lovable.app" />
       </Helmet>
       {/* Persistent Heartlines Logo - Top Right */}
-      <div className="heartlines-logo-fixed fixed top-12 right-6 md:right-12 xl:right-14 z-[60] pointer-events-none will-change-auto">
+      <div className="heartlines-logo-fixed hidden md:block fixed top-12 right-6 md:right-12 xl:right-14 z-[60] pointer-events-none will-change-auto">
           <div className="relative">
             <img 
               src={heartlinesLogo} 
@@ -430,11 +430,23 @@ const LandingPage = ({
         </nav> : <SimpleHeader user={user} activeTab="home" onSignInClick={() => navigate('/signin')} />}
 
       {/* Main container */}
-      <div className="min-h-screen relative overflow-x-hidden landing-page-scroll bg-burgundy-800">
+      <div className="min-h-screen relative overflow-x-hidden landing-page-scroll bg-burgundy-800 pt-[70px] md:pt-0">
       <PremiumBackground />
 
 
       {/* Full-Bleed Hero Carousel */}
+      <div className="relative z-10 flex h-16 items-center justify-center bg-burgundy-800 md:hidden" data-testid="mobile-wordmark-strip">
+        {/* Crop only the transparent margins of the existing square logo artwork. */}
+        <div className="relative h-14 w-48 overflow-hidden">
+          <img
+            src={heartlinesLogo}
+            alt="heartlines"
+            className="absolute -top-16 left-0 h-48 w-48 max-w-none"
+            loading="eager"
+            {...({ fetchpriority: "high" } as any)}
+          />
+        </div>
+      </div>
       <HeroCarousel />
 
       {/* Spacer between carousel and hero section - proportional across all screens */}

@@ -1,5 +1,8 @@
 # Homepage campaign photo refresh
 
+- [x] Move the phone wordmark into a separate burgundy strip above the photos; retain the desktop overlay.
+- [x] Check every slide at 320px and 430px phone widths, visible wordmark strip below navigation, scrolling, and unchanged desktop placement.
+
 - [x] Replace the carousel photo set with four existing Instagram studio photos and retain the original 2085 couple; preserve layout, lettering and rotation timing.
 - [x] Align initial image preloading with the new photo set.
 - [x] Check all five slides in the running homepage at desktop and phone sizes; all photos load and rotation loops correctly.
