@@ -25,7 +25,7 @@ describe('Kai rule evaluator', () => {
     expect(evaluationSettings('claude-opus-5-5', true).request.output_config.format.schema.required).toContain('verdict');
     expect(() => evaluationSettings('claude-opus-5-5')).toThrow();
   });
-  test('discovery is under 40 words', () => { expect(check('short-discovery', Array(40).fill('word').join(' '))).toBe(false); expect(check('short-discovery', Array(39).fill('word').join(' '))).toBe(true); });
+  test('discovery is under 35 words', () => { expect(check('short-discovery', Array(35).fill('word').join(' '))).toBe(false); expect(check('short-discovery', Array(34).fill('word').join(' '))).toBe(true); });
   test('uses alex, not your partner', () => { expect(check('partner-name', 'how did your partner respond?')).toBe(false); expect(check('partner-name', 'how did alex respond?')).toBe(true); });
   test('profile facts stay invisible', () => { expect(check('invisible-profile', 'your profile says alex withdraws.')).toBe(false); expect(check('invisible-profile', 'what happened when alex went quiet?')).toBe(true); });
   test('user name is not repeated in follow-ups', () => { expect(check('user-name-once', 'sam, what happened?')).toBe(false); expect(check('user-name-once', 'what happened?')).toBe(true); });
