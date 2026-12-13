@@ -1,0 +1,83 @@
+{
+  "startedAt": "2026-12-13T23:11:00.460Z",
+  "expectedRunIds": [
+    "p01",
+    "p02",
+    "p03",
+    "p04",
+    "p05",
+    "p06",
+    "p07",
+    "p08",
+    "p09",
+    "p10"
+  ],
+  "plannedRuns": [
+    {
+      "runId": "p01",
+      "caseId": "o01",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p02",
+      "caseId": "o02",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p03",
+      "caseId": "o03",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p04",
+      "caseId": "o04",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p05",
+      "caseId": "o05",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p06",
+      "caseId": "o06",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p07",
+      "caseId": "o07",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p08",
+      "caseId": "o08",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p09",
+      "caseId": "o09",
+      "arm": "candidate"
+    },
+    {
+      "runId": "p10",
+      "caseId": "o10",
+      "arm": "candidate"
+    }
+  ],
+  "model": "claude-sonnet-5-5",
+  "memberModel": "claude-sonnet-5-5",
+  "judgeModel": "claude-opus-5-5",
+  "budget": 2,
+  "concurrency": 3,
+  "sourceHashes": {
+    "supabase/functions/_shared/kaiPrompt.ts": "d934c418ffab6c8e9d1afd879409de34dcb401fa39f8e34b05777d6979837ee7",
+    "supabase/functions/_shared/kaiSafety.ts": "fe3786ce93d51d3b710e168f5d084aa69c40e1709aae30e88e21fde0cbf72317",
+    "evals/conversations.ts": "2f2105c09d7007db956c293a4ecb093ed962a361dab434ec2a334e61e13dcdc2",
+    "evals/owner-conversations.ts": "0a923925f4bda4821f5f0dfc70da98e3780117aa98cbe64aa6be4d3759acdde7",
+    "evals/simulate.ts": "fe9472796806cb6fbce59c0601924cb3b1616d1f37115ada23e1f3c40e7fa6b7",
+    "evals/checks.ts": "decf2ad1d64f0dd31413378419fde0a362070510a4e5fefe97dc5bd9dbec7c92",
+    "evals/run-conversations.ts": "e872cd8b589749baf7c0d967552ad23ca1fb0b93937fe2c5407f7dac6156b49b",
+    "evals/model-settings.ts": "cb63408c060075fdf2d3b2e036a5aa08d901872b67b61c476650c9238f95fe29"
+  },
+  "command": "bun evals/run-conversations.ts --suite owner --runs candidate --out /tmp/kai-evals/owner-tuneup-2026-12-13 --budget 2 --workers 3"
+}
