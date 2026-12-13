@@ -89,4 +89,5 @@ Before/after: `bun evals/conversation-compare.ts <before.json> <after.json> <sin
 - Offline: `bun evals/run-conversations.ts --suite owner --dry-run`
 - Paid, today's member instructions: `bun evals/run-conversations.ts --suite owner --runs existing --out /tmp/kai-evals/<new-folder> --budget 3 --workers 3`. `--runs candidate` uses the preview instructions with `buildProfileFacts` output.
 - Report: `bun evals/owner-conversation-report.ts <results.json> <out.html> [findings.json]`
+- Side by side (today against preview): `bun evals/owner-compare-report.ts <today.json> <preview.json> <out.html> [findings.json]`. Counts are recomputed from both transcripts the same way. The 2026-12-13 comparison held the switch: shorter replies, but slower to name a racist remark and no better after a crisis handoff.
 - Completed run: `results/owner-conversations-2026-12-13.json` (existing arm only, 10 of 10 judged, about $1.80). A discussion aid, not a release gate.

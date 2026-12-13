@@ -25,3 +25,5 @@
 - Keep the post studio (`/studio`, table `social_posts`) admin-only through `useIsAdmin` and `has_role` policies, and enforce status and pin rules in both `socialPosts.ts` and the table trigger, so members never see it and the rules hold outside the page.
 - Run front-end rule tests with `bunx vitest run --maxWorkers=2 --minWorkers=1` (Vitest 2, matching Vite 5); Kai evaluations stay on `bun test`.
 - A thread post whose label names Kai is an "ask kai." post (`isKaiThread` in `socialPosts.ts`): left bubbles are Kai, right the member; no new post type, so the table rules stay unchanged.
+- Add an optional profile answer as an optional field on the saved profile and one line in `_shared/profileMapper.ts`, with its key in `evals/profile-trace.ts`; keep it out of `requirements.ts` and the submit check, so completion never changes for existing members.
+- When an answer choice is renamed, keep the old saved value valid and show it as the new choice; never rewrite members' saved answers.

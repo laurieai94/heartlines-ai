@@ -10,7 +10,7 @@ type Shape = 'string' | 'array';
 /** Answer names and shapes saved by the current questionnaires (src/components/new-personal-questionnaire, new-partner-profile). */
 export const personalKeys: Record<string, Shape> = {
   name: 'string', age: 'string', gender: 'string', orientation: 'string', pronouns: 'string',
-  relationshipStatus: 'string', relationshipLength: 'string', talkingDuration: 'string', talkingDescription: 'array', talkingChallenges: 'array',
+  relationshipStatus: 'string', relationshipLength: 'string', relationshipStructure: 'string', talkingDuration: 'string', talkingDescription: 'array', talkingChallenges: 'array',
   relationshipChallenges: 'array', relationshipWorking: 'array', datingChallenges: 'array', separationSituation: 'array', datingReadiness: 'array',
   timeSinceLoss: 'string', grievingProcess: 'array', stressResponse: 'array', conflictStyle: 'array', loveLanguage: 'array',
   heartbreakBetrayal: 'array', familyStructure: 'array', attachmentStyle: 'string',
@@ -23,7 +23,7 @@ export const partnerKeys: Record<string, Shape> = {
 /** Where each answer should arrive. Anything else is "wrong place"; nowhere is "never arrives". */
 export const expected: Record<string, string> = {
   name: 'yourTraits.name', age: 'yourTraits.age', gender: 'yourTraits.genderIdentity', orientation: 'yourTraits.sexualOrientation', pronouns: 'yourTraits.pronouns',
-  relationshipStatus: 'relationship.status', relationshipLength: 'relationship.length', talkingDuration: 'yourTraits.talkingDuration', talkingDescription: 'yourTraits.talkingDescription',
+  relationshipStatus: 'relationship.status', relationshipLength: 'relationship.length', relationshipStructure: 'relationship.structure', talkingDuration: 'yourTraits.talkingDuration', talkingDescription: 'yourTraits.talkingDescription',
   talkingChallenges: 'yourTraits.talkingChallenges', relationshipChallenges: 'yourTraits.relationshipChallenges', relationshipWorking: 'yourTraits.relationshipWorking',
   datingChallenges: 'yourTraits.datingChallenges', separationSituation: 'yourTraits.separationSituation', datingReadiness: 'yourTraits.datingReadiness',
   timeSinceLoss: 'yourTraits.timeSinceLoss', grievingProcess: 'yourTraits.grievingProcess', stressResponse: 'yourTraits.stressResponse', conflictStyle: 'yourTraits.conflictStyle',

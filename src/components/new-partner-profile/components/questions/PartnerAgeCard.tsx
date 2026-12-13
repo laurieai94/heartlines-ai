@@ -43,7 +43,7 @@ const PartnerAgeCard = ({ profileData, updateField, isComplete = false }: Partne
         </div>
         <SingleSelect
           options={PARTNER_AGE_OPTIONS}
-          selectedValue={profileData.partnerAge}
+          selectedValue={profileData.partnerAge === '50–60' ? '50–64' : profileData.partnerAge}
           onSelect={handleAgeSelect}
         />
       </QuestionCard>

@@ -197,7 +197,8 @@ export class PersonContextBuilder {
         stage: yourData.relationshipStage,
         emotionalConnection: yourData.emotionalConnection,
         livingArrangement: yourData.livingArrangement,
-        relationshipType: yourData.relationshipType
+        relationshipType: yourData.relationshipType,
+        structure: yourData.relationshipStructure
       },
       yourTraits: {
         name: yourData.name,

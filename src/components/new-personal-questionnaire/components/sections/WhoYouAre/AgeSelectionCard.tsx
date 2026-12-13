@@ -19,9 +19,10 @@ const AgeSelectionCard = ({ profileData, updateField, isComplete }: AgeSelection
   const [showUnderageModal, setShowUnderageModal] = useState(false);
   
   const ageOptions = [
-    'Under 18', '18-24', '25-29', '30-34', '35-39', '40-49', '50-60', '65+'
+    'Under 18', '18-24', '25-29', '30-34', '35-39', '40-49', '50-64', '65+'
   ];
 
+  // '50-60' was the choice before the 61 to 64 gap was closed; a saved '50-60' still shows as selected.
   const handleAgeSelect = (age: string) => {
     if (age === 'Under 18') {
       setShowUnderageModal(true);
@@ -44,7 +45,7 @@ const AgeSelectionCard = ({ profileData, updateField, isComplete }: AgeSelection
         </div>
         <SingleSelect
           options={ageOptions}
-          selectedValue={profileData.age || ''}
+          selectedValue={profileData.age === '50-60' ? '50-64' : (profileData.age || '')}
           onSelect={handleAgeSelect}
         />
       </QuestionCardSimple>

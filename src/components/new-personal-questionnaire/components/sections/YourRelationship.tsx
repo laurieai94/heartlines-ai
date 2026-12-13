@@ -8,6 +8,7 @@ import { useAutoScroll } from "../../hooks/useAutoScroll";
 import { validateSection } from "../../utils/validation";
 import { relationshipStatusOptions } from "./YourRelationship/constants";
 import { lazy, Suspense } from "react";
+import RelationshipStructureCard from "./YourRelationship/RelationshipStructureCard";
 
 // Lazy load relationship sub-components for better performance
 const SinglePersonQuestions = lazy(() => import("./YourRelationship/SinglePersonQuestions"));
@@ -46,6 +47,8 @@ const YourRelationship = ({
   const isSingle = ['on the apps', 'single & taking a break from dating', 'single & living my best life', 'recently single', 'casually seeing people'].includes(profileData.relationshipStatus?.toLowerCase());
   const isTalking = profileData.relationshipStatus?.toLowerCase() === 'talking stage' || profileData.relationshipStatus?.toLowerCase() === 'soft launching someone new';
   const hasRelationship = ['in a relationship (official)', 'engaged', 'married', 'domestic partnership'].includes(profileData.relationshipStatus?.toLowerCase());
+  // Optional one-tap question, shown outside the collapsed optional group so people seeing someone actually see it.
+  const isSeeingSomeone = isTalking || hasRelationship || profileData.relationshipStatus?.toLowerCase() === 'situationship';
   const isSeparatedDivorced = profileData.relationshipStatus?.toLowerCase() === 'separated/divorced';
   const isWidowed = profileData.relationshipStatus?.toLowerCase() === 'widowed';
 
@@ -64,6 +67,8 @@ const YourRelationship = ({
         </div>
         <SingleSelect options={relationshipStatusOptions} selectedValue={normalizedValue === "It's complicated" ? "Situationship" : (normalizedValue === "Talking to someone" ? "Talking stage" : (normalizedValue || ''))} onSelect={value => updateField('relationshipStatus', value)} />
       </QuestionCardSimple>
+
+      {isSeeingSomeone && <RelationshipStructureCard profileData={profileData} updateField={updateField} />}
 
       {/* Optional Follow-up Questions */}
       {(isSingle || isTalking || hasRelationship || isSeparatedDivorced || isWidowed) && (

@@ -10,6 +10,7 @@ export interface ProfileData {
   // Section 2: Your Relationship
   relationshipStatus: string;
   relationshipLength: string;
+  relationshipStructure?: string; // optional, never required
   talkingDuration: string;
   talkingDescription: string[];
   talkingChallenges: string[];

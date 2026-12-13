@@ -26,6 +26,7 @@ export interface PersonalProfileV2 {
   // Section 2: Relationship
   relationshipStatus: string;
   relationshipLength: string;
+  relationshipStructure?: string;
   talkingDuration: string;
   talkingDescription: string[];
   talkingChallenges: string[];

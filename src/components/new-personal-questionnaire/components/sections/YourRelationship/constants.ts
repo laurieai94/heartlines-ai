@@ -140,3 +140,12 @@ export const grievingProcessOptions = [
   'these don\'t capture my experience'
 ];
 
+
+// Optional, one tap. Saved as relationshipStructure; never part of the required answers.
+export const relationshipStructureOptions = [
+  'monogamous',
+  'open',
+  'polyamorous',
+  'still figuring it out',
+  'these don\'t capture my experience'
+];

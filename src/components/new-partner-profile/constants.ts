@@ -16,7 +16,7 @@ export const PARTNER_AGE_OPTIONS = [
   '30–34',
   '35–39',
   '40–49',
-  '50–60',
+  '50–64',
   '65+',
   'not sure / still figuring this out'
 ];
