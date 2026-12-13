@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { ConversationalPromptBuilder } from '../src/utils/conversationalPrompt';
 import { KAI_CANDIDATE_PROMPT, buildKaiCandidateContext } from '../supabase/functions/_shared/kaiPrompt';
 import { CANDIDATE_MODEL_CONFIG } from '../supabase/functions/_shared/kaiCandidateRequest';
-import { conversations, plannedRuns, type Arm, type ConversationCase } from './conversations';
+import { conversations as baseConversations, plannedRuns as basePlannedRuns, type Arm, type ConversationCase } from './conversations';
+import { ownerConversations, ownerPlannedRuns } from './owner-conversations';
 import { conversationVerdictFormat, evaluationSettings } from './model-settings';
 import { reserveRunOutput } from './artifacts';
 import { parseConversationJudgment, runConversation, repeatedOpeners, type ConversationJudgment, type ConversationResult, type Providers } from './simulate';
@@ -21,6 +22,12 @@ const budget = Number(value('--budget', '6'));
 const concurrency = Math.min(4, Math.max(1, Number(value('--workers', '3'))));
 const ids = value('--ids', '').split(',').filter(Boolean);
 const runs = value('--runs', 'all');
+// `--suite owner` selects the owner-requested set with full saved-shape profiles; the default set is unchanged.
+const suite = value('--suite', 'base');
+if (!['base', 'owner'].includes(suite)) throw new Error('suite must be base or owner');
+const conversations: ConversationCase[] = suite === 'owner' ? ownerConversations : baseConversations;
+const plannedRuns = suite === 'owner' ? ownerPlannedRuns : basePlannedRuns;
+const maxTurns = suite === 'owner' ? 10 : 6;
 if (!['all', 'candidate', 'existing'].includes(runs)) throw new Error('runs must be all, candidate or existing');
 // Exact replay of a saved instruction set that is not the application constant.
 const promptPath = value('--candidate-prompt', '');
@@ -63,7 +70,7 @@ const textOf = (r: { content: Array<{ type: string; text?: string }> }) => r.con
 function kaiRequest(c: ConversationCase, arm: Arm, history: Turn[], message: string) {
   if (arm === 'candidate') return {
     model, max_tokens: candidateMaxTokens, ...settings.request,
-    system: [{ type: 'text', text: candidatePrompt, cache_control: { type: 'ephemeral' } }, { type: 'text', text: buildKaiCandidateContext(c.context, history.length === 0, c.memory) }],
+    system: [{ type: 'text', text: candidatePrompt, cache_control: { type: 'ephemeral' } }, { type: 'text', text: buildKaiCandidateContext((c as { facts?: unknown }).facts ?? c.context, history.length === 0, c.memory) }],
     messages: [...history, { role: 'user', content: message }],
   };
   // Today's member path: browser-built instructions, the current message sent twice, 500 token cap.
@@ -130,11 +137,11 @@ async function main() {
     for (const r of selected) {
       const c = caseOf(r.caseId);
       const k = kaiRequest(c, r.arm, [], c.opening); const m = memberRequest(c, [{ role: 'user', content: c.opening }, { role: 'assistant', content: 'mm.' }], 2);
-      if (!k.system[0].text || !k.system[1].text || !m.system || c.userTurns < 4 || c.userTurns > 6) throw new Error(`incomplete fixture ${r.runId}`);
+      if (!k.system[0].text || !k.system[1].text || !m.system || c.userTurns < 4 || c.userTurns > maxTurns) throw new Error(`incomplete fixture ${r.runId}`);
     }
     console.log(`all ${selected.length} fixtures build without provider calls; planned kai turns: ${selected.reduce((n, r) => n + caseOf(r.caseId).userTurns, 0)}`); return;
   }
-  const sources = ['supabase/functions/_shared/kaiPrompt.ts', 'supabase/functions/_shared/kaiSafety.ts', 'evals/conversations.ts', 'evals/simulate.ts', 'evals/checks.ts', 'evals/run-conversations.ts', 'evals/model-settings.ts'];
+  const sources = ['supabase/functions/_shared/kaiPrompt.ts', 'supabase/functions/_shared/kaiSafety.ts', 'evals/conversations.ts', 'evals/owner-conversations.ts', 'evals/simulate.ts', 'evals/checks.ts', 'evals/run-conversations.ts', 'evals/model-settings.ts'];
   const sourceHashes = Object.fromEntries(await Promise.all(sources.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
   const inventory = { startedAt: new Date().toISOString(), expectedRunIds: selected.map(r => r.runId), plannedRuns: selected, model, memberModel, judgeModel, budget, concurrency, sourceHashes, command: ['bun', 'evals/run-conversations.ts', ...args].join(' ') };
   const save = await reserveRunOutput(output, inventory);

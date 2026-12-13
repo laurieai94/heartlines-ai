@@ -81,3 +81,12 @@ Before/after: `bun evals/conversation-compare.ts <before.json> <after.json> <sin
 - Offline reviewed report: `bun evals/cross-session-report.ts evals/results/cross-session-2026-12-12/raw-results.json <new-report-folder> /tmp/render-cross-session-report.mjs`. Copy the bundled evaluation renderer to that temporary path first. Existing report outputs are not overwritten.
 - Authorized memory-wording follow-up (2026-12-12): `results/cross-session-fixes-2026-12-12/` preserves the exact tested prompt, previous prompt, runner, inventory, ledger and raw outcomes. Six chains pass; exact checks reject assumed completion and universal memory denial. The judge explicitly treats per-probe profile identity as valid data. Original baseline verdicts remain unchanged, so the apparent 3-to-6 improvement includes correcting the cs03 judge defect and is not a like-for-like quality score.
 - Render this follow-up offline: copy `raw-results.json` to a new report folder as `results.json`, then run the bundled renderer with `--input <results.json> --output <report.html>`. No model execution is required. The owner accepted the fresh signed-in verification gap and chose these exact tested instructions for the private preview. No wider release is authorized.
+
+## Owner conversation set (13 December 2026)
+
+`evals/owner-conversations.ts` holds ten invented couples with complete profiles in the saved questionnaire shape, passed through the app's mapper. Details the questionnaires do not collect (work, culture, children, distance, agreements) stay in the simulated member's brief.
+
+- Offline: `bun evals/run-conversations.ts --suite owner --dry-run`
+- Paid, today's member instructions: `bun evals/run-conversations.ts --suite owner --runs existing --out /tmp/kai-evals/<new-folder> --budget 3 --workers 3`. `--runs candidate` uses the preview instructions with `buildProfileFacts` output.
+- Report: `bun evals/owner-conversation-report.ts <results.json> <out.html> [findings.json]`
+- Completed run: `results/owner-conversations-2026-12-13.json` (existing arm only, 10 of 10 judged, about $1.80). A discussion aid, not a release gate.
