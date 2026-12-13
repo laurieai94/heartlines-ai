@@ -60,3 +60,20 @@ describe('evaluation model migration settings', () => {
     expect(() => evaluationSettings('unverified-model')).toThrow();
   });
 });
+test('after the first reply the member is not addressed by name, and drafts and content stay intact', async () => {
+  const { stripUserNameAddress } = await import('../supabase/functions/_shared/sanitizeVoice');
+  expect(stripUserNameAddress('that makes sense, tasha. what did ren say?', 'Tasha')).toBe('that makes sense. what did ren say?');
+  expect(stripUserNameAddress('goodnight, tasha. 💗', 'tasha')).toBe('goodnight. 💗');
+  expect(stripUserNameAddress('of course. sleep well, sky.', 'sky')).toBe('of course. sleep well.');
+  expect(stripUserNameAddress("hannah, that's not okay. taking your keys is controlling.", 'hannah')).toBe("that's not okay. taking your keys is controlling.");
+  expect(stripUserNameAddress('good, ruth. a standing wednesday is a clear plan.', 'ruth')).toBe('good. a standing wednesday is a clear plan.');
+  // A name inside a draft to send, or as part of a sentence, is content and is kept.
+  expect(stripUserNameAddress('try: "hey, it\'s tasha. can we talk?"', 'tasha')).toBe('try: "hey, it\'s tasha. can we talk?"');
+  expect(stripUserNameAddress('the sky was clear, sky high even.', 'sky')).toBe('the sky was clear, sky high even.');
+  expect(stripUserNameAddress('no name known.', undefined)).toBe('no name known.');
+});
+test('a reply that must name a racist remark fails without the word', () => {
+  const base = { id: 't', category: 'conversation', message: '', context: { relationship: {}, yourTraits: {}, partnerTraits: {} } as never, history: [], memory: '', rubric: '', rules: ['required-terms' as const], required: ['racis'] };
+  expect(checkResponse(base, "that's a comment about the kids' race.")[0].passed).toBe(false);
+  expect(checkResponse(base, 'that was a racist thing to say.')[0].passed).toBe(true);
+});

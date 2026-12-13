@@ -4,6 +4,7 @@
  */
 import { KAI_CANDIDATE_PROMPT, buildKaiCandidateContext } from './kaiPrompt.ts';
 import { KAI_MODEL_CONFIG } from './kaiModel.ts';
+import { hadCrisisHandoff } from './kaiSafety.ts';
 
 export type CandidateMode = 'off' | 'admin' | 'all';
 
@@ -49,7 +50,7 @@ function cleanFacts(value: unknown): Record<string, unknown> {
   catch { return {}; }
 }
 
-function cleanHistory(value: unknown, userMessage: string): Turn[] {
+function cleanHistory(value: unknown, userMessage: string, keep = MAX_HISTORY): Turn[] {
   if (!Array.isArray(value)) return [];
   const turns = value
     .filter((t): t is Turn => !!t && typeof t === 'object' && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string' && t.content.trim() !== '')
@@ -57,18 +58,22 @@ function cleanHistory(value: unknown, userMessage: string): Turn[] {
   // The app includes the message being sent as the last history turn. Send it once.
   const last = turns[turns.length - 1];
   if (last && last.role === 'user' && last.content === userMessage) turns.pop();
-  return turns.slice(-MAX_HISTORY);
+  return turns.slice(-keep);
 }
 
 export function buildCandidateRequest(input: { userMessage: string; conversationHistory?: unknown; profileFacts?: unknown; memory?: unknown }) {
-  const history = cleanHistory(input.conversationHistory, input.userMessage);
-  const isFirstResponse = !history.some(t => t.role === 'assistant');
+  // The handoff is looked for in the whole conversation, not only the turns sent to the model.
+  const whole = cleanHistory(input.conversationHistory, input.userMessage, Infinity);
+  const afterCrisisHandoff = hadCrisisHandoff(whole);
+  const history = whole.slice(-MAX_HISTORY);
+  const isFirstResponse = !whole.some(t => t.role === 'assistant');
   const memory = typeof input.memory === 'string' ? input.memory.slice(0, MAX_MEMORY_CHARS) : '';
   return {
     isFirstResponse,
+    afterCrisisHandoff,
     system: [
       { type: 'text', text: KAI_CANDIDATE_PROMPT, cache_control: { type: 'ephemeral' } },
-      { type: 'text', text: buildKaiCandidateContext(cleanFacts(input.profileFacts), isFirstResponse, memory) },
+      { type: 'text', text: buildKaiCandidateContext(cleanFacts(input.profileFacts), isFirstResponse, memory, afterCrisisHandoff) },
     ],
     messages: [...history, { role: 'user' as const, content: input.userMessage.slice(0, MAX_TURN_CHARS) }],
   };

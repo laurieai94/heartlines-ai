@@ -79,3 +79,20 @@ export function sanitizeVoice(text: string): string {
 
   return cleaned;
 }
+
+/**
+ * After the first reply Kai must not address the member by name. Removes the name only where it is
+ * used to address them ("that makes sense, sam." / "sam, that's not okay"), never inside a quoted
+ * draft and never where the name is part of the sentence, so no content is lost.
+ */
+export function stripUserNameAddress(text: string, name: unknown): string {
+  if (typeof name !== 'string') return text;
+  const n = name.trim().toLowerCase();
+  if (n.length < 2 || n.length > 40) return text;
+  const esc = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const trailing = new RegExp(`,\\s*${esc}(?![\\p{L}\\p{N}'])(?=\\s*(?:[.!?,;:]|$|\\n|\\p{Extended_Pictographic}))`, 'giu');
+  const leading = new RegExp(`(^|[.!?]\\s+|\\n\\s*)${esc},\\s*`, 'giu');
+  return text.split(/("[^"]*"|\u201c[^\u201d]*\u201d)/).map((part, i) =>
+    i % 2 === 1 ? part : part.replace(trailing, '').replace(leading, '$1')
+  ).join('');
+}

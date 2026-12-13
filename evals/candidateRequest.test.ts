@@ -68,3 +68,19 @@ test('existing and preview Kai use the supported model without widening preview 
   expect(EXISTING_MODEL_CONFIG.inputCostPer1M).toBe(2 / 1e6);
   expect(EXISTING_MODEL_CONFIG.outputCostPer1M).toBe(10 / 1e6);
 });
+test('after a crisis handoff the server tells Kai to stay with the member, even when the handoff is older than the turns sent', async () => {
+  const { SUICIDE_HANDOFF } = await import('../supabase/functions/_shared/kaiSafety');
+  const filler = Array.from({ length: 10 }, (_, i) => [{ role: 'user', content: `m${i}` }, { role: 'assistant', content: `k${i}` }]).flat();
+  const after = buildCandidateRequest({ userMessage: 'nah im fine. should i text kayla', conversationHistory: [{ role: 'user', content: 'i keep thinking about it' }, { role: 'assistant', content: SUICIDE_HANDOFF }, ...filler] });
+  expect(after.afterCrisisHandoff).toBe(true);
+  expect(after.system[1].text).toContain('afterCrisisHandoff is true');
+  expect(after.system[1].text).toContain('no relationship advice');
+  const ordinary = buildCandidateRequest({ userMessage: 'should i text kayla', conversationHistory: filler });
+  expect(ordinary.afterCrisisHandoff).toBe(false);
+  expect(ordinary.system[1].text).not.toContain('afterCrisisHandoff');
+});
+test('Kai tells the member the plain word for a racist remark in the first reply that hears it, and never repeats their name', () => {
+  expect(KAI_CANDIDATE_PROMPT).toContain('say the word in the first reply after you hear the remark');
+  expect(KAI_CANDIDATE_PROMPT).toContain('"goodnight." not "goodnight, sam."');
+  expect(KAI_CANDIDATE_PROMPT).not.toMatch(/[\u2013\u2014]|--/);
+});

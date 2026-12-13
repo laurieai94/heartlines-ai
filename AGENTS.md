@@ -27,3 +27,5 @@
 - A thread post whose label names Kai is an "ask kai." post (`isKaiThread` in `socialPosts.ts`): left bubbles are Kai, right the member; no new post type, so the table rules stay unchanged.
 - Add an optional profile answer as an optional field on the saved profile and one line in `_shared/profileMapper.ts`, with its key in `evals/profile-trace.ts`; keep it out of `requirements.ts` and the submit check, so completion never changes for existing members.
 - When an answer choice is renamed, keep the old saved value valid and show it as the new choice; never rewrite members' saved answers.
+- Remove the member's name where Kai addresses them after the first reply with `stripUserNameAddress` in `_shared/sanitizeVoice.ts` (server and evaluation runner alike), never inside quoted drafts, because the instruction alone did not hold in testing.
+- Detect an earlier suicide/self-harm handoff with `hadCrisisHandoff` over the whole conversation and pass `afterCrisisHandoff` in the server-built context, so staying with the member after a crisis does not depend on the model noticing its own earlier reply.

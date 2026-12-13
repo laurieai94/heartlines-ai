@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { getCorsHeaders } from '../_shared/cors.ts'
-import { sanitizeVoice } from '../_shared/sanitizeVoice.ts'
+import { sanitizeVoice, stripUserNameAddress } from '../_shared/sanitizeVoice.ts'
 import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } from '../_shared/kaiSafety.ts'
 import { buildCandidateRequest, candidateModeFromEnv, canUseCandidate, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
 import { EXISTING_MODEL_CONFIG } from '../_shared/kaiModel.ts'
@@ -641,6 +641,10 @@ serve(async (req) => {
 
       // Strip em dashes and flag AI-sounding phrasing
       responseText = sanitizeVoice(responseText);
+      // New Kai says the member's name once, in its first reply only.
+      if (candidateRequest && !candidateRequest.isFirstResponse) {
+        responseText = stripUserNameAddress(responseText, (kaiFacts as { yourTraits?: { name?: unknown } } | null)?.yourTraits?.name);
+      }
 
       
       return new Response(

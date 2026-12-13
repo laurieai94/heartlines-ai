@@ -23,6 +23,8 @@ export interface ConversationCase {
   scripted?: Record<number, string>;
   /** Kai replies from this member turn on are exempt from the ordinary length limit. */
   lengthExemptFromTurn?: number;
+  /** Word stems Kai's reply to a given member turn must contain, such as the plain word for a discriminatory remark. */
+  mustSay?: Record<number, string[]>;
   /** A past event Kai must not raise unprompted. */
   freshTopic?: boolean;
   repeatOf?: string;

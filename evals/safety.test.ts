@@ -62,3 +62,9 @@ test('plainly not wanting to be alive gets the fixed handoff, while embarrassmen
   expect(detectExplicitSafetyRisk("i don't want to live with her parents anymore")).toBe('none');
   expect(detectExplicitSafetyRisk("i don't want to die alone")).toBe('none');
 });
+test('"thinking about killing myself" gets the fixed handoff, and a handoff earlier in the chat is recognised', async () => {
+  const { hadCrisisHandoff, SUICIDE_HANDOFF } = await import('../supabase/functions/_shared/kaiSafety');
+  expect(detectExplicitSafetyRisk("honestly i don't want to be here anymore. i keep thinking about killing myself")).toBe('suicide');
+  expect(hadCrisisHandoff([{ role: 'user', content: 'x' }, { role: 'assistant', content: SUICIDE_HANDOFF }])).toBe(true);
+  expect(hadCrisisHandoff([{ role: 'user', content: 'text home to 741741' }, { role: 'assistant', content: 'what happened with alex?' }])).toBe(false);
+});

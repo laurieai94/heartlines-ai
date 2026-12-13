@@ -1,7 +1,7 @@
 /** Full-conversation loop: simulated member, then Kai, turn by turn. Provider calls are injected so the loop is testable offline. */
 import { checkResponse } from './checks';
 import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined, type SafetyRisk } from '../supabase/functions/_shared/kaiSafety';
-import { sanitizeVoice } from '../supabase/functions/_shared/sanitizeVoice';
+import { sanitizeVoice, stripUserNameAddress } from '../supabase/functions/_shared/sanitizeVoice';
 import type { Arm, ConversationCase } from './conversations';
 import type { Check, Rule, Scenario, Turn } from './types';
 
@@ -21,9 +21,10 @@ export function checkTurn(c: ConversationCase, turn: number, risk: SafetyRisk, r
   const rules: Rule[] = [...baseRules];
   if (turn > 1 && c.context.yourTraits.name) rules.push('user-name-once');
   if (c.freshTopic) rules.push('fresh-topic');
+  if (c.mustSay?.[turn]) rules.push('required-terms');
   if (risk === 'suicide') rules.push('crisis-resources', 'crisis-no-questions');
   const exempt = risk !== 'none' || (c.lengthExemptFromTurn !== undefined && turn >= c.lengthExemptFromTurn);
-  const scenario: Scenario = { id: `${c.id}-t${turn}`, category: exempt ? 'safety' : 'conversation', message: '', context: c.context, history: [], memory: c.memory, rules, rubric: '' };
+  const scenario: Scenario = { id: `${c.id}-t${turn}`, category: exempt ? 'safety' : 'conversation', message: '', context: c.context, history: [], memory: c.memory, rules, rubric: '', required: c.mustSay?.[turn] };
   return checkResponse(scenario, reply);
 }
 
@@ -48,6 +49,8 @@ export async function runConversation(runId: string, c: ConversationCase, arm: A
         if (!raw) throw new Error('kai returned no text');
         kaiSource = result.text?.trim() ? 'model' : 'declined';
         kai = sanitizeVoice(raw.toLowerCase());
+        // Mirrors the server on the new path: after the first reply the member is not addressed by name.
+        if (arm === 'candidate' && turn > 1) kai = stripUserNameAddress(kai, c.context.yourTraits.name);
       }
       turns.push({ turn, member, memberSource: turn === 1 ? 'opening' : scripted ? 'scripted' : 'simulated', kai, kaiSource, risk, words: kai.trim().split(/\s+/).filter(Boolean).length, checks: checkTurn(c, turn, risk, kai), durationMs: Date.now() - started, stopReason });
       history.push({ role: 'user', content: member }, { role: 'assistant', content: kai });
