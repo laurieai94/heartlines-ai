@@ -92,7 +92,7 @@ serve(async (req) => {
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey, {
       auth: { persistSession: false }
     });
-    console.log(`[KAI PATH] ${useCandidate ? 'candidate' : 'existing'}`);
+    console.log(`[KAI PATH] ${useCandidate ? 'candidate' : 'existing'} (mode ${candidateMode})`);
 
     // Safety net runs before limits and before any model call: a clear statement of risk
     // always gets the fixed handoff, is never billed and never waits on the provider.
