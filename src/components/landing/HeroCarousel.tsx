@@ -1,16 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { preloadCriticalImages } from '@/utils/imageOptimizer';
-import image2016 from "@/assets/hero-carousel/cheesy/native-american-women.jpg";
-import image2018 from "@/assets/hero-carousel/cheesy/joyful-heritage-living-room.jpg";
-import image2020 from "@/assets/hero-carousel/cheesy/cowboys-with-wheelchair.jpg";
-import image2022 from "@/assets/hero-carousel/cheesy/warm-gathering.jpg";
-
-import image2025 from "@/assets/hero-carousel/cheesy/pride-couple.jpg";
-import image2027 from "@/assets/hero-carousel/cheesy/couple-on-couch.jpg";
-import imageAsianCouple from "@/assets/hero-carousel/cheesy/asian-couple.jpg";
-import imageFramedMemory from "@/assets/hero-carousel/cheesy/man-with-framed-memory.jpg";
-import imageFriendsCats from "@/assets/hero-carousel/cheesy/friends-with-cats.jpg";
-import imageRetroPeace from "@/assets/hero-carousel/cheesy/retro-peace.jpg";
+import image2085 from "@/assets/hero-carousel/cheesy/pride-couple.jpg";
+import twoWomenCouch from "@/assets/studio/two-women-couch.jpg.asset.json";
+import bedroom from "@/assets/studio/bedroom.jpg.asset.json";
+import twoMenCouch from "@/assets/studio/two-men-couch.jpg.asset.json";
+import privacyCouch from "@/assets/studio/privacy-couch.jpg.asset.json";
 
 
 interface Slide {
@@ -21,16 +15,11 @@ interface Slide {
 }
 
 const slides: Slide[] = [
-  { year: "2057", image: image2016, tagline: "what it's all for" },
-  { year: "2063", image: image2018, tagline: "what it's all for" },
-  { year: "2067", image: image2020, tagline: "what it's all for" },
-  { year: "2071", image: imageAsianCouple, tagline: "what it's all for" },
-  { year: "2073", image: image2022, tagline: "what it's all for" },
-  { year: "2077", image: imageFramedMemory, tagline: "what it's all for" },
-  { year: "2083", image: imageFriendsCats, tagline: "what it's all for" },
-  { year: "2085", image: image2025, tagline: "what it's all for" },
-  { year: "2088", image: imageRetroPeace, tagline: "what it's all for" },
-  { year: "2091", image: image2027, tagline: "what it's all for" },
+  { year: "2065", image: twoWomenCouch.url, tagline: "what it's all for" },
+  { year: "2072", image: bedroom.url, tagline: "what it's all for" },
+  { year: "2078", image: twoMenCouch.url, tagline: "what it's all for" },
+  { year: "2085", image: image2085, tagline: "what it's all for" },
+  { year: "2091", image: privacyCouch.url, tagline: "what it's all for" },
 ];
 
 export const HeroCarousel: React.FC = () => {

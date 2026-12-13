@@ -1,3 +1,9 @@
+# Homepage campaign photo refresh
+
+- [x] Replace the carousel photo set with four existing Instagram studio photos and retain the original 2085 couple; preserve layout, lettering and rotation timing.
+- [x] Align initial image preloading with the new photo set.
+- [x] Check all five slides in the running homepage at desktop and phone sizes; all photos load and rotation loops correctly.
+
 # Kai model and prompting refresh
 
 Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-strea-2026-12-10.md`
