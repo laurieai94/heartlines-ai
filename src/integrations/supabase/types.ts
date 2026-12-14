@@ -996,6 +996,13 @@ export type Database = {
         Args: { user_id_input: string }
         Returns: number
       }
+      get_public_waitlist_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          waitlist_active: boolean
+          waitlist_message: string
+        }[]
+      }
       get_subscription_analytics_summary: {
         Args: Record<PropertyKey, never>
         Returns: {

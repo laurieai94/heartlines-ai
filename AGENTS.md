@@ -38,3 +38,4 @@
 
 - Keep the mission manifesto styles scoped to `.mission-page` and `mission-*` classes, using existing brand tokens and open reading sections, so editorial changes cannot restyle other pages.
 - Scope chat member avatar refinements to `chat-user-avatar*` classes and brand tokens, so initial styling never changes Kai portraits or shared avatar defaults.
+- Read public capacity status only through `get_public_waitlist_status`; keep full launch settings admin-only, public waitlist inserts free of invite privileges, and avatar listings scoped to the caller's folder so sign-up and known image links remain usable without exposing internal records.

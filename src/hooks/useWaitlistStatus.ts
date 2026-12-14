@@ -17,9 +17,7 @@ export const useWaitlistStatus = () => {
   const checkWaitlistStatus = useCallback(async () => {
     try {
       const { data, error } = await supabase
-        .from('launch_limits')
-        .select('waitlist_active, waitlist_message')
-        .limit(1)
+        .rpc('get_public_waitlist_status')
         .maybeSingle();
 
       if (error) {

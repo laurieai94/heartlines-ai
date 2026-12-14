@@ -1,5 +1,10 @@
 # Mission editorial manifesto
 
+## Selected security fixes
+- [x] Restrict waitlist submissions, internal launch settings and avatar listings while retaining public status and known image links.
+- [x] Fresh scan cleared the three selected access findings; public status and sign-up screen verified, anonymous internal reads and avatar listings return no records, twelve regression tests pass. Signed-in uploads and real waitlist writes were not exercised.
+- [ ] Leaked-password protection requires the owner to enable it in the connected Supabase project's authentication settings; unavailable to this agent.
+
 - [x] Refined the chat member initial with a coral-to-rose gradient, cream rim, subtle letter depth, optical centering and a fine warm-gold halo. Verified the real chat message component with synthetic messages at 390px, 868px and 1280px; ten existing tests pass. Signed-in member chat was not exercised.
 
 - [x] Moved “how do you two do this?” inside optional +better insights, including situationships; opening, closing and answer selection pass automated interaction checks. Signed-in visual checks unavailable on the user-managed backend.
