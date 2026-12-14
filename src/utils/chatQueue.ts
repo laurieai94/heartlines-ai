@@ -11,8 +11,14 @@ interface QueuedChat {
   messages: ChatMessage[];
   created_at: string;
   updated_at: string;
+  // The partner the chat began with; a retry must not turn it into an unlabelled chat.
+  partner_profile_id?: string | null;
   retryCount: number;
 }
+
+/** The label sent with a retry: the original partner when the chat had one, otherwise nothing (so an existing label is never erased). */
+export const queuedPartnerLabel = (item: { partner_profile_id?: string | null }): { partner_profile_id?: string } =>
+  item.partner_profile_id ? { partner_profile_id: item.partner_profile_id } : {};
 
 class ChatReliabilityQueue {
   private queue: QueuedChat[] = [];
@@ -98,7 +104,8 @@ class ChatReliabilityQueue {
             title: item.title,
             messages: JSON.stringify(item.messages),
             created_at: item.created_at,
-            updated_at: new Date().toISOString()
+            updated_at: new Date().toISOString(),
+            ...queuedPartnerLabel(item)
           }, { 
             onConflict: 'id',
             ignoreDuplicates: false 

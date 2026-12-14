@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { ChatMessage } from '@/types/AIInsights';
 import { useDebouncedPersistence } from '@/hooks/useDebouncedPersistence';
+import { writeRecovery } from '@/utils/chatRecovery';
 
 
 interface ChatEffectsProps {
@@ -54,15 +55,7 @@ export const useChatEffects = ({
     if (!isHistoryLoaded || chatHistory.length === 0) return;
     
     // Save to sessionStorage immediately for quick recovery
-    try {
-      sessionStorage.setItem('current_chat', JSON.stringify({
-        conversationId: currentConversationId,
-        messages: chatHistory,
-        timestamp: Date.now()
-      }));
-    } catch (error) {
-      console.error('Error saving to sessionStorage:', error);
-    }
+    writeRecovery({ conversationId: currentConversationId, messages: chatHistory });
     
     // Use debounced persistence for database/storage operations
     debouncedPersist(chatHistory);

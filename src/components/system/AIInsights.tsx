@@ -8,6 +8,8 @@ import { useTemporaryProfile } from '@/hooks/useTemporaryProfile';
 import { usePersonalProfileData } from '@/hooks/usePersonalProfileData';
 import { usePartnerProfileData } from '@/hooks/usePartnerProfileData';
 import { usePartnerProfiles } from '@/hooks/usePartnerProfiles';
+import { clearRecovery, setRecoveryOwner } from '@/utils/chatRecovery';
+import { toast } from 'sonner';
 import { useProfileGoals } from '@/hooks/useProfileGoals';
 import AIChat from '../chat/AIChat';
 import ProgressiveAccessWrapper from '../auth/ProgressiveAccessWrapper';
@@ -30,7 +32,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
   // Get actual profile data from the questionnaire system
   const { profileData: personalProfileData, isReady: personalDataReady } = usePersonalProfileData();
   const { profileData: partnerProfileData, isLoading: partnerDataLoading, isReady: partnerDataReady } = usePartnerProfileData();
-  const { activeProfileId: activePartnerProfileId, activeProfile } = usePartnerProfiles();
+  const { activeProfileId: activePartnerProfileId, activeProfile, profiles: partnerProfiles, switchProfile, isLoading: partnersLoading } = usePartnerProfiles();
   const { temporaryProfiles, temporaryDemographics, updateTemporaryProfile } = useTemporaryProfile();
   
   const { 
@@ -43,6 +45,15 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
     deleteConversation,
     saveConversation
   } = useChatHistory();
+
+  // The partner the open chat belongs to. It follows the selection only while the chat is empty, so a chat
+  // that already has messages keeps its own partner while it is saved during a partner switch.
+  const chatPartnerRef = useRef<string | null>(null);
+  if (chatHistory.length === 0) chatPartnerRef.current = activePartnerProfileId || null;
+  useEffect(() => {
+    setRecoveryOwner({ partnerId: chatPartnerRef.current });
+  });
+  const persistChat = (messages: ChatMessage[]) => saveConversation(messages, undefined, chatPartnerRef.current);
 
   // Kai's memory is written once per conversation, when it ends: a new chat, a partner switch, opening another
   // saved chat, leaving this page, or ten quiet minutes. A closed tab is caught up the next time the app opens.
@@ -135,7 +146,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
     rememberConversation(conversationIdRef.current);
     
     // Now safe to clear
-    sessionStorage.removeItem('current_chat');
+    clearRecovery();
     setIsStartingNewConversation(true);
     const messages = startNewConversation();
     setChatHistory(messages);
@@ -198,8 +209,23 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
   };
 
   const handleLoadConversation = async (conversationId: string) => {
+    // A saved chat opens with its own partner: the selection follows the chat, never the other way round.
+    const label = conversations.find(c => c.id === conversationId)?.partner_profile_id || null;
+    if (label && label !== activePartnerProfileId) {
+      if (!partnerProfiles.some(p => p.partner_profile_id === label)) {
+        toast("this chat was about a partner profile that no longer exists, so it can't be reopened.");
+        return;
+      }
+      // Persist the open chat under its own partner before the selection moves.
+      window.dispatchEvent(new CustomEvent('chat:beforeNewConversation'));
+      sessionStorage.setItem('current_chat_partner', label);
+      switchProfile(label);
+    }
     if (conversationIdRef.current && conversationIdRef.current !== conversationId) rememberConversation(conversationIdRef.current);
-    const messages = await loadConversation(conversationId);
+    const chatPartner = label ?? activePartnerProfileId ?? null;
+    const messages = await loadConversation(conversationId, chatPartner);
+    if (messages === null) return;
+    chatPartnerRef.current = chatPartner;
     setChatHistory(messages);
   };
 
@@ -222,19 +248,20 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
   useEffect(() => {
     if (
       !historyLoading &&
+      !partnersLoading &&
       !hasLoadedMostRecentRef.current &&
       conversations.length > 0 &&
       chatHistory.length === 0 &&
       !isStartingNewConversation
     ) {
       const loadMessages = async () => {
-        const messages = await loadMostRecentConversation();
+        const messages = await loadMostRecentConversation(activePartnerProfileId || null);
         setChatHistory(messages);
         hasLoadedMostRecentRef.current = true;
       };
       loadMessages();
     }
-  }, [historyLoading, conversations.length, chatHistory.length, loadMostRecentConversation, isStartingNewConversation]);
+  }, [historyLoading, partnersLoading, activePartnerProfileId, conversations.length, chatHistory.length, loadMostRecentConversation, isStartingNewConversation]);
 
   // Auto-show conversation starters for new chats
   useEffect(() => {
@@ -266,7 +293,7 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
             onNewConversation={handleNewConversation}
             onOpenSidebar={() => {}} 
             onSupabaseConfigured={handleSupabaseConfigured}
-            onPersistChat={saveConversation}
+            onPersistChat={persistChat}
             conversations={conversations}
             currentConversationId={currentConversationId}
             historyLoading={historyLoading}

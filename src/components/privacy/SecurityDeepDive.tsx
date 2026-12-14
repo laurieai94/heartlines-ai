@@ -12,15 +12,15 @@ interface SecurityFeature {
 const securityFeatures: SecurityFeature[] = [
   {
     icon: Clock,
-    name: "user-controlled retention & data export",
-    technical: "configurable retention policies (30, 90, 365 days or forever). full data export available anytime in json format. supabase storage protected by rls so files are accessible only when user_id = auth.uid().",
-    meaning: "you decide how long we keep your conversations. export all your data anytime. your uploaded files, like profile pictures, stay locked to your account alone."
+    name: "data export & account deletion",
+    technical: "full data export available anytime in json format. deleting your account cancels any subscription and removes your conversations, profiles, memory and uploaded files. supabase storage protected by rls so files are accessible only when user_id = auth.uid().",
+    meaning: "export all your data anytime, or delete your account and everything in it from your account page. your uploaded files, like profile pictures, stay locked to your account alone."
   },
   {
     icon: Eye,
-    name: "zero-knowledge architecture",
-    technical: "anthropic api calls are routed through edge functions with only conversation context. no personally identifiable information (pii) is ever sent.",
-    meaning: "kai, the ai coach, knows what you say but not who you are. your identity stays separate from your conversations."
+    name: "limited ai context",
+    technical: "anthropic api calls are routed through edge functions. kai receives your messages and the profile answers you saved, including first names, as coaching context. your email address, password and payment details are not part of that context.",
+    meaning: "kai, the ai coach, sees what you write and what you saved in your profiles, first names included, so the coaching is personal. kai does not get your email, password or payment details."
   },
   {
     icon: Key,
@@ -32,13 +32,13 @@ const securityFeatures: SecurityFeature[] = [
     icon: Shield,
     name: "row-level security (rls) & isolated storage",
     technical: "postgresql rls policies enforced on all tables, tied to auth.uid(). each user's data is logically isolated with foreign keys and cascade delete constraints.",
-    meaning: "your data lives in its own locked compartment. if someone hacked into our database, they would only see their own info. when you delete your account, everything tied to you is automatically wiped."
+    meaning: "your data lives in its own locked compartment. other members can only ever reach their own. when you delete your account, everything tied to you is removed."
   },
   {
     icon: Lock,
     name: "encrypted transport & storage",
-    technical: "tls 1.2+ encryption for all data in transit with certificate pinning. aes-256 encryption at rest for all stored data, with keys managed separately.",
-    meaning: "your conversations travel like sealed letters instead of postcards. if someone stole the hard drives, they would find only unreadable gibberish."
+    technical: "tls encryption for all data in transit. stored data is encrypted at rest by our database provider.",
+    meaning: "your conversations travel like sealed letters instead of postcards. stored data is kept encrypted by our database provider."
   },
   {
     icon: Server,

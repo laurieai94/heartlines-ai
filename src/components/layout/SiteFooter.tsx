@@ -3,6 +3,7 @@ import { User, MessageSquare, Settings, Shield, CreditCard, FileText, Mail, Targ
 import { BRAND } from "@/branding";
 import FlipPhoneIcon from "@/components/icons/FlipPhoneIcon";
 import { useAuth } from "@/contexts/AuthContext";
+import { CookieSettingsLink } from "@/components/consent/CookieConsent";
 const SiteFooter = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -139,6 +140,9 @@ const SiteFooter = () => {
         <div className="pt-10 border-t border-white/10">
           <div className="text-center">
             <p className="text-white/70 text-sm mb-4">built by humans figuring it out too</p>
+            <p className="mb-3">
+              <CookieSettingsLink className="text-white/60 hover:text-white/90 text-xs underline" />
+            </p>
             <p className="text-white/50 text-xs">
               © {new Date().getFullYear()} {BRAND.name}. all rights reserved.
             </p>

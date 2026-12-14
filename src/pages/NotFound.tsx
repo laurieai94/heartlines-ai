@@ -1,6 +1,7 @@
 import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import PremiumBackground from "@/components/brand/PremiumBackground";
+import { CookieSettingsLink } from "@/components/consent/CookieConsent";
 
 const NotFound = () => {
   const location = useLocation();
@@ -27,6 +28,7 @@ const NotFound = () => {
             chat with kai
           </Link>
         </div>
+        <CookieSettingsLink className="mt-8 text-xs text-white/50 hover:text-white/80 underline" />
       </div>
     </div>
   );

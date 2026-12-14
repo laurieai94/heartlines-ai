@@ -27,6 +27,7 @@ import Terms from "@/pages/Terms";
 import Contact from "@/pages/Contact";
 import AdminDashboard from "@/pages/AdminDashboard";
 import Studio from "@/pages/Studio";
+import CookieConsent from "@/components/consent/CookieConsent";
 import BrandGuidelines from "@/pages/BrandGuidelines";
 import Showcase from "@/pages/Showcase";
 import ShowcaseDemo from "@/pages/ShowcaseDemo";
@@ -38,6 +39,7 @@ const AppContent = () => {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <CookieConsent />
       <Routes>
         {/* Public landing page - with first-visit splash */}
         <Route path="/" element={

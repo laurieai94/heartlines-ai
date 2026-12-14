@@ -54,7 +54,9 @@ export const cleanupAuthState = () => {
       if (
         key.startsWith('supabase.auth.') || 
         key.includes('sb-') ||
-        key.includes('profile')
+        key.includes('profile') ||
+        key === 'current_chat' ||
+        key === 'current_chat_partner'
       ) {
         sessionStorage.removeItem(key);
       }

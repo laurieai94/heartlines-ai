@@ -6,6 +6,7 @@ import { chatReliabilityQueue } from "@/utils/chatQueue";
 import { logError, logInfo, logWarn } from '@/utils/productionLogger';
 import { batchedStorage } from "@/utils/batchedStorage";
 import { RealtimeChannel } from "@supabase/supabase-js";
+import { chatBelongsToPartner, clearRecovery, readRecovery, setRecoveryOwner, writeRecovery } from "@/utils/chatRecovery";
 
 const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
@@ -16,6 +17,7 @@ export interface ChatConversation {
   messages: ChatMessage[];
   created_at: string;
   updated_at: string;
+  partner_profile_id?: string | null;
 }
 
 // Type guard to check if an object is a valid ChatMessage
@@ -57,6 +59,9 @@ export const useChatHistory = () => {
   
   // Track pending conversation ID to prevent race conditions
   const pendingConversationIdRef = useRef<string | null>(null);
+  // The partner a not-yet-saved chat began with; captured once and reused by every save and retry.
+  const pendingPartnerRef = useRef<string | null | undefined>(undefined);
+  const userIdRef = useRef<string | null>(null);
 
   const fetchConversations = async () => {
     try {
@@ -65,6 +70,8 @@ export const useChatHistory = () => {
         setLoading(false);
         return;
       }
+      userIdRef.current = user.id;
+      setRecoveryOwner({ userId: user.id });
 
       // Try to fetch from database first
       const { data, error } = await supabase
@@ -94,7 +101,10 @@ export const useChatHistory = () => {
       // Final fallback to localStorage
       try {
         const stored = batchedStorage.getItem('chat_conversations') || '[]';
-        const conversations = JSON.parse(stored);
+        // Without a known member, show nothing rather than another member's backup.
+        const conversations = userIdRef.current
+          ? JSON.parse(stored).filter((c: any) => c.user_id === userIdRef.current)
+          : [];
         setConversations(conversations);
       } catch {
         setConversations([]);
@@ -104,7 +114,7 @@ export const useChatHistory = () => {
     }
   };
 
-  const saveConversation = async (messages: ChatMessage[], title?: string) => {
+  const saveConversation = async (messages: ChatMessage[], title?: string, chatPartnerId?: string | null) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || messages.length === 0) return;
@@ -128,7 +138,12 @@ export const useChatHistory = () => {
 
       // A chat belongs to the partner selected when it began; later saves leave that label alone.
       const isNewConversation = !currentConversationId;
-      const partnerAtStart = isNewConversation ? sessionStorage.getItem('current_chat_partner') : null;
+      if (isNewConversation && pendingPartnerRef.current === undefined) {
+        pendingPartnerRef.current = chatPartnerId !== undefined ? chatPartnerId : sessionStorage.getItem('current_chat_partner');
+      }
+      const partnerAtStart = isNewConversation ? (pendingPartnerRef.current ?? null) : null;
+      const knownPartner = partnerAtStart
+        ?? conversations.find(c => c.id === conversationId)?.partner_profile_id ?? null;
 
       const conversationData = {
         id: conversationId,
@@ -163,7 +178,8 @@ export const useChatHistory = () => {
           title: conversationData.title,
           messages: messages,
           created_at: conversationData.created_at,
-          updated_at: conversationData.updated_at
+          updated_at: conversationData.updated_at,
+          ...(knownPartner ? { partner_profile_id: knownPartner } : {})
         });
       } else {
         // Success - update state and clear pending
@@ -171,6 +187,7 @@ export const useChatHistory = () => {
           setCurrentConversationId(conversationId);
         }
         pendingConversationIdRef.current = null;
+        pendingPartnerRef.current = undefined;
         
         // Update local conversations state immediately for sidebar sync
         const conversationForState: ChatConversation = {
@@ -179,7 +196,8 @@ export const useChatHistory = () => {
           title: conversationTitle,
           messages: messages,
           created_at: conversationData.created_at,
-          updated_at: conversationData.updated_at
+          updated_at: conversationData.updated_at,
+          partner_profile_id: knownPartner
         };
         setConversations(prev => {
           const without = prev.filter(c => c.id !== conversationId);
@@ -195,7 +213,8 @@ export const useChatHistory = () => {
       
       const conversationForStorage = {
         ...conversationData,
-        messages: messages
+        messages: messages,
+        partner_profile_id: knownPartner
       };
 
       const existingIndex = localConversations.findIndex((c: any) => c.id === conversationId);
@@ -208,11 +227,7 @@ export const useChatHistory = () => {
       batchedStorage.setItem('chat_conversations', JSON.stringify(localConversations));
 
       // Always save plaintext to sessionStorage for immediate recovery
-      sessionStorage.setItem('current_chat', JSON.stringify({
-        conversationId: conversationData.id,
-        messages: messages,
-        timestamp: Date.now()
-      }));
+      writeRecovery({ conversationId: conversationData.id, messages });
 
     } catch (error) {
       logError('Error saving conversation', error);
@@ -245,53 +260,46 @@ export const useChatHistory = () => {
     }
   };
 
-  const loadConversation = async (conversationId: string): Promise<ChatMessage[]> => {
+  // Returns null when the chat belongs to a different partner than the one selected.
+  const loadConversation = async (conversationId: string, selectedPartnerId: string | null): Promise<ChatMessage[] | null> => {
     const conversation = conversations.find(c => c.id === conversationId);
     if (conversation) {
+      if (!chatBelongsToPartner(conversation.partner_profile_id, selectedPartnerId)) return null;
       setCurrentConversationId(conversationId);
       pendingConversationIdRef.current = null; // Clear pending when loading existing
+      pendingPartnerRef.current = undefined;
       
       // Load and convert messages
       const messages = convertToMessages(conversation.messages);
       
-      // Save decrypted messages to sessionStorage for quick recovery
-      sessionStorage.setItem('current_chat', JSON.stringify({
-        conversationId: conversationId,
-        messages: messages,
-        timestamp: Date.now()
-      }));
+      // Keep a copy for quick recovery
+      setRecoveryOwner({ partnerId: conversation.partner_profile_id ?? selectedPartnerId });
+      writeRecovery({ conversationId, messages });
       
       return messages;
     }
     return [];
   };
 
-  const loadMostRecentConversation = (): ChatMessage[] => {
-    // First check sessionStorage for immediate recovery
-    try {
-      const sessionChat = sessionStorage.getItem('current_chat');
-      if (sessionChat) {
-        const { conversationId, messages, timestamp } = JSON.parse(sessionChat);
-        // Only use if less than 1 hour old
-        if (Date.now() - timestamp < 3600000) {
-          setCurrentConversationId(conversationId);
-          return messages;
-        }
-      }
-    } catch (error) {
-      console.error('Error loading from sessionStorage:', error);
+  const loadMostRecentConversation = (selectedPartnerId: string | null): ChatMessage[] => {
+    // First check this tab's recovery copy; it is only returned for the same member and partner
+    const recovered = readRecovery(userIdRef.current, selectedPartnerId);
+    if (recovered) {
+      setCurrentConversationId(recovered.conversationId);
+      return recovered.messages;
     }
 
-    // Then check for most recent conversation
-    if (conversations.length > 0) {
-      const mostRecent = conversations[0];
+    // Then check for the most recent conversation that belongs to the selected partner
+    const own = conversations.filter(c => chatBelongsToPartner(c.partner_profile_id, selectedPartnerId));
+    if (own.length > 0) {
+      const mostRecent = own[0];
       const conversationAge = Date.now() - new Date(mostRecent.updated_at).getTime();
       
       // If the most recent conversation is older than 24 hours, start fresh
       if (conversationAge > TWENTY_FOUR_HOURS) {
         setCurrentConversationId(null);
         pendingConversationIdRef.current = null;
-        sessionStorage.removeItem('current_chat');
+        clearRecovery();
         return [];
       }
       
@@ -305,7 +313,8 @@ export const useChatHistory = () => {
   const startNewConversation = () => {
     setCurrentConversationId(null);
     pendingConversationIdRef.current = null; // Clear pending ID
-    sessionStorage.removeItem('current_chat');
+    pendingPartnerRef.current = undefined;
+    clearRecovery();
     return [];
   };
 
@@ -340,7 +349,7 @@ export const useChatHistory = () => {
       if (currentConversationId === conversationId) {
         setCurrentConversationId(null);
         pendingConversationIdRef.current = null;
-        sessionStorage.removeItem('current_chat');
+        clearRecovery();
       }
     } catch (error) {
       console.error('Error deleting conversation:', error);

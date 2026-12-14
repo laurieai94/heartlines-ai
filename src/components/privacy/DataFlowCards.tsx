@@ -33,7 +33,7 @@ const flowSteps: FlowStep[] = [
     details: [
       "https/tls 1.2+ encryption for all data in motion",
       "no plaintext transmission - ever",
-      "certificate pinning prevents man-in-the-middle attacks",
+      "encrypted connections between your device and our servers",
       "secure websocket connections for real-time features"
     ]
   },
@@ -46,7 +46,7 @@ const flowSteps: FlowStep[] = [
       "postgresql database with row-level security (rls)",
       "aes-256 encryption at rest for all stored data",
       "your data isolated from other users via rls policies",
-      "automatic backups with same encryption standards"
+      "backups handled by our database provider"
     ]
   },
   {
@@ -56,9 +56,9 @@ const flowSteps: FlowStep[] = [
     description: "intelligent coaching without compromising privacy",
     details: [
       "conversations routed through secure edge functions",
-      "anthropic api receives context only, not personal identifiers",
+      "anthropic receives your messages and saved profile context, including first names, but not your email, password or payment details",
       "ai responses generated based on conversation patterns",
-      "no training on your data - your conversations stay yours"
+      "under anthropic's commercial api terms, your conversations are not used to train their models"
     ]
   },
   {
@@ -67,8 +67,8 @@ const flowSteps: FlowStep[] = [
     title: "you control",
     description: "ultimate power over your digital footprint",
     details: [
-      "configure data retention (30/90/365 days or forever)",
-      "delete conversations or entire account anytime",
+      "choose whether analytics cookies are used",
+      "delete your entire account and its data anytime",
       "export your data in standard formats",
       "privacy settings managed entirely by you"
     ]
