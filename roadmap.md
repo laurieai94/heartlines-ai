@@ -1,5 +1,11 @@
 # Mission editorial manifesto
 
+## Approved payment safeguards
+- [x] Block a second ongoing subscription across tiers and reuse unfinished checkout links; existing price IDs unchanged.
+- [x] Link every supported Stripe subscription update to a verified member and retry failed saves without resetting usage.
+- [x] Twenty-nine synthetic billing tests and twelve app tests pass; both handlers deployed. Invalid checkout sign-in and unsigned/forged notifications rejected; deployed preflight returns 200; build OK.
+- [ ] Live purchase, paid-plan activation and cancellation await the owner's signed-in Stripe check; account eligibility, payouts and actual price amounts cannot be verified from available tools. No real payment was created or charged.
+
 ## Selected security fixes
 - [x] Restrict waitlist submissions, internal launch settings and avatar listings while retaining public status and known image links.
 - [x] Fresh scan cleared the three selected access findings; public status and sign-up screen verified, anonymous internal reads and avatar listings return no records, twelve regression tests pass. Signed-in uploads and real waitlist writes were not exercised.
