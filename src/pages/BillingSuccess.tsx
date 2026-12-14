@@ -40,6 +40,14 @@ const BillingSuccess = () => {
         if (response.error) throw response.error;
         
         setSubscriptionDetails(response.data);
+
+        // Count a paid activation once per checkout, only when the plan is confirmed active.
+        const tier = response.data?.subscription_tier;
+        const countedKey = `plan_activation_counted_${sessionId || 'unknown'}`;
+        if (response.data?.subscribed && ['glow', 'vibe', 'unlimited'].includes(tier) && !sessionStorage.getItem(countedKey)) {
+          sessionStorage.setItem(countedKey, 'true');
+          window.__lovableEvents?.track?.("project.plan_activated", { tier });
+        }
         
         // Invalidate subscription cache globally so all components refresh
         queryClient.invalidateQueries({ queryKey: ['subscription'] });

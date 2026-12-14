@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { deliveryAccepted } from "./delivery.ts";
 import { Resend } from "npm:resend@4.0.0";
 import { renderAsync } from "npm:@react-email/components@0.0.22";
 import React from "npm:react@18.3.1";
@@ -68,11 +69,7 @@ const handler = async (req: Request): Promise<Response> => {
   try {
     const data: ContactRequest = await req.json();
     
-    console.log("Contact form submission received:", { 
-      name: data.name, 
-      email: data.email, 
-      subject: data.subject 
-    });
+    console.log("Contact form submission received");
 
     // Validate input
     const validation = validateContactData(data);
@@ -116,7 +113,14 @@ const handler = async (req: Request): Promise<Response> => {
       html: supportHtml,
     });
 
-    console.log("Support email sent:", supportEmail);
+    // The visitor is told "sent" only when the message actually reached the support inbox's provider.
+    if (!deliveryAccepted(supportEmail)) {
+      console.error("Support email was refused:", supportEmail?.error);
+      return new Response(
+        JSON.stringify({ success: false, error: "Your message could not be sent. Please try again or email support@heartlines.ai." }),
+        { status: 502, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
 
     // Send confirmation to user
     const userEmail = await resend.emails.send({
@@ -126,12 +130,13 @@ const handler = async (req: Request): Promise<Response> => {
       html: userHtml,
     });
 
-    console.log("User confirmation sent:", userEmail);
+    // The confirmation is a courtesy; its failure must not hide that the message itself arrived.
+    if (!deliveryAccepted(userEmail)) console.error("Confirmation email was refused:", userEmail?.error);
 
     return new Response(
       JSON.stringify({ 
         success: true, 
-        message: "Emails sent successfully" 
+        message: "Message delivered to support" 
       }),
       {
         status: 200,
@@ -143,8 +148,8 @@ const handler = async (req: Request): Promise<Response> => {
     
     return new Response(
       JSON.stringify({ 
-        error: "Failed to send email",
-        details: error.message 
+        success: false,
+        error: "Failed to send email" 
       }),
       {
         status: 500,

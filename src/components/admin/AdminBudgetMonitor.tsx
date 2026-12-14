@@ -178,7 +178,7 @@ const AdminBudgetMonitor = () => {
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp className="w-4 h-4 text-coral-400" />
           <span className="text-white/80 font-medium">Capacity Estimates</span>
-          <span className="text-white/40 text-xs">(~${data.costPerTrial.toFixed(2)}/trial)</span>
+          <span className="text-white/40 text-xs">(rough estimate, not measured: ~${data.costPerTrial.toFixed(2)} per trial)</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <div className="flex justify-between items-center">

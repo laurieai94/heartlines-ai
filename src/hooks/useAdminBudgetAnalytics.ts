@@ -104,7 +104,7 @@ export const useAdminBudgetAnalytics = () => {
 
       // Constants
       const monthlyBudget = 100;
-      const costPerTrial = 0.30; // Average cost per trial user
+      const costPerTrial = 0.30; // Planning assumption only; not measured from real usage
 
       // Calculate metrics
       const dailyLimit = limits.max_daily_ai_spend;

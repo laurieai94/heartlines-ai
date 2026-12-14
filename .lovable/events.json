@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.plan_activated": {
+      "event_schema_version": 1,
+      "description": "A member's paid plan was confirmed active after checkout.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "tier": {
+            "enum": [
+              "glow",
+              "vibe",
+              "unlimited"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier"
+        ],
+        "type": "object"
+      }
+    },
+    "project.signup_completed": {
+      "event_schema_version": 1,
+      "description": "A new member verified their email and finished creating an account.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    }
+  }
+}

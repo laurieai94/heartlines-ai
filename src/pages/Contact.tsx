@@ -43,6 +43,7 @@ const Contact = () => {
         body: validatedData
       });
       if (error) throw error;
+      if (!data?.success) throw new Error('Message was not accepted');
       toast.success("Message sent! We'll get back to you soon.", {
         icon: <Sparkles className="w-5 h-5 text-coral-400" />
       });
@@ -60,7 +61,7 @@ const Contact = () => {
           toast.error(err.message);
         });
       } else {
-        toast.error("Failed to send message. Please try again.");
+        toast.error("Your message was not sent. Please try again or email support@heartlines.ai.");
       }
     } finally {
       setIsSubmitting(false);
