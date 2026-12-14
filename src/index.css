@@ -148,6 +148,9 @@
     --burgundy-700: 350 100% 25%;
     --burgundy-800: 350 100% 20%;
     --burgundy-900: 345 90% 12%;
+    --kai-card-base: 348 100% 19%;
+    --kai-card-glow: 349 64% 46%;
+    --kai-card-warmth: 354 63% 39%;
 
     /* Premium questionnaire colors - Rich Burgundy */
     --questionnaire-bg: 350 100% 20%;
@@ -1747,3 +1750,12 @@
   }
 }
 
+
+@layer components {
+  .meet-kai-card {
+    background:
+      radial-gradient(ellipse at 50% 58%, hsl(var(--kai-card-glow) / 0.9), transparent 68%),
+      radial-gradient(ellipse at 80% 100%, hsl(var(--kai-card-warmth) / 0.8), transparent 65%),
+      hsl(var(--kai-card-base));
+  }
+}

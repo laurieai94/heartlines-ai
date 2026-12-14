@@ -592,7 +592,7 @@ const LandingPage = ({
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 lg:gap-20 xl:gap-24 items-start">
               
               <ScrollReveal>
-                <div className="relative flex flex-col items-center justify-start order-1">
+                <div data-testid="meet-kai-card" className="meet-kai-card relative flex flex-col items-center justify-start order-1 rounded-3xl px-5 py-8 md:px-6 md:py-10">
                   <h2 className="text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl font-brand mb-4 md:mb-6 bg-gradient-to-r from-pink-100 via-orange-200 to-pink-100 bg-clip-text text-transparent tracking-wider text-center animate-text-shimmer" style={{
                     textShadow: '0 2px 10px rgba(236, 72, 153, 0.4), 0 4px 16px rgba(251, 146, 60, 0.3)',
                     backgroundSize: '200% auto'

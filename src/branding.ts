@@ -1,4 +1,4 @@
-import kaiPortrait from "./assets/brand/kai-warm-portrait.png.asset.json";
+import kaiPortrait from "./assets/brand/kai-pink-portrait.png.asset.json";
 
 export const BRAND = {
   // Wordmark logo for UI headers and navigation
