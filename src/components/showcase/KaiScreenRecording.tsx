@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageSquare, Send } from "lucide-react";
 import ChatBubble from "@/components/chat/ChatBubble";
+import { BRAND } from "@/branding";
 import { demoConversations } from "@/data/demoConversations";
 import millennialWoman from "@/assets/millennial-woman-portrait.jpg";
 
 type Turn = { kind: "user" | "kai"; text: string; typingMs: number; holdMs: number };
 type Rendered = Turn & { id: number };
 
-const KAI_AVATAR = "/lovable-uploads/kai-avatar-new.png";
+const KAI_AVATAR = BRAND.coach.avatarSrc;
 const USER_AVATAR = millennialWoman;
 const LOOP_PAUSE_MS = 1600;
 

@@ -1,3 +1,8 @@
+# Kai avatar replacement
+
+- [x] Crop the owner-selected screenshot, preserve the previous image, and update the shared portrait, showcase recording and preload.
+- [x] Verified new circular portraits on homepage, showcase, embed, autoplay tour and brand guide at desktop and phone sizes; six existing tests pass. Signed-in member chat cannot be exercised because a session cannot be minted for the user-managed backend.
+
 # Homepage campaign photo refresh
 
 - [x] Create five landscape room extensions for desktop/tablet; preserve current phone photos and untouched sources.

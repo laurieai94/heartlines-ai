@@ -1,3 +1,5 @@
+import kaiPortrait from "./assets/brand/kai-warm-portrait.png.asset.json";
+
 export const BRAND = {
   // Wordmark logo for UI headers and navigation
   wordmarkSrc: "/lovable-uploads/heartlines-logo.png",
@@ -14,6 +16,6 @@ export const BRAND = {
   tagline: "powered by laurie ai",
   coach: {
     name: "kai",
-    avatarSrc: "/lovable-uploads/kai-avatar-new.png"
+    avatarSrc: kaiPortrait.url
   }
 };
