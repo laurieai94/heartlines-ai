@@ -1,5 +1,7 @@
 # Mission editorial manifesto
 
+- [x] Refined the chat member initial with a coral-to-rose gradient, cream rim, subtle letter depth, optical centering and a fine warm-gold halo. Verified the real chat message component with synthetic messages at 390px, 868px and 1280px; ten existing tests pass. Signed-in member chat was not exercised.
+
 - [x] Moved “how do you two do this?” inside optional +better insights, including situationships; opening, closing and answer selection pass automated interaction checks. Signed-in visual checks unavailable on the user-managed backend.
 
 - [x] Replace mission cards with the approved open editorial story and preserve shared navigation and action destinations.

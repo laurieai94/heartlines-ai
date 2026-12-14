@@ -37,3 +37,4 @@
 - Use `BRAND.coach.avatarSrc` for every Kai portrait, including showcase recordings; align HTML preloads with its hosted asset so replacements stay consistent.
 
 - Keep the mission manifesto styles scoped to `.mission-page` and `mission-*` classes, using existing brand tokens and open reading sections, so editorial changes cannot restyle other pages.
+- Scope chat member avatar refinements to `chat-user-avatar*` classes and brand tokens, so initial styling never changes Kai portraits or shared avatar defaults.

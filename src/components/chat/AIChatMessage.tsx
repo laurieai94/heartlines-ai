@@ -97,14 +97,10 @@ const AIChatMessage = memo(({ message, userAvatarUrl, userName, isFirstInGroup =
       <div className="flex-shrink-0 overflow-visible" style={{ contain: 'layout style' }}>
         <div className={`relative overflow-visible ${isMobile ? 'w-[60px] h-[60px]' : 'w-[64px] h-[64px]'} md:w-[68px] md:h-[68px] ${isMobile && !isFirstInGroup ? 'invisible' : ''} flex items-center justify-center`}>
           {/* Subtle glow for avatars */}
-          <div className={`absolute inset-0 rounded-full ${
+          <div className={isUser ? 'chat-user-avatar-halo' : `absolute inset-0 rounded-full ${
             isMobile ? 'blur-[2px] opacity-15' : 'blur-sm opacity-25 drop-shadow-lg'
           } ${
-            isUser 
-              ? isMobile 
-                ? 'bg-gradient-to-r from-coral-400 to-orange-400' 
-                : 'bg-gradient-to-r from-coral-300 to-orange-300'
-              : isError
+            isError
                 ? 'bg-gradient-to-r from-amber-400 to-orange-400'
                 : isMobile 
                   ? 'bg-gradient-to-r from-pink-400 to-coral-400' 
@@ -113,12 +109,12 @@ const AIChatMessage = memo(({ message, userAvatarUrl, userName, isFirstInGroup =
             !isUser && isLoading ? 'animate-pulse' : ''
           }`}></div>
           
-          <Avatar className={`relative z-10 shadow-lg drop-shadow-lg ${isMobile ? 'w-[36px] h-[36px] avatar-mobile' : 'w-[40px] h-[40px]'} md:w-[44px] md:h-[44px] md:border-2 md:border-white ${
+          <Avatar className={`relative z-10 ${isMobile ? 'w-[36px] h-[36px] avatar-mobile' : 'w-[40px] h-[40px]'} md:w-[44px] md:h-[44px] ${
             isUser 
-              ? 'bg-gradient-to-br from-coral-400 to-orange-400' 
+              ? 'chat-user-avatar aspect-square ring-0' 
               : isError
-                ? 'bg-gradient-to-br from-amber-400 to-orange-500'
-                : 'bg-gradient-to-br from-coral-400 to-burgundy-500'
+                ? 'shadow-lg drop-shadow-lg md:border-2 md:border-white bg-gradient-to-br from-amber-400 to-orange-500'
+                : 'shadow-lg drop-shadow-lg md:border-2 md:border-white bg-gradient-to-br from-coral-400 to-burgundy-500'
           } ${
             !isUser && isLoading ? 'ring-4 ring-pink-400/40 animate-pulse' : ''
           }`}>
@@ -126,12 +122,9 @@ const AIChatMessage = memo(({ message, userAvatarUrl, userName, isFirstInGroup =
               <AvatarImage src={userAvatarUrl} alt={userName || 'User'} className="object-cover" loading="eager" {...({ fetchpriority: "high" } as any)} />
             ) : isUser ? (
               <AvatarFallback 
-                className="bg-gradient-to-br from-coral-400 to-orange-400 text-white text-base md:text-lg font-medium uppercase"
-                style={{
-                  fontFamily: "'Shrikhand', cursive"
-                }}
+                className="chat-user-avatar-initial text-base md:text-lg font-medium uppercase"
               >
-                {userName ? userName.charAt(0).toUpperCase() : <User className="w-4 h-4 md:w-4 md:h-4" />}
+                <span>{userName ? userName.charAt(0).toUpperCase() : <User className="w-4 h-4 md:w-4 md:h-4" />}</span>
               </AvatarFallback>
             ) : isError ? (
               <AvatarFallback className="bg-gradient-to-br from-amber-400 to-orange-500 text-white">
