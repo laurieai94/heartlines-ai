@@ -2,7 +2,7 @@
 
 Covers all items in the 14 December QA report, in the report's repair order. Each step is narrow and reversible, with its own check. No redesign, no Kai tuning, no ad spend.
 
-Two choices are pending your answers; the plan currently assumes **real account deletion** and a **cookie banner where consent is required**.
+Your two choices are built in: **real account deletion** and a **cookie banner where consent is required**.
 
 ## Step 1. Close the two access holes (release blockers)
 
@@ -12,10 +12,10 @@ Two choices are pending your answers; the plan currently assumes **real account 
 
 ## Step 2. Make privacy promises true
 
-- **Account deletion (assumed: really delete).** The button cancels any active subscription, removes chats, profiles, memory, reminders and photos, then removes the account. Billing records required for tax stay with Stripe. The confirmation wording matches what happens. If you choose "send a request" instead, the button emails you the request and the wording says so.
+- **Account deletion (really delete).** The button cancels any active subscription, removes chats, profiles, memory, reminders and photos, then removes the account. Billing records required for tax stay with Stripe. The confirmation wording matches what happens.
 - **Privacy settings.** Remove the "take effect immediately" claim for settings that are only stored on the device. The retention and marketing-email switches either get wired to something real or are removed; the plan removes the two that do nothing today and keeps honest wording. (Optional idea below.)
 - **Privacy page claims.** Correct "no personally identifiable information is ever sent" (names are sent to the AI provider as coaching context), remove "certificate pinning", and soften any claim that could not be evidenced.
-- **Tracking consent (assumed: banner where required).** Google Analytics waits for a choice in regions that require consent; the choice is remembered and changeable from the footer.
+- **Tracking consent (banner where required).** Google Analytics waits for a choice in regions that require consent; the choice is remembered and changeable from the footer.
 - Check: deletion run on a made-up test member you create; fresh-browser check that tracking does not start before consent.
 
 ## Step 3. Keep partner chats separate
