@@ -35,3 +35,5 @@
 - Detect an earlier suicide/self-harm handoff with `hadCrisisHandoff` over the whole conversation and pass `afterCrisisHandoff` in the server-built context, so staying with the member after a crisis does not depend on the model noticing its own earlier reply.
 
 - Use `BRAND.coach.avatarSrc` for every Kai portrait, including showcase recordings; align HTML preloads with its hosted asset so replacements stay consistent.
+
+- Keep the mission manifesto styles scoped to `.mission-page` and `mission-*` classes, using existing brand tokens and open reading sections, so editorial changes cannot restyle other pages.

@@ -1,3 +1,8 @@
+# Mission editorial manifesto
+
+- [x] Replace mission cards with the approved open editorial story and preserve shared navigation and action destinations.
+- [x] Verified the open story, no horizontal overflow, reduced motion, shared footer and both action destinations at 320px, 390px, 868px and 1280px; six front-end tests pass and build OK.
+
 # Kai avatar replacement
 
 - [x] Matched the screenshot’s warm pink portrait throughout and burgundy-rose homepage card; checked at desktop, tablet and phone sizes; six existing tests pass.
