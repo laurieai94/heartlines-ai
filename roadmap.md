@@ -1,5 +1,7 @@
 # Mission editorial manifesto
 
+- [x] Moved “how do you two do this?” inside optional +better insights, including situationships; opening, closing and answer selection pass automated interaction checks. Signed-in visual checks unavailable on the user-managed backend.
+
 - [x] Replace mission cards with the approved open editorial story and preserve shared navigation and action destinations.
 - [x] Verified the open story, no horizontal overflow, reduced motion, shared footer and both action destinations at 320px, 390px, 868px and 1280px; six front-end tests pass and build OK.
 

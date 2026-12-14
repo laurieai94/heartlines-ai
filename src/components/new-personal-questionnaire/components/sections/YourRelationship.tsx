@@ -47,7 +47,7 @@ const YourRelationship = ({
   const isSingle = ['on the apps', 'single & taking a break from dating', 'single & living my best life', 'recently single', 'casually seeing people'].includes(profileData.relationshipStatus?.toLowerCase());
   const isTalking = profileData.relationshipStatus?.toLowerCase() === 'talking stage' || profileData.relationshipStatus?.toLowerCase() === 'soft launching someone new';
   const hasRelationship = ['in a relationship (official)', 'engaged', 'married', 'domestic partnership'].includes(profileData.relationshipStatus?.toLowerCase());
-  // Optional one-tap question, shown outside the collapsed optional group so people seeing someone actually see it.
+  // Show the optional relationship-structure question only for people seeing someone.
   const isSeeingSomeone = isTalking || hasRelationship || profileData.relationshipStatus?.toLowerCase() === 'situationship';
   const isSeparatedDivorced = profileData.relationshipStatus?.toLowerCase() === 'separated/divorced';
   const isWidowed = profileData.relationshipStatus?.toLowerCase() === 'widowed';
@@ -68,11 +68,10 @@ const YourRelationship = ({
         <SingleSelect options={relationshipStatusOptions} selectedValue={normalizedValue === "It's complicated" ? "Situationship" : (normalizedValue === "Talking to someone" ? "Talking stage" : (normalizedValue || ''))} onSelect={value => updateField('relationshipStatus', value)} />
       </QuestionCardSimple>
 
-      {isSeeingSomeone && <RelationshipStructureCard profileData={profileData} updateField={updateField} />}
-
       {/* Optional Follow-up Questions */}
-      {(isSingle || isTalking || hasRelationship || isSeparatedDivorced || isWidowed) && (
+      {(isSingle || isSeeingSomeone || isSeparatedDivorced || isWidowed) && (
         <OptionalGroup id="relationship-optional-group">
+          {isSeeingSomeone && <RelationshipStructureCard profileData={profileData} updateField={updateField} />}
           <Suspense fallback={<QuestionSkeleton />}>
             {isSingle && <SinglePersonQuestions profileData={profileData} handleMultiSelect={handleMultiSelect} />}
             {isTalking && <TalkingStageQuestions profileData={profileData} updateField={updateField} handleMultiSelect={handleMultiSelect} />}
