@@ -1,3 +1,9 @@
+# Pre-marketing QA — 14 December 2026
+- [x] Audited public published/preview pages, domains, updated imagery and anonymous guards; ran 175 existing tests. Findings in `.lovable/reviews/launch-qa.md` and Files.
+- [x] Reported confirmed usage-write/spend-view access risks, deletion/privacy mismatch, contact acknowledgement risk and unverified partner restoration; no behavior or records changed.
+- [ ] Member-only walkthrough, physical iPhone, real billing activation/cancellation, support receipt and studio downloads await owner-run checks; automatic test sign-in unavailable for the user-managed backend.
+- [ ] Remediation waits on separate approval; this audit did not authorize repairs, charges, deletion, marketing launch or full deep security scan.
+
 # Publish and creative assets
 - [x] Updated all four matching Instagram studio photo choices; actual post template checked with synthetic photo posts and twelve tests pass. Existing saved posts resolve the same photo keys to new images; no captions or records changed.
 - [x] Prepared publication after fresh security scan (one existing informational leaked-password setting finding), twelve tests and clean build; publication requested in this turn.

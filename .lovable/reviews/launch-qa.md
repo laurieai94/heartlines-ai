@@ -1,0 +1,124 @@
+# heartlines: pre-marketing QA
+
+Reviewed 14 December 2026. **Recommendation: hold paid traffic until the priority access and privacy issues are resolved and the signed-in/payment walkthrough passes.** The visual site is much further along than its verified member journey. No redesign is needed for launch.
+
+This was a read-only QA audit. No app behavior, member records, prices, provider settings, advertising settings or access policies were changed. No emails, purchases, deletions, live AI evaluation batches or publishing were initiated.
+
+## What passed
+
+| Check | Evidence and limits |
+|---|---|
+| Published release | Publish settings show public visibility, updated at 16:41 UTC on 14 December, commit `c719198a`, with no unpublished saved changes at the time checked. |
+| Public domains | A fresh browser opened heartlines.ai without a Lovable gate. www.heartlines.ai and heartlines-ai.lovable.app reached the same canonical site. |
+| Public pages | Homepage, plans, mission, contact, terms and privacy opened; public content pages survived direct reloads. Checked the published site at 390×844, 722×833 and 1280×1800, and preview at 1280×1800. No horizontal document overflow on those five content pages. |
+| Updated imagery | All five photos loaded; four changed scenes used the new varied-pose assets. First-screen full-width carousel fit passed at each checked size. All five captions and the phone wordmark were visually reviewed on the published phone layout. Original 2085 remains. Shared Kai image loaded the mature portrait. |
+| Anonymous access | Coach led to sign-in; account returned to the homepage; admin and studio showed Access Denied. This does not verify ordinary signed-in members are denied admin access. |
+| Navigation | Missing route showed 404, its home link returned to the homepage, and browser back/forward worked between mission and plans. A sampled keyboard focus had a visible outline; this is not a full accessibility certification. |
+| Existing regression tests | 12 front-end tests, 116 Kai tests, 12 cross-session tests, 6 client memory-helper tests and 29 billing tests passed: **175 total**. Synthetic tests do not prove live member behavior, provider quality or Stripe delivery. |
+| Deployed invalid requests | Checkout and Kai rejected explicit invalid tokens with 401. Stripe webhook rejected a request without signature with 400. Contact rejected an empty submission with 400, without sending an email. |
+| Recent selected access restrictions | Anonymous internal launch-limit read returned no rows. Public capacity read returned 200. Current policies restrict waitlist priority fields, avatar ownership and studio access. Real waitlist submissions and signed-in uploads were not performed. |
+
+Fresh first-visit checks took approximately 3.2–3.9 seconds through the splash on the successful published-site run. This is one sandbox observation, not a real-user performance percentile or a slow-network benchmark.
+
+## Priority findings
+
+### 1. Public action can alter a member's message usage — release blocker
+
+The message-usage function is executable by both anonymous visitors and signed-in members, runs with elevated permissions, and accepts any supplied member ID and positive or negative usage delta. Its body does not verify the caller or constrain the delta. An outside caller with a member ID can change that member's monthly usage.
+
+**Evidence:** live function definition and effective execution privileges. The function was **not invoked** to test exploitation: that would change member records.
+
+**Smallest proposed fix:** reserve usage writes for the trusted chat service, remove public/member execution permission, and verify legitimate chat still records exactly one successful send. Test anonymous and normal-member rejection without altering real accounts.
+
+### 2. Internal spending summaries are publicly readable — access issue
+
+Two aggregate spending views return internal daily/hourly AI spend and request counts; the daily view also includes unique-member counts. They run with their creator's permissions and are selectable anonymously. Anonymous read-only requests returned one row from each. No private row values were reproduced in this report.
+
+**Smallest proposed fix:** remove anonymous and ordinary-member access and preserve a verified admin-only reporting path. These are aggregate business metrics, not exposed relationship transcripts.
+
+The database advisor reported 39 flags across six types. This does **not** mean 39 exploits: several functions are intentional public endpoints, trigger functions cannot be called as normal data APIs, and the two analytics functions inspected have internal admin checks. Effective privileges and handler behavior need individual review. Do not blindly change every flagged item.
+
+### 3. Account deletion promises do not match the action — trust/privacy blocker
+
+The confirmation says the account and all data will be permanently deleted. The handler instead verifies a password, clears local sign-in state, signs out, then asks the member to contact support. No account-deletion operation occurs in this handler.
+
+**Smallest proposed fix:** either make this an honest deletion-request flow with a real owner-delivered request, or separately approve complete deletion with billing and storage handling. Do not merely change the success wording while leaving the confirmation promise intact.
+
+### 4. Privacy controls and claims overstate what is enforced — trust/privacy blocker
+
+The retention, marketing-email and anonymous-usage preferences are saved as browser settings by PrivacyManager. The inspected preference keys are not read by a server retention worker or tracking gate. The public page says changes take effect immediately and offers account deletion anytime.
+
+Other claims require correction or verification:
+- “no personally identifiable information is ever sent” conflicts with sending saved personal and partner names in Kai's context.
+- “certificate pinning” is stated, but no implementation was established in this web app.
+- Provider training, encryption-at-rest/backups and retention assurances require evidence beyond the public copy; they were not certified here.
+- Google Analytics loads and sends a collection request before any consent choice in the fresh-browser check. The browser “anonymous usage” preference is not consulted by the inspected loading code. Verify consent requirements for the actual audiences before ads.
+
+**Smallest proposed fix:** publish accurate claims now and separately scope any genuinely enforced retention/deletion/preferences work. Do not remove essential disclosures about the AI provider to make the wording easier.
+
+### 5. Saved chats can be restored for a different selected partner — high-priority unverified runtime risk
+
+Both history opening and automatic recovery load messages without checking the chat's partner. Session recovery also reads a shared `current_chat` key. A partner switch clearing the screen does not establish that these later restore paths are safe.
+
+The retry queue also drops the partner label when it writes a failed chat. This needs separate approval for the previously identified larger fix: capture one immutable save payload and preserve it for initial save and retries.
+
+**Smallest proposed next step:** run the two-partner and two-member walkthrough below; then approve matching-partner restoration and consistent ownership across retries. Code evidence confirms missing checks; a live cross-partner or cross-member leak was not reproduced in this audit.
+
+### 6. Contact delivery can report success without confirmed delivery — support risk
+
+The sender awaits two Resend send calls but does not inspect their returned errors before returning success. The browser also does not inspect the response's `success` field. A returned provider error could be presented as a successful submission.
+
+**Smallest proposed fix:** acknowledge only accepted delivery and store/notify requests reliably. Then send one authorized test message and confirm receipt in support@heartlines.ai. No message was sent during this audit because a test sender and submission were not authorized.
+
+## Before scaling marketing
+
+- **Real billing delivery remains unverified.** Local tests passed, but an actual authorized checkout, subscription activation, allowance, receipt, cancellation and cycle-end downgrade must pass. Stripe eligibility, payout details and current price amounts need owner verification. Do not infer success from the redirect alone.
+- **Conversion measurement is incomplete.** Visitor analytics and clicks are enabled, Google Analytics requests were observed, but no custom project events appeared in the 7 December 18:42 UTC–14 December 18:42 UTC window. No project event registration file was found. Completed sign-up and paid activation are not established conversion events. GA4 account configuration was not accessible; goals configured there remain unverified.
+- **Owner revenue reporting uses old assumptions.** The live admin subscription summary computes glow/vibe/unlimited revenue at $15/$30/$50, while the site advertises $19/$29/$39. Its broad joins also warrant validation before using totals for profitability. This is an analytics issue, not proof of an incorrect customer charge. The budget display uses a fixed $0.30 per trial-member estimate; do not treat it as measured acquisition cost.
+- **Known-leaked password protection remains off in the saved scan.** Owner must enable it in the connected Supabase project's authentication settings, then recheck. Existing saved database and dependency results are marked stale. This audit did not start a full deep security scan or claim the app is clean.
+- **Accessibility polish:** password visibility controls have no accessible name. The repeated public-page button initially flagged by the simple DOM check actually gets “Menu” from its child image: that is not a missing-name finding. The carousel continues rotating with reduced motion requested and has no pause control; consider accessible motion controls before broad rollout. Full contrast, screen-reader and focus-trap review remains unverified.
+- **Desktop layout polish:** the tall-desktop first screen shows a large burgundy gap below the photo before the next content. This is a non-blocking visual observation, not a reason to redesign before launch.
+
+## Not reproduced / not checked
+
+A previous dev-server log contains a maximum-update-depth warning at AIInsights. Signed-in coach was unavailable, so this is a historical symptom to reproduce, not a confirmed current loop or named root cause.
+
+Some automated page transitions logged a failed capacity request. An independent read from the published signup page returned 200 successfully. Treat this as intermittent/possibly transition-aborted, not proof that capacity status is broken. Verify the fresh-member signup path on a real device.
+
+The recorded public-error query returned no joined error rows for 13 December 18:43 UTC–14 December 18:43 UTC. That does not establish zero client errors: captured telemetry and joins are limited.
+
+Not exercised: new account creation, verification/reset emails, welcome dialog, signed-in profile saving/avatar uploads, live chat sends and retries, live memory triggers, physical iPhone keyboard/Safari, signed-in studio downloads, slow-network recovery, exact contrast audit, search indexing/Search Console, receipts/payouts and real support delivery. The connected user-managed Supabase project does not allow Lovable to mint a test session. No credentials are requested.
+
+## Owner walkthrough: use made-up relationship data
+
+1. Create two dedicated test members yourself; do not use real relationship answers. Verify email, welcome, sign-out/sign-in and password reset links all return to heartlines.ai.
+2. For test member A, save a personal profile, add partner A and partner B, leave the relationship-structure question optional, reload and confirm saved answers/completion. Upload an avatar and reload it.
+3. Chat about partner A; switch to B; open A's saved conversation; leave coach and return; reload. Confirm the partner selected, messages displayed and Kai's answers always agree. Record failures without sharing private text.
+4. Start a chat, send a final exchange, start another chat, and later ask about a made-up remembered plan. Check it remains a plan until you explicitly say it happened. Test a failed save/retry with a delayed connection.
+5. Sign out A and sign in B in the same browser. Confirm no A messages/profiles/avatar appear. Test across tabs as well.
+6. On an actual iPhone, open the keyboard and send, scroll, reload and switch partners. Confirm controls remain visible and the screen does not freeze.
+7. In a separately authorized Stripe test-mode or controlled real purchase, verify the advertised plan, checkout, receipt, account tier and allowance. Attempt duplicate checkout, cancel and verify cycle-end benefits. Clearly label test mode versus a real charge.
+8. As admin, confirm studio loads saved drafts, download one image and verify the actual file. Confirm a normal member cannot open studio or admin. Send a separately authorized contact test and confirm owner delivery.
+
+## Recommended repair order
+
+1. Restrict message-usage writes and spending-summary access.
+2. Resolve deletion and privacy/consent promises accurately.
+3. Verify/fix partner restoration and retry ownership, then complete the two-member walkthrough.
+4. Confirm billing and support delivery end to end.
+5. Establish completed-sign-up/paid-activation measurement and validate owner revenue numbers.
+6. Address accessible password controls/motion and optional desktop spacing polish.
+
+Keep changes reversible and narrow. No shorter-reply tuning, new models, redesigned pages or ad spend is included.
+
+## Technical evidence index
+
+- `src/components/account/AccountSecurity.tsx`: deletion handler and confirmation.
+- `src/utils/encryption.ts`, `src/components/privacy/PrivacySettings.tsx`, `src/components/privacy/DataFlowCards.tsx`, `SecurityDeepDive.tsx`, `index.html`: local preferences and privacy/analytics claims.
+- `src/hooks/useChatHistory.tsx`, `src/components/system/AIInsights.tsx`, `src/utils/chatQueue.ts`: restore paths and queued ownership.
+- Live definitions/privileges for `public.increment_message_usage(uuid,date,integer)`, `public.daily_ai_spend_summary`, `public.hourly_ai_spend`.
+- Live `get_subscription_analytics_summary()` uses $15/$30/$50; admin checks in this and `get_user_analytics_summary()` were confirmed, so anonymous-execution advisor flags alone do not prove those return private records.
+- `supabase/functions/send-contact-email/index.ts`: unchecked Resend return objects.
+- Browser evidence under `/tmp/browser/launch-qa`, `launch-followup`, `launch-network`, `launch-kai`; synthetic test output captured for this turn. Temporary scripts/screenshots are not guaranteed to persist.
+
+The test report is complete within accessible, non-destructive scope. **Launch clearance is not granted:** the above fixes need separate approval, and member/payment checks await owner-run evidence.
