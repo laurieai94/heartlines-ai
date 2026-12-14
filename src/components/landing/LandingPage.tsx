@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Heart, Users, Target, Sparkles, ArrowRight, MessageCircle, Brain, Phone, MessageSquare, User, Home, CreditCard, Settings, UserPlus, MessageCircleHeart, CircleSlash, Bolt, Shield, Lock, LogOut } from "lucide-react";
+import { Heart, Users, Target, Sparkles, ArrowRight, MessageCircle, Brain, Phone, MessageSquare, User, Home, CreditCard, Settings, MessageCircleHeart, CircleSlash, Bolt, Shield, Lock, LogOut } from "lucide-react";
 import FlipPhoneIcon from '../icons/FlipPhoneIcon';
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -714,17 +714,17 @@ const LandingPage = ({
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               {[
-                { step: "01", title: "build your profile", icon: <UserPlus className="w-5 h-5" /> },
-                { step: "02", title: "add your person", icon: <Heart className="w-5 h-5" /> },
-                { step: "03", title: "chat with kai", icon: <MessageCircleHeart className="w-5 h-5" /> },
-                { step: "04", title: "try it irl", icon: <Sparkles className="w-5 h-5" /> },
+                { title: "build your profile", icon: <User className="w-5 h-5 md:w-7 md:h-7" strokeWidth={1.75} /> },
+                { title: "add your person", icon: <Heart className="w-5 h-5 md:w-7 md:h-7" strokeWidth={1.75} /> },
+                { title: "chat with kai", icon: <MessageCircleHeart className="w-5 h-5 md:w-7 md:h-7" strokeWidth={1.75} /> },
+                { title: "try it irl", icon: <Sparkles className="w-5 h-5 md:w-7 md:h-7" strokeWidth={1.75} /> },
               ].map((item, index) => (
                 <ScrollReveal key={index} delay={index * 150}>
                   <div className="relative flex flex-col items-center text-center">
-                    {/* Step number dot */}
-                    <div className="flex-shrink-0 w-10 h-10 md:w-16 md:h-16 rounded-full flex items-center justify-center mb-3 md:mb-5 z-10
+                    {/* Step icon dot; the title below supplies its accessible meaning. */}
+                    <div aria-hidden="true" className="flex-shrink-0 w-10 h-10 md:w-16 md:h-16 rounded-full flex items-center justify-center mb-3 md:mb-5 z-10 text-white
                       bg-gradient-to-br from-coral-400 to-pink-500 shadow-lg shadow-pink-500/30">
-                      <span className="text-white text-sm md:text-xl font-medium font-brand">{item.step}</span>
+                      {item.icon}
                     </div>
 
                     <div>
