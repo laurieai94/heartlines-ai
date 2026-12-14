@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { preloadCriticalImages } from '@/utils/imageOptimizer';
-import image2085 from "@/assets/hero-carousel/cheesy/pride-couple.jpg";
+import image2085 from "@/assets/hero-carousel/2085-portrait.jpg.asset.json";
 import twoWomenCouch from "@/assets/hero-carousel/women-wide.jpg.asset.json";
 import bedroom from "@/assets/hero-carousel/bedroom-wide.jpg.asset.json";
 import twoMenCouch from "@/assets/hero-carousel/partners-wide.jpg.asset.json";
@@ -18,7 +18,7 @@ const slides: Slide[] = [
   { year: "2065", image: twoWomenCouch.url, tagline: "what it's all for" },
   { year: "2072", image: bedroom.url, tagline: "what it's all for" },
   { year: "2078", image: twoMenCouch.url, tagline: "what it's all for" },
-  { year: "2085", image: image2085, tagline: "what it's all for" },
+  { year: "2085", image: image2085.url, tagline: "what it's all for" },
   { year: "2091", image: privacyCouch.url, tagline: "what it's all for" },
 ];
 
@@ -75,7 +75,7 @@ export const HeroCarousel: React.FC = () => {
             src={slide.image}
             alt={`Year ${slide.year}`}
             className="block w-full h-auto"
-            width={slide.year === '2085' ? 1920 : 1152}
+            width={slide.year === '2085' ? 960 : 1152}
             height={slide.year === '2085' ? 1200 : 1440}
             style={{ objectPosition: 'center', filter: 'sepia(0.12) saturate(0.9) contrast(1.02) brightness(0.98)', ...slide.imageStyle }}
             loading={index < 8 ? "eager" : "lazy"}
@@ -110,11 +110,9 @@ export const HeroCarousel: React.FC = () => {
               background: 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.45) 100%)',
             }}
           />
-          </div>
-
-
+          <div className="absolute inset-x-0 bottom-0 h-1/4 pointer-events-none bg-gradient-to-t from-black/50 to-transparent" />
           {/* Year Number - Bottom Left */}
-          <div className="relative px-8 py-6 md:px-16 md:py-10 z-10 bg-burgundy-800">
+          <div className="absolute bottom-3 left-4 md:bottom-8 md:left-12 z-10" data-testid={`photo-caption-${slide.year}`}>
             <h2 
                 className="text-4xl md:text-6xl font-brand leading-none mb-2"
               style={{
@@ -128,9 +126,10 @@ export const HeroCarousel: React.FC = () => {
             </h2>
             
             {/* Tagline */}
-            <p className="text-white text-lg md:text-2xl font-sans tracking-wide drop-shadow-lg">
+            <p className="text-white text-sm md:text-2xl font-sans tracking-wide drop-shadow-lg">
               {slide.tagline}
             </p>
+          </div>
           </div>
         </div>
       ))}

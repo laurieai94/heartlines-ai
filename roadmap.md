@@ -1,5 +1,9 @@
 # Homepage campaign photo refresh
 
+- [x] Create a closer homepage-only portrait crop of the original 2085 couple and align preloads; preserve the original.
+- [x] Move year and tagline onto every photo at bottom left, removing the caption strip.
+- [x] Verify all five slides at 320px, 430px, 770px and 1280px, including edge-to-edge photos, on-photo captions, stable rotation and six passing regression tests.
+
 - [x] Render photos edge to edge at natural height, with captions below and stable space during rotation.
 - [x] Check all five slides at 320px, 430px, 770px and 1280px: edge-to-edge natural proportions, captions below, no horizontal scrolling or rotation shifts; six regression tests pass.
 

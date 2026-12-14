@@ -1,7 +1,7 @@
 // Critical resources that must load before showing the landing page
 import { BRAND } from '@/branding';
 import heartlinesLogo from "@/assets/heartlines-logo-white.svg";
-import image2085 from "@/assets/hero-carousel/cheesy/pride-couple.jpg";
+import image2085 from "@/assets/hero-carousel/2085-portrait.jpg.asset.json";
 import twoWomenCouch from "@/assets/hero-carousel/women-wide.jpg.asset.json";
 import bedroom from "@/assets/hero-carousel/bedroom-wide.jpg.asset.json";
 import twoMenCouch from "@/assets/hero-carousel/partners-wide.jpg.asset.json";
@@ -16,7 +16,7 @@ export const CRITICAL_IMAGES_MOBILE = [
   twoWomenCouch.url,        // First 4 carousel images for smooth start
   bedroom.url,
   twoMenCouch.url,
-  image2085,
+  image2085.url,
 ] as const;
 
 // Desktop: Preload ALL carousel images for zero progressive loading
@@ -27,7 +27,7 @@ export const CRITICAL_IMAGES_DESKTOP = [
   twoWomenCouch.url,        // All 5 carousel images
   bedroom.url,
   twoMenCouch.url,
-  image2085,
+  image2085.url,
   privacyCouch.url,
 ] as const;
 
