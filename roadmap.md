@@ -20,6 +20,8 @@
 
 # Kai avatar replacement
 
+- [x] Applied the closer, sharpened portrait through the shared avatar and preload; preserved previous portraits. Circular homepage rendering verified at 390px, 868px and 1280px; twelve tests pass. Signed-in chat was not exercised.
+
 - [x] Generate a warmer, open expression preserving Kai’s curls, freckles, pink background and original assets; update the shared portrait and preload.
 - [x] Verified the warmer circular portrait loads at 390px, 868px and 1280px in the running homepage; signed-in chat was not exercised.
 
