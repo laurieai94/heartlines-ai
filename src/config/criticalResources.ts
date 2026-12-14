@@ -2,10 +2,10 @@
 import { BRAND } from '@/branding';
 import heartlinesLogo from "@/assets/heartlines-logo-white.svg";
 import image2085 from "@/assets/hero-carousel/cheesy/pride-couple.jpg";
-import twoWomenCouch from "@/assets/studio/two-women-couch.jpg.asset.json";
-import bedroom from "@/assets/studio/bedroom.jpg.asset.json";
-import twoMenCouch from "@/assets/studio/two-men-couch.jpg.asset.json";
-import privacyCouch from "@/assets/studio/privacy-couch.jpg.asset.json";
+import twoWomenCouch from "@/assets/hero-carousel/women-wide.jpg.asset.json";
+import bedroom from "@/assets/hero-carousel/bedroom-wide.jpg.asset.json";
+import twoMenCouch from "@/assets/hero-carousel/partners-wide.jpg.asset.json";
+import privacyCouch from "@/assets/hero-carousel/privacy-wide.jpg.asset.json";
 
 // Mobile: Load critical above-fold images + first 4 carousel slides
 // Desktop: Load all resources for complete initial experience

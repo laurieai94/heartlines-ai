@@ -1,5 +1,9 @@
 # Homepage campaign photo refresh
 
+- [x] Create four wider homepage-only photos with distinct affectionate poses; preserve the original 2085 photograph and studio assets.
+- [x] Fit complete photos above the year lockup and align critical-image preloads.
+- [x] Verify all five photos at 320px, 430px, 770px and 1280px; rotation loops, full photos fit above the year, and six regression tests pass.
+
 - [x] Move the phone wordmark into a separate burgundy strip above the photos; retain the desktop overlay.
 - [x] Check every slide at 320px and 430px phone widths, visible wordmark strip below navigation, scrolling, and unchanged desktop placement.
 

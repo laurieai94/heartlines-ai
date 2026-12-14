@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { preloadCriticalImages } from '@/utils/imageOptimizer';
 import image2085 from "@/assets/hero-carousel/cheesy/pride-couple.jpg";
-import twoWomenCouch from "@/assets/studio/two-women-couch.jpg.asset.json";
-import bedroom from "@/assets/studio/bedroom.jpg.asset.json";
-import twoMenCouch from "@/assets/studio/two-men-couch.jpg.asset.json";
-import privacyCouch from "@/assets/studio/privacy-couch.jpg.asset.json";
+import twoWomenCouch from "@/assets/hero-carousel/women-wide.jpg.asset.json";
+import bedroom from "@/assets/hero-carousel/bedroom-wide.jpg.asset.json";
+import twoMenCouch from "@/assets/hero-carousel/partners-wide.jpg.asset.json";
+import privacyCouch from "@/assets/hero-carousel/privacy-wide.jpg.asset.json";
 
 
 interface Slide {
@@ -53,7 +53,7 @@ export const HeroCarousel: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative h-screen w-full overflow-hidden md:-mt-20">
+    <div className="relative h-screen w-full overflow-hidden bg-burgundy-800 md:-mt-20">
       {/* SVG filter for film grain noise */}
       <svg className="hidden">
         <filter id="film-grain">
@@ -69,15 +69,17 @@ export const HeroCarousel: React.FC = () => {
             index === currentSlide ? "opacity-100 z-[2]" : "opacity-0 z-[1]"
           }`}
         >
-          {/* Background Image with light vintage grade — uniform crop + grade across every slide */}
+          {/* Fit the complete photograph above the year lockup; never crop heads or shoes. */}
+          <div className="absolute inset-x-0 top-0 bottom-36 md:top-20 md:bottom-40">
           <img
             src={slide.image}
             alt={`Year ${slide.year}`}
-            className="absolute inset-0 w-full h-full object-cover bg-burgundy-800"
-            style={{ objectPosition: '50% 18%', filter: 'sepia(0.12) saturate(0.9) contrast(1.02) brightness(0.98)', ...slide.imageStyle }}
+            className="w-full h-full object-contain"
+            style={{ objectPosition: 'center', filter: 'sepia(0.12) saturate(0.9) contrast(1.02) brightness(0.98)', ...slide.imageStyle }}
             loading={index < 8 ? "eager" : "lazy"}
             {...({ fetchPriority: index < 4 ? "high" : undefined } as any)}
           />
+          </div>
 
 
           {/* Film grain overlay */}
