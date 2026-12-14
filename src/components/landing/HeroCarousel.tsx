@@ -6,20 +6,26 @@ import bedroom from "@/assets/hero-carousel/bedroom-wide.jpg.asset.json";
 import twoMenCouch from "@/assets/hero-carousel/partners-wide.jpg.asset.json";
 import privacyCouch from "@/assets/hero-carousel/privacy-wide.jpg.asset.json";
 
+import womenLandscape from "@/assets/hero-carousel/women-landscape.jpg.asset.json";
+import bedroomLandscape from "@/assets/hero-carousel/bedroom-landscape.jpg.asset.json";
+import partnersLandscape from "@/assets/hero-carousel/partners-landscape.jpg.asset.json";
+import prideLandscape from "@/assets/hero-carousel/pride-landscape.jpg.asset.json";
+import privacyLandscape from "@/assets/hero-carousel/privacy-landscape.jpg.asset.json";
 
 interface Slide {
   year: string;
   image: string;
+  landscape: string;
   tagline: string;
   imageStyle?: React.CSSProperties;
 }
 
 const slides: Slide[] = [
-  { year: "2065", image: twoWomenCouch.url, tagline: "what it's all for" },
-  { year: "2072", image: bedroom.url, tagline: "what it's all for" },
-  { year: "2078", image: twoMenCouch.url, tagline: "what it's all for" },
-  { year: "2085", image: image2085.url, tagline: "what it's all for" },
-  { year: "2091", image: privacyCouch.url, tagline: "what it's all for" },
+  { year: "2065", image: twoWomenCouch.url, landscape: womenLandscape.url, tagline: "what it's all for" },
+  { year: "2072", image: bedroom.url, landscape: bedroomLandscape.url, tagline: "what it's all for" },
+  { year: "2078", image: twoMenCouch.url, landscape: partnersLandscape.url, tagline: "what it's all for" },
+  { year: "2085", image: image2085.url, landscape: prideLandscape.url, tagline: "what it's all for" },
+  { year: "2091", image: privacyCouch.url, landscape: privacyLandscape.url, tagline: "what it's all for" },
 ];
 
 export const HeroCarousel: React.FC = () => {
@@ -28,7 +34,8 @@ export const HeroCarousel: React.FC = () => {
 
   // Preload all carousel images on mount
   useEffect(() => {
-    const allImages = slides.map(slide => slide.image);
+    const useLandscape = window.matchMedia("(min-width: 768px), (orientation: landscape)").matches;
+    const allImages = slides.map(slide => useLandscape ? slide.landscape : slide.image);
     preloadCriticalImages(allImages);
   }, []);
 
@@ -53,7 +60,7 @@ export const HeroCarousel: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative grid w-full overflow-hidden bg-burgundy-800" data-testid="homepage-carousel">
+    <div className="relative grid w-full h-[min(125vw,calc(100svh-70px))] md:h-[min(56.25vw,calc(100svh-70px))] [@media(orientation:landscape)]:h-[min(56.25vw,calc(100svh-70px))] overflow-hidden bg-burgundy-800" data-testid="homepage-carousel">
       {/* SVG filter for film grain noise */}
       <svg className="hidden">
         <filter id="film-grain">
@@ -65,23 +72,25 @@ export const HeroCarousel: React.FC = () => {
       {slides.map((slide, index) => (
         <div
           key={slide.year}
-          className={`relative col-start-1 row-start-1 self-start min-w-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
+          className={`relative col-start-1 row-start-1 h-full min-h-0 min-w-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
             index === currentSlide ? "opacity-100 z-[2]" : "opacity-0 z-[1]"
           }`}
         >
-          {/* Full-width natural-height photos; shared grid space prevents rotation layout shifts. */}
-          <div className="relative w-full">
+          {/* Art-directed photos fit the first screen; shared grid space prevents rotation shifts. */}
+          <div className="relative w-full h-full">
+          <picture>
+          <source media="(min-width: 768px), (orientation: landscape)" srcSet={slide.landscape} />
           <img
             src={slide.image}
             alt={`Year ${slide.year}`}
-            className="block w-full h-auto"
+            className="block w-full h-full object-cover object-center [@media(max-height:500px)_and_(orientation:landscape)]:object-[50%_65%]"
             width={slide.year === '2085' ? 960 : 1152}
             height={slide.year === '2085' ? 1200 : 1440}
-            style={{ objectPosition: 'center', filter: 'sepia(0.12) saturate(0.9) contrast(1.02) brightness(0.98)', ...slide.imageStyle }}
+            style={{ filter: 'sepia(0.12) saturate(0.9) contrast(1.02) brightness(0.98)', ...slide.imageStyle }}
             loading={index < 8 ? "eager" : "lazy"}
             {...({ fetchpriority: index < 4 ? "high" : undefined } as any)}
           />
-
+          </picture>
 
           {/* Film grain overlay */}
           <div

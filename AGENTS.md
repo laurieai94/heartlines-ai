@@ -1,7 +1,7 @@
 # Project architecture rules
 
 - Keep homepage critical-image preloads aligned with `HeroCarousel.tsx`; use clean homepage photo pointers, not rendered posts, so photo swaps load correctly without embedded campaign lettering.
-- Render homepage photos full-width at natural height with year/tagline overlays at bottom left clear of people; stack slides in one grid cell to prevent rotation shifts, keeping homepage crops separate from untouched originals.
+- Use portrait homepage photos on phones and landscape room extensions on wider or landscape screens; cap the carousel to the viewport minus navigation so captions stay in the first screen. Stack slides in one grid cell to prevent rotation shifts and preserve original sources.
 - Anchor the mobile homepage wordmark at the carousel photo's top right, sized clear of faces and scrolling with the photo; keep the fixed desktop stamp unchanged.
 
 - Keep Kai behavioural evaluation fixtures and runners in `evals/`, separate from application code, so synthetic testing never changes user conversations or message allowances.

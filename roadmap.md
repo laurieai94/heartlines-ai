@@ -1,5 +1,8 @@
 # Homepage campaign photo refresh
 
+- [x] Create five landscape room extensions for desktop/tablet; preserve current phone photos and untouched sources.
+- [x] Fit the complete photo section inside the first screen; verified all five slides and rotation at 320/390/430/770/1280/1440px widths and a short landscape screen.
+
 - [x] Move the mobile heartlines stamp onto the photo at top right, retaining desktop placement.
 - [x] Check the mobile stamp across all five photos at 320px and 430px and scrolling; desktop placement unchanged and six regression tests pass.
 

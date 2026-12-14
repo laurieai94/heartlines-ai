@@ -5,7 +5,12 @@ import image2085 from "@/assets/hero-carousel/2085-portrait.jpg.asset.json";
 import twoWomenCouch from "@/assets/hero-carousel/women-wide.jpg.asset.json";
 import bedroom from "@/assets/hero-carousel/bedroom-wide.jpg.asset.json";
 import twoMenCouch from "@/assets/hero-carousel/partners-wide.jpg.asset.json";
-import privacyCouch from "@/assets/hero-carousel/privacy-wide.jpg.asset.json";
+
+import womenLandscape from "@/assets/hero-carousel/women-landscape.jpg.asset.json";
+import bedroomLandscape from "@/assets/hero-carousel/bedroom-landscape.jpg.asset.json";
+import partnersLandscape from "@/assets/hero-carousel/partners-landscape.jpg.asset.json";
+import prideLandscape from "@/assets/hero-carousel/pride-landscape.jpg.asset.json";
+import privacyLandscape from "@/assets/hero-carousel/privacy-landscape.jpg.asset.json";
 
 // Mobile: Load critical above-fold images + first 4 carousel slides
 // Desktop: Load all resources for complete initial experience
@@ -24,16 +29,16 @@ export const CRITICAL_IMAGES_DESKTOP = [
   heartlinesLogo,           // Logo is most critical - must appear instantly
   BRAND.coach.avatarSrc,
   BRAND.phoneLockupSrc,
-  twoWomenCouch.url,        // All 5 carousel images
-  bedroom.url,
-  twoMenCouch.url,
-  image2085.url,
-  privacyCouch.url,
+  womenLandscape.url,        // All 5 carousel images
+  bedroomLandscape.url,
+  partnersLandscape.url,
+  prideLandscape.url,
+  privacyLandscape.url,
 ] as const;
 
 // Use mobile-optimized list for faster initial load
 export const CRITICAL_IMAGES = 
-  typeof window !== 'undefined' && window.innerWidth < 768
+  typeof window !== 'undefined' && !window.matchMedia('(min-width: 768px), (orientation: landscape)').matches
     ? CRITICAL_IMAGES_MOBILE
     : CRITICAL_IMAGES_DESKTOP;
 
