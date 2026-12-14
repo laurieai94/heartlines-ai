@@ -76,7 +76,7 @@ const Mission = () => {
             <h2 id="community-title" className="mission-community-title font-brand">stronger relationships.<br /><span className="mission-highlight">stronger communities.</span></h2>
             <div className="mission-community-copy">
               <div className="mission-prose">
-                <p>laurie ai starts with that simple belief. we're working to bring it to life here in seattle, partnering with the people who hold communities together: nonprofits, educators, caregivers, organizers.</p>
+                <p>laurie ai starts with that simple belief. we're working to bring it to life here in new york, partnering with the people who hold communities together: nonprofits, educators, caregivers, organizers.</p>
                 <p>they will bring lived experience. we will bring tech and resources. together, we'll create ai that starts small, stays human, and acts with intention.</p>
               </div>
               <div className="mission-prose">
