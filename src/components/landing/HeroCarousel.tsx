@@ -53,7 +53,7 @@ export const HeroCarousel: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-burgundy-800 md:-mt-20">
+    <div className="relative grid w-full overflow-hidden bg-burgundy-800" data-testid="homepage-carousel">
       {/* SVG filter for film grain noise */}
       <svg className="hidden">
         <filter id="film-grain">
@@ -65,21 +65,22 @@ export const HeroCarousel: React.FC = () => {
       {slides.map((slide, index) => (
         <div
           key={slide.year}
-          className={`absolute inset-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
+          className={`relative col-start-1 row-start-1 self-start min-w-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
             index === currentSlide ? "opacity-100 z-[2]" : "opacity-0 z-[1]"
           }`}
         >
-          {/* Fit the complete photograph above the year lockup; never crop heads or shoes. */}
-          <div className="absolute inset-x-0 top-0 bottom-36 md:top-20 md:bottom-40">
+          {/* Full-width natural-height photos; shared grid space prevents rotation layout shifts. */}
+          <div className="relative w-full">
           <img
             src={slide.image}
             alt={`Year ${slide.year}`}
-            className="w-full h-full object-contain"
+            className="block w-full h-auto"
+            width={slide.year === '2085' ? 1920 : 1152}
+            height={slide.year === '2085' ? 1200 : 1440}
             style={{ objectPosition: 'center', filter: 'sepia(0.12) saturate(0.9) contrast(1.02) brightness(0.98)', ...slide.imageStyle }}
             loading={index < 8 ? "eager" : "lazy"}
-            {...({ fetchPriority: index < 4 ? "high" : undefined } as any)}
+            {...({ fetchpriority: index < 4 ? "high" : undefined } as any)}
           />
-          </div>
 
 
           {/* Film grain overlay */}
@@ -109,10 +110,11 @@ export const HeroCarousel: React.FC = () => {
               background: 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.45) 100%)',
             }}
           />
+          </div>
 
 
           {/* Year Number - Bottom Left */}
-          <div className="absolute bottom-6 md:bottom-10 left-8 md:left-16 right-8 md:right-16 z-10">
+          <div className="relative px-8 py-6 md:px-16 md:py-10 z-10 bg-burgundy-800">
             <h2 
                 className="text-4xl md:text-6xl font-brand leading-none mb-2"
               style={{

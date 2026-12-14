@@ -1,5 +1,8 @@
 # Homepage campaign photo refresh
 
+- [x] Render photos edge to edge at natural height, with captions below and stable space during rotation.
+- [x] Check all five slides at 320px, 430px, 770px and 1280px: edge-to-edge natural proportions, captions below, no horizontal scrolling or rotation shifts; six regression tests pass.
+
 - [x] Create four wider homepage-only photos with distinct affectionate poses; preserve the original 2085 photograph and studio assets.
 - [x] Fit complete photos above the year lockup and align critical-image preloads.
 - [x] Verify all five photos at 320px, 430px, 770px and 1280px; rotation loops, full photos fit above the year, and six regression tests pass.

@@ -430,7 +430,7 @@ const LandingPage = ({
         </nav> : <SimpleHeader user={user} activeTab="home" onSignInClick={() => navigate('/signin')} />}
 
       {/* Main container */}
-      <div className="min-h-screen relative overflow-x-hidden landing-page-scroll bg-burgundy-800 pt-[70px] md:pt-0">
+      <div className="min-h-screen relative overflow-x-hidden landing-page-scroll bg-burgundy-800 pt-[70px]">
       <PremiumBackground />
 
 
