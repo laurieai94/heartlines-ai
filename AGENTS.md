@@ -2,7 +2,7 @@
 
 - Keep homepage critical-image preloads aligned with `HeroCarousel.tsx`; use clean homepage photo pointers, not rendered posts, so photo swaps load correctly without embedded campaign lettering.
 - Render homepage photos full-width at natural height with year/tagline overlays at bottom left clear of people; stack slides in one grid cell to prevent rotation shifts, keeping homepage crops separate from untouched originals.
-- Keep the mobile homepage wordmark in normal flow outside the carousel photo area, with the fixed overlay desktop-only, so branding cannot cover faces as slides rotate.
+- Anchor the mobile homepage wordmark at the carousel photo's top right, sized clear of faces and scrolling with the photo; keep the fixed desktop stamp unchanged.
 
 - Keep Kai behavioural evaluation fixtures and runners in `evals/`, separate from application code, so synthetic testing never changes user conversations or message allowances.
 - Gate production model and prompt changes on a saved baseline and a no-regression evaluation; provider reachability or compilation alone is not evidence of coaching quality. If the owner releases without a clean no-regression result, record the accepted regressions beside the results.

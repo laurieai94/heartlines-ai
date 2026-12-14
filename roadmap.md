@@ -1,5 +1,8 @@
 # Homepage campaign photo refresh
 
+- [x] Move the mobile heartlines stamp onto the photo at top right, retaining desktop placement.
+- [x] Check the mobile stamp across all five photos at 320px and 430px and scrolling; desktop placement unchanged and six regression tests pass.
+
 - [x] Create a closer homepage-only portrait crop of the original 2085 couple and align preloads; preserve the original.
 - [x] Move year and tagline onto every photo at bottom left, removing the caption strip.
 - [x] Verify all five slides at 320px, 430px, 770px and 1280px, including edge-to-edge photos, on-photo captions, stable rotation and six passing regression tests.

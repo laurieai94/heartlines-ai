@@ -435,19 +435,19 @@ const LandingPage = ({
 
 
       {/* Full-Bleed Hero Carousel */}
-      <div className="relative z-10 flex h-16 items-center justify-center bg-burgundy-800 md:hidden" data-testid="mobile-wordmark-strip">
-        {/* Crop only the transparent margins of the existing square logo artwork. */}
-        <div className="relative h-14 w-48 overflow-hidden">
+      <div className="relative">
+        <HeroCarousel />
+        {/* Anchor the mobile stamp to the photo, clear of faces even when scrolling. */}
+        <div className="absolute top-4 right-4 z-10 h-10 w-32 overflow-hidden pointer-events-none md:hidden" data-testid="mobile-photo-wordmark">
           <img
             src={heartlinesLogo}
             alt="heartlines"
-            className="absolute -top-16 left-0 h-48 w-48 max-w-none"
+            className="absolute -top-[42px] left-0 h-32 w-32 max-w-none drop-shadow-lg"
             loading="eager"
             {...({ fetchpriority: "high" } as any)}
           />
         </div>
       </div>
-      <HeroCarousel />
 
       {/* Spacer between carousel and hero section - proportional across all screens */}
       <div className="h-6 sm:h-8 md:h-12 lg:h-16 xl:h-20" aria-hidden="true" />
