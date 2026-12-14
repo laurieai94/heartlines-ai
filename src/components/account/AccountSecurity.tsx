@@ -239,38 +239,32 @@ const AccountSecurity = () => {
     setDeletingAccount(true);
     
     try {
-      // Verify password
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user?.email) {
-        throw new Error('No user found');
-      }
-      
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password: deletePassword
+      // The server checks the password again, cancels any plan and removes everything.
+      const { data, error } = await supabase.functions.invoke('delete-account', {
+        body: { confirmation: 'DELETE', password: deletePassword }
       });
-      
-      if (signInError) {
+
+      if (error || !data?.deleted) {
+        const status = (error as any)?.context?.status;
         toast({
-          title: "Invalid password",
-          description: "Please check your password and try again",
+          title: status === 403 ? "Invalid password" : "Account not deleted",
+          description: status === 403
+            ? "Please check your password and try again"
+            : "We couldn't finish deleting your account. Please try again or contact support@heartlines.ai.",
           variant: "destructive"
         });
         return;
       }
-      
-      // Clean up all user data before signing out
+
+      // The account no longer exists: clear this device and end the session locally.
       cleanupAuthState();
-      
-      // Sign out and notify (proper deletion requires backend implementation)
-      await supabase.auth.signOut();
-      
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+
       toast({
-        title: "Account deletion initiated",
-        description: "Your session has been ended. Contact support to complete account deletion.",
-        variant: "destructive"
+        title: "Account deleted",
+        description: "Your account, conversations and profiles have been permanently deleted. Any subscription was cancelled."
       });
-      
+
       navigate('/');
     } catch (error: any) {
       toast({
@@ -554,7 +548,7 @@ const AccountSecurity = () => {
                 <li>Your profile and personal information</li>
                 <li>All conversations and chat history</li>
                 <li>Reminders and preferences</li>
-                <li>Subscription information</li>
+                <li>Your subscription, which is cancelled immediately without a refund for the current period</li>
               </ul>
               <div className="pt-4 space-y-3">
                 <div className="space-y-2">

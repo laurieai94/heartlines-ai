@@ -44,6 +44,22 @@ interface BudgetAnalytics {
   budgetHealth: 'healthy' | 'warning' | 'critical';
 }
 
+export interface SpendSummary {
+  todaySpend: number;
+  monthSpend: number;
+  avgDailySpend: number;
+}
+
+// Non-admins get no row back; that must read as zero spend, never as an error or a guess.
+export const toSpendSummary = (rows: unknown): SpendSummary => {
+  const row = (Array.isArray(rows) ? rows[0] : rows) as Record<string, unknown> | null | undefined;
+  const todaySpend = Number(row?.today_spend ?? 0) || 0;
+  const monthSpend = Number(row?.month_spend ?? 0) || 0;
+  const weekSpend = Number(row?.week_spend ?? 0) || 0;
+  const days = Math.max(1, Number(row?.week_days_with_data ?? 0) || 0);
+  return { todaySpend, monthSpend, avgDailySpend: weekSpend / days };
+};
+
 export const useAdminBudgetAnalytics = () => {
   const { isAdmin } = useIsAdmin();
 
@@ -66,53 +82,16 @@ export const useAdminBudgetAnalytics = () => {
 
       const limits = launchLimits as LaunchLimits;
 
-      // Fetch today's spend
-      const today = new Date().toISOString().split('T')[0];
-      const { data: todayData, error: todayError } = await supabase
-        .from('daily_ai_spend_summary')
-        .select('total_cost')
-        .eq('spend_date', today)
-        .single();
+      // Spend across all members comes from one admin-only summary
+      const { data: spendRows, error: spendError } = await supabase.rpc('get_admin_spend_summary');
 
-      if (todayError && todayError.code !== 'PGRST116') {
-        console.error('Error fetching today spend:', todayError);
+      if (spendError) {
+        console.error('Error fetching spend summary:', spendError);
+        throw spendError;
       }
 
-      const todaySpend = todayData?.total_cost || 0;
-
-      // Fetch this month's spend
-      const startOfMonth = new Date();
-      startOfMonth.setDate(1);
-      startOfMonth.setHours(0, 0, 0, 0);
-      
-      const { data: monthData, error: monthError } = await supabase
-        .from('user_token_usage')
-        .select('estimated_cost')
-        .gte('created_at', startOfMonth.toISOString());
-
-      if (monthError) {
-        console.error('Error fetching month spend:', monthError);
-      }
-
-      const monthSpend = monthData?.reduce((sum, row) => sum + (row.estimated_cost || 0), 0) || 0;
-
-      // Fetch last 7 days for average calculation
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-      
-      const { data: weekData, error: weekError } = await supabase
-        .from('daily_ai_spend_summary')
-        .select('total_cost, spend_date')
-        .gte('spend_date', sevenDaysAgo.toISOString().split('T')[0])
-        .order('spend_date', { ascending: false });
-
-      if (weekError) {
-        console.error('Error fetching week data:', weekError);
-      }
-
-      const weekSpend = weekData?.reduce((sum, row) => sum + (row.total_cost || 0), 0) || 0;
-      const daysWithData = weekData?.length || 1;
-      const avgDailySpend = weekSpend / daysWithData;
+      const spend = toSpendSummary(spendRows);
+      const { todaySpend, monthSpend, avgDailySpend } = spend;
 
       // Fetch user count
       const { count: userCount, error: userCountError } = await supabase

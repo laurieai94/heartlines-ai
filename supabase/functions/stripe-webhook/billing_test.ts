@@ -136,3 +136,19 @@ Deno.test('persisting a subscription cannot acknowledge a failed usage save', as
   await assertRejects(() => persistSubscription(f.client, record), Error, 'Could not update billing usage');
   assertEquals(f.usage().current_month_usage, 73);
 });
+
+Deno.test('the closing event for a deleted account is acknowledged without writing anything', async () => {
+  const f = fixture({ status: 'canceled' });
+  const sub: any = await f.stripe.subscriptions.retrieve();
+  sub.metadata = { account_deleted: 'true' };
+  await processBillingEvent({ type: 'customer.subscription.deleted', data: { object: { id: 'sub_synthetic' } } }, f.stripe, f.client);
+  assertEquals(f.calls.length, 0);
+});
+
+Deno.test('a deleted-account mark cannot hide a subscription that is still active', async () => {
+  const f = fixture();
+  const sub: any = await f.stripe.subscriptions.retrieve();
+  sub.metadata = { user_id: memberId, account_deleted: 'true' };
+  await processBillingEvent(f.event, f.stripe, f.client);
+  assertEquals(f.subscriber().subscribed, true);
+});

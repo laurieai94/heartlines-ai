@@ -988,6 +988,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_admin_spend_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          month_spend: number
+          today_spend: number
+          week_days_with_data: number
+          week_spend: number
+        }[]
+      }
       get_partner_profile_count: {
         Args: { user_id_input: string }
         Returns: number

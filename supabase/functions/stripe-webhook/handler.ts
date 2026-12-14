@@ -20,6 +20,9 @@ export async function processBillingEvent(event: any, stripe: any, client: any):
     throw new Error('Missing checkout subscription');
   }
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  // A member who deleted their account has nothing left to update once the subscription is closed.
+  if (subscription.metadata?.account_deleted === 'true'
+    && ['canceled', 'incomplete_expired'].includes(subscription.status)) return;
   const customerId = objectId(subscription.customer);
   if (!customerId) throw new Error('Missing subscription customer');
   const customer = await stripe.customers.retrieve(customerId);
