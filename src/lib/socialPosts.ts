@@ -1,9 +1,9 @@
 // Instagram post studio: shared types, brand values and rules.
 // Colours and fonts mirror the app's brand kit; do not add new ones here.
-import bedroom from "@/assets/studio/bedroom.jpg.asset.json";
-import privacyCouch from "@/assets/studio/privacy-couch.jpg.asset.json";
-import twoMenCouch from "@/assets/studio/two-men-couch.jpg.asset.json";
-import twoWomenCouch from "@/assets/studio/two-women-couch.jpg.asset.json";
+import bedroom from "@/assets/hero-carousel/bedroom-varied.jpg.asset.json";
+import privacyCouch from "@/assets/hero-carousel/privacy-varied.jpg.asset.json";
+import twoMenCouch from "@/assets/hero-carousel/partners-varied.jpg.asset.json";
+import twoWomenCouch from "@/assets/hero-carousel/women-varied.jpg.asset.json";
 
 export type PostType = "text_card" | "intro" | "thread" | "title_card" | "photo";
 export type PostBackground = "burgundy" | "cream" | "coral";
