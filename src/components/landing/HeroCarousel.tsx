@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
 import { preloadCriticalImages } from '@/utils/imageOptimizer';
 import image2085 from "@/assets/hero-carousel/2085-portrait.jpg.asset.json";
-import twoWomenCouch from "@/assets/hero-carousel/women-wide.jpg.asset.json";
-import bedroom from "@/assets/hero-carousel/bedroom-wide.jpg.asset.json";
-import twoMenCouch from "@/assets/hero-carousel/partners-wide.jpg.asset.json";
-import privacyCouch from "@/assets/hero-carousel/privacy-wide.jpg.asset.json";
+import twoWomenCouch from "@/assets/hero-carousel/women-varied.jpg.asset.json";
+import bedroom from "@/assets/hero-carousel/bedroom-varied.jpg.asset.json";
+import twoMenCouch from "@/assets/hero-carousel/partners-varied.jpg.asset.json";
+import privacyCouch from "@/assets/hero-carousel/privacy-varied.jpg.asset.json";
 
-import womenLandscape from "@/assets/hero-carousel/women-landscape.jpg.asset.json";
-import bedroomLandscape from "@/assets/hero-carousel/bedroom-landscape.jpg.asset.json";
-import partnersLandscape from "@/assets/hero-carousel/partners-landscape.jpg.asset.json";
+import womenLandscape from "@/assets/hero-carousel/women-varied-landscape.jpg.asset.json";
+import bedroomLandscape from "@/assets/hero-carousel/bedroom-varied-landscape.jpg.asset.json";
+import partnersLandscape from "@/assets/hero-carousel/partners-varied-landscape.jpg.asset.json";
 import prideLandscape from "@/assets/hero-carousel/pride-landscape.jpg.asset.json";
-import privacyLandscape from "@/assets/hero-carousel/privacy-landscape.jpg.asset.json";
+import privacyLandscape from "@/assets/hero-carousel/privacy-varied-landscape.jpg.asset.json";
 
 interface Slide {
   year: string;

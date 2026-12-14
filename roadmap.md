@@ -1,3 +1,7 @@
+# Homepage couple poses
+- [x] Edited four scenes with distinct natural poses and separate hands; 2085 and original sources preserved.
+- [x] Matched eight phone/wider-room assets and preloads; all five slides checked at 390px, 722px and 1280px for full-width first-screen fit and captions. Twelve app tests pass; build OK.
+
 # Mission editorial manifesto
 
 ## Approved payment safeguards
