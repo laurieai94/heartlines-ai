@@ -150,3 +150,17 @@ The owner approved the repair plan, real immediate account deletion and region-b
 - Deep security scan runs on committed code and reports separately. Do not treat the basic scan as exhaustive.
 
 **Marketing gate: HOLD** until the owner checks above and the deep scan are reviewed. Code fixes may be published, but no campaign, charge, account deletion or real email is authorized by publication.
+
+## Final checks, 15 December 2026: deep security scan
+
+The deep scan finished with **5 serious and 21 lower findings**. Marketing gate stays **HOLD**. Nothing was changed.
+
+Serious (two confirmed directly against live policies and configuration, the rest as reported by the scan):
+- A signed-in member can edit their own subscription row and set themselves to unlimited (confirmed: live update policy `users_can_update_own_subscription` on `subscribers`).
+- A lapsed subscriber keeps the paid message allowance because chat does not check the subscribed flag.
+- The billing portal looks up the Stripe customer by account email without requiring a confirmed email.
+- `notify-waitlist` can be called by anyone: it can switch the waitlist off and send priority invitation emails (two findings).
+
+Lower: emails and a voice transcript written to server logs (7), public `check-launch-budget` and `api-error-alert` (5), caller-chosen return address for checkout and billing portal (2), browser-supplied Kai instructions on the rollback path (2), markup in waitlist names, self-issued priority link, and two lookups that reveal another member's profile count or limit.
+
+Other final-check status: leaked-password protection still off (owner setting). Stripe test/live mode could not be read: no recent checkout or payment notice logs exist. Member walkthrough waits on the two test email addresses.
