@@ -30,7 +30,6 @@ const slides: Slide[] = [
 
 export const HeroCarousel: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,7 +47,7 @@ export const HeroCarousel: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (paused || reducedMotion) return;
+    if (reducedMotion) return;
     // Check if splash screen has already completed
     const splashComplete = sessionStorage.getItem('homepage_visited') === 'true' ||
                            sessionStorage.getItem('resources_loaded') === 'true';
@@ -66,15 +65,10 @@ export const HeroCarousel: React.FC = () => {
       clearTimeout(startTimer);
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [paused, reducedMotion]);
+  }, [reducedMotion]);
 
   return (
     <div className="relative grid w-full h-[min(125vw,calc(100svh-70px))] md:h-[min(56.25vw,calc(100svh-70px))] [@media(orientation:landscape)]:h-[min(56.25vw,calc(100svh-70px))] overflow-hidden bg-burgundy-800" data-testid="homepage-carousel">
-      <button type="button" aria-pressed={paused || reducedMotion}
-        onClick={() => setPaused(p => !p)} disabled={reducedMotion}
-        className="absolute bottom-4 right-4 z-20 rounded-full bg-burgundy-900/80 px-4 py-2 text-xs text-white border border-white/30">
-        {reducedMotion ? 'motion off' : paused ? 'play photos' : 'pause photos'}
-      </button>
       {/* SVG filter for film grain noise */}
       <svg className="hidden">
         <filter id="film-grain">
