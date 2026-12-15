@@ -4,11 +4,14 @@
 
 The latest release is publicly published at heartlines.ai, confirmed at 00:31 UTC on 15 December for commit `5e7b4eb8`. Publication is not the same as launch clearance. Keep paid marketing on hold until the checks below pass.
 
-The saved QA report contains passing automated and public-browser checks, but signed-in customer journeys remain unverified. The latest available security results contain warnings, including older Kai findings from before its removal. Another deep scan is running; do not treat those older findings as proof the removed path still exists, or treat the app as security-cleared yet.
+The saved QA report contains passing automated and public-browser checks, but signed-in customer journeys remain unverified. The latest available security results contain warnings, including older Kai findings from before its removal. The deep scan has now finished, but it reports itself as out of date and includes the pre-removal Kai path. Do not treat those older findings as proof the removed path still exists, or treat the app as security-cleared yet.
 
 ## 1. Close the security review
 
-- Read the running deep scan when it finishes and compare its findings with the published release.
+- Compare the completed deep scan with the published release.
+- Fix the confirmed billing-refresh gap first: `check-subscription` checks for an email but not confirmed ownership before searching Stripe by email and saving the resulting plan. Require verified identity, prefer the member-linked Stripe customer, and prevent another member’s billing account from being claimed. Add regression tests for unconfirmed addresses and mismatched ownership.
+- Preserve existing usage on billing refresh: the no-customer branch currently upserts zero usage. Add a regression check so refreshing cannot restore consumed free messages.
+- Treat the scan’s new own-usage-cost visibility warning as an access-design review, not evidence of another member’s data being exposed. Verify current policies before deciding whether admin-only restriction is necessary.
 - Review the remaining warnings individually: forwarded email content, waitlist confirmations, billing refresh, scheduled checks, private chat logging and role lookups. Confirm applicability before proposing repairs; do not silently ignore them.
 - Owner enables leaked-password protection in the connected Supabase authentication settings. Recheck afterward; the latest available result still flags it as off.
 - Keep an unresolved material access, payment or private-data issue as a launch blocker.
