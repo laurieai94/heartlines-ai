@@ -26,7 +26,7 @@ Deno.test('only the exact server key counts as a server caller', () => {
   assertEquals(bearerToken('Bearer abc'), 'abc');
 });
 Deno.test('invitation greeting carries letters only', () => {
-  assertEquals(greetingName('<img src=x onerror=alert(1)> Sam'), 'imgsrcx');
+  assertEquals(greetingName('<img src=x onerror=alert(1)> Sam'), 'img');
   assertEquals(greetingName('Sam Wortman'), 'sam');
   assertEquals(greetingName('<>'), null);
   assertEquals(greetingName(null), null);

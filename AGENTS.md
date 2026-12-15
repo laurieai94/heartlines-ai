@@ -47,3 +47,6 @@
 - Stamp recovery with member and partner and preserve the original partner through queued saves; restore only matching ownership, so a retry or reload never merges partners.
 - Contact delivery requires a provider acceptance id; a failed courtesy confirmation does not undo successful support delivery.
 - Conversion events count verified email sign-up and confirmed active paid tiers only, without personal properties.
+- Internal functions (`notify-waitlist`, `check-launch-budget`, `api-error-alert`) admit only the server key or a verified admin through `_shared/callerGuard.ts`; payment return links come from `_shared/appOrigin.ts`, never the request, so outside callers cannot trigger email, read spend or redirect members.
+- Members read but never write `subscribers`; a paid allowance requires `subscribed = true` via `allowanceTier` in `_shared/stripeBilling.ts`, so a recorded tier alone grants nothing.
+- Log ids and counts only in functions, never email addresses, subjects or transcripts.

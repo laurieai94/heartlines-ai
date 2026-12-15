@@ -164,3 +164,17 @@ Serious (two confirmed directly against live policies and configuration, the res
 Lower: emails and a voice transcript written to server logs (7), public `check-launch-budget` and `api-error-alert` (5), caller-chosen return address for checkout and billing portal (2), browser-supplied Kai instructions on the rollback path (2), markup in waitlist names, self-issued priority link, and two lookups that reveal another member's profile count or limit.
 
 Other final-check status: leaked-password protection still off (owner setting). Stripe test/live mode could not be read: no recent checkout or payment notice logs exist. Member walkthrough waits on the two test email addresses.
+
+### Deep-scan repairs, 15 December 2026
+
+24 of 26 findings fixed and probed live; 5 new rule tests pass alongside the 38 existing function tests.
+- Plan records: members can read but no longer create or edit their own; only the payment system writes them (live privilege check: member update and insert false).
+- Lapsed plans: a paid allowance now needs an active subscription in chat and in the plan refresh.
+- Billing page: needs a confirmed email, uses the payment-linked billing account first, returns only to heartlines addresses. Checkout return links likewise.
+- Waitlist release, budget check and alert functions: server or admin only (visitor and public-key calls return 401; waitlist setting unchanged by the probes).
+- Invitation greeting carries letters only; emails, subjects and the voice transcript removed from server records.
+- Partner profile count and limit lookups closed to visitors and members.
+- Still open: the old Kai fallback path accepts instructions from the browser (2 findings). Closing it means retiring that fallback; owner decision pending. Not reachable while `KAI_CANDIDATE_MODE=all`.
+- Real deletion test skipped at the owner's choice: both supplied emails are real accounts. Deletion remains verified by automated tests only.
+
+**Marketing gate: HOLD** until billing, partner-chat, support receipt and iPhone walkthroughs pass, and leaked-password protection is on.
