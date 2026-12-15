@@ -178,3 +178,29 @@ Other final-check status: leaked-password protection still off (owner setting). 
 - Real deletion test skipped at the owner's choice: both supplied emails are real accounts. Deletion remains verified by automated tests only.
 
 **Marketing gate: HOLD** until billing, partner-chat, support receipt and iPhone walkthroughs pass, and leaked-password protection is on.
+
+## Final QA execution: 15 December 2026, 00:40 UTC
+
+**Verdict: hold paid marketing.** The owner confirmed the signed-in and physical iPhone walkthrough has not been performed. No purchase, support email or deletion was made during these checks.
+
+- Published release confirmed at 00:31 UTC: `5e7b4eb8`, public heartlines.ai. Later billing and scheduled-check repairs below are deployed directly as functions; no additional website publication was requested.
+- The completed deep scan reports itself as out of date and includes the removed Kai path. Current source and 113 Kai regression tests confirm that path and its chat-excerpt logging are absent; the three stale findings were marked fixed, not ignored.
+- Confirmed and repaired billing refresh: unconfirmed email addresses are refused before Stripe lookup, member-linked customers take priority, ambiguous or conflicting customer/member identities are refused, and portal uses the same identity helper. Subscriber and usage write failures cannot report refresh success.
+- Free-plan refresh and retry use the shared insert-without-overwrite persistence; existing consumed messages are not reset. Existing price amounts and aliases remain unchanged.
+- Health and cache scheduled checks fail closed when the cron secret is unset. Explicit no-token deployed probes return 401; invalid-token billing and portal probes return 401 at authentication. These probes do not prove a signed-in purchase or plan activation.
+- Regression checks: 52 function/security/billing tests, 29 app tests, 113 Kai tests, 12 cross-session tests and 6 memory-helper tests passed (212 total). Tests use synthetic data and no live model evaluation batch.
+- Running preview: sign-in password controls, reduced-motion homepage and first-screen photo fit pass at 390×844, 868×732 and 1280×1800. Consent checks pass: no Google requests before choice or after rejection; policy remains readable and choices reopen/save.
+- Preview and published public-page headings/direct reloads pass at 390×844 and 1280×1800 for mission, plans, contact, privacy, terms and 404, without recorded page errors. A strict immediate overflow assertion intermittently flagged preview route transitions; subsequent measurements were 390/390 and the published run had no overflow flags. Do not call this a full stable-layout certification; no speculative layout edit was made.
+- Quick security recheck reports one informational item: leaked-password protection remains off. No quick-scan database access errors were reported; this is not a full deep-scan clearance.
+
+### Remaining active security review
+
+- Forwarded-email warning confirmed in code: unescaped sender, subject and incoming body enter a formatted email. Hold a plain-text safety change for the owner's choice; preserve all messages and existing support/partnerships routing. No message filtering or blocking is approved.
+- Own-usage-cost warning confirmed against live policy: authenticated members can read only their own token-usage rows, although the visible analytics card is admin-only. This does not establish access to another member's costs or private chats. No access policy was changed or finding ignored; owner decision is needed if their own cost figures must also be hidden.
+- Leaked-password protection: owner must enable it in connected Supabase authentication settings.
+
+### Checks still requiring owner evidence
+
+New-member signup/verification/reset/welcome, saved profiles/avatars, two-member/two-partner chat and recovery, actual Stripe mode/purchase/receipt/cancellation/allowance, support inbox receipt, physical iPhone keyboard/Safari and admin studio download remain unverified. Completed signup and paid-activation events also need actual end-to-end confirmation.
+
+Real deletion stays deliberately skipped at the owner's request; automated tests are not live deletion evidence. Neither real owner account may be deleted for QA.

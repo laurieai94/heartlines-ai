@@ -42,7 +42,7 @@ export function retainedUsageTier(current: string | null, next: string): string 
 
 // Each write must succeed before a webhook is acknowledged. Retrying never resets usage.
 export async function persistSubscription(client: any, record: {
-  user_id: string; email: string; stripe_customer_id: string;
+  user_id: string; email: string; stripe_customer_id: string | null;
   subscribed: boolean; subscription_tier: string | null; subscription_end: string | null;
 }, now = new Date()): Promise<void> {
   const month = now.toISOString().slice(0, 7) + '-01';

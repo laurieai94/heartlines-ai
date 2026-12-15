@@ -49,3 +49,7 @@
 - Internal functions (`notify-waitlist`, `check-launch-budget`, `api-error-alert`) admit only the server key or a verified admin through `_shared/callerGuard.ts`; payment return links come from `_shared/appOrigin.ts`, never the request, so outside callers cannot trigger email, read spend or redirect members.
 - Members read but never write `subscribers`; a paid allowance requires `subscribed = true` via `allowanceTier` in `_shared/stripeBilling.ts`, so a recorded tier alone grants nothing.
 - Log ids and counts only in functions, never email addresses, subjects or transcripts.
+
+- Resolve billing-refresh and portal identity through `_shared/billingIdentity.ts`: confirmed email, member-linked customer first, and conflicting owners refused, so an email alone cannot claim another member’s plan.
+- Persist billing refreshes through `persistSubscription`, including the no-customer case, so refreshing never resets consumed messages or bypasses write failures.
+- Scheduled health and cache checks use the exact-token guard and fail closed when the cron secret is missing, so missing configuration never admits outside requests.

@@ -3,6 +3,7 @@ import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { safeAppOrigin } from '../_shared/appOrigin.ts';
+import { resolveBillingCustomer } from '../_shared/billingIdentity.ts';
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -30,15 +31,7 @@ serve(async (req) => {
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", { apiVersion: "2023-10-16" });
 
-    // Prefer the billing account the payment system linked to this member; members cannot edit that record.
-    const { data: linked, error: linkError } = await supabaseClient.from('subscribers')
-      .select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
-    if (linkError) throw new Error('Could not read billing link');
-    let customerId: string | null = linked?.stripe_customer_id ?? null;
-    if (!customerId) {
-      const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-      customerId = customers.data[0]?.id ?? null;
-    }
+    const customerId = await resolveBillingCustomer(supabaseClient, stripe, user);
     if (!customerId) return json({ error: 'No billing account found for this member.' }, 404);
 
     const portalSession = await stripe.billingPortal.sessions.create({

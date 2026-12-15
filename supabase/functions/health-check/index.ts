@@ -1,3 +1,4 @@
+import { bearerToken, isServiceToken } from '../_shared/callerGuard.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.0'
 import { KAI_MODEL_CONFIG } from '../_shared/kaiModel.ts'
 
@@ -10,9 +11,9 @@ Deno.serve(async (req) => {
   try {
     // Verify cron secret
     const authHeader = req.headers.get('Authorization')
-    const token = authHeader?.replace('Bearer ', '')
+    const token = bearerToken(authHeader)
     
-    if (token !== cronSecret) {
+    if (!isServiceToken(token, cronSecret)) {
       console.error('❌ Unauthorized: Invalid cron secret')
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,

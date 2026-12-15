@@ -152,3 +152,14 @@ Deno.test('a deleted-account mark cannot hide a subscription that is still activ
   await processBillingEvent(f.event, f.stripe, f.client);
   assertEquals(f.subscriber().subscribed, true);
 });
+
+Deno.test('no-customer billing refresh preserves consumed free messages on every retry', async () => {
+  const f = fixture();
+  const free = { ...record, stripe_customer_id: null, subscribed: false, subscription_tier: 'begin' };
+  await persistSubscription(f.client, free);
+  await persistSubscription(f.client, free);
+  assertEquals(f.usage().current_month_usage, 73);
+  assertEquals(f.subscriber().subscribed, false);
+  const writes = f.calls.filter(c => c.table === 'user_message_usage' && c.operation === 'update');
+  assertEquals(writes.every(c => !('current_month_usage' in c.payload)), true);
+});

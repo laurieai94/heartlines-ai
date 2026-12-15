@@ -31,3 +31,9 @@ Deno.test('invitation greeting carries letters only', () => {
   assertEquals(greetingName('<>'), null);
   assertEquals(greetingName(null), null);
 });
+
+Deno.test('scheduled checks fail closed when the cron secret is unset', () => {
+  assertEquals(isServiceToken(bearerToken(null), undefined), false);
+  assertEquals(isServiceToken(bearerToken('Bearer anything'), undefined), false);
+  assertEquals(isServiceToken(bearerToken('Bearer cron-test'), 'cron-test'), true);
+});
