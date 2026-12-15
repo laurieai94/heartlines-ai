@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "npm:resend@4.0.0";
 import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
+import { forwardedText } from "./plainText.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY") as string);
 const webhookSecret = Deno.env.get("RESEND_WEBHOOK_SECRET") as string;
@@ -110,17 +111,7 @@ const handler = async (req: Request): Promise<Response> => {
         const result = await resend.emails.send({
           from: `${mailbox} <onboarding@resend.dev>`,
           to: [recipient],
-          subject: `[Forwarded from ${mailbox}] ${subject}`,
-          html: `
-            <div style="border-left: 4px solid #ff6b6b; padding-left: 16px; margin-bottom: 24px; color: #666;">
-              <p style="margin: 4px 0;"><strong>From:</strong> ${from}</p>
-              <p style="margin: 4px 0;"><strong>To:</strong> ${mailbox}</p>
-              <p style="margin: 4px 0;"><strong>Subject:</strong> ${subject}</p>
-            </div>
-            <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
-            ${html || (text ? `<pre style="white-space: pre-wrap; font-family: sans-serif;">${text}</pre>` : '<p style="color: #999; font-style: italic;">[No email body content available]</p>')}
-          `,
-          reply_to: reply_to || from,
+          ...forwardedText({ mailbox, from, subject, html, text, reply_to }),
         });
 
         console.log('✅ Forwarded:', result.data?.id);

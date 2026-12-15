@@ -1,7 +1,8 @@
 # Final launch QA — 15 December 2026
 - [x] Fix verified billing identity and preserve usage on all refresh paths; tests and live rejection probes pass.
 - [x] Review completed pre-removal scan against current code and live policies; stale Kai/log findings marked fixed.
-- [ ] Forwarded email safety: plain-text change awaits owner answer. Own-cost visibility remains an access-design decision; no other-member exposure confirmed.
+- [x] Forwarded email safety: plain-text sender deployed; five preservation tests pass, unsigned webhook rejected and finding marked fixed. Real inbox receipt remains in the owner walkthrough.
+- [ ] Own-cost visibility remains an access-design decision; no other-member exposure confirmed.
 - [x] Public-page reloads, sign-in controls, first-screen homepage and consent pass; transient preview layout flags disclosed in QA report.
 - [ ] Owner walkthrough: not yet completed. New-member verification/reset, two-member/two-partner chat, billing purchase/cancellation, support inbox receipt, physical iPhone and studio download need owner action.
 - [ ] Leaked-password protection: owner must enable it in connected Supabase settings.

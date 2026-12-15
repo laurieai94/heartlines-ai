@@ -204,3 +204,9 @@ Other final-check status: leaked-password protection still off (owner setting). 
 New-member signup/verification/reset/welcome, saved profiles/avatars, two-member/two-partner chat and recovery, actual Stripe mode/purchase/receipt/cancellation/allowance, support inbox receipt, physical iPhone keyboard/Safari and admin studio download remain unverified. Completed signup and paid-activation events also need actual end-to-end confirmation.
 
 Real deletion stays deliberately skipped at the owner's request; automated tests are not live deletion evidence. Neither real owner account may be deleted for QA.
+
+## Plain-text forwarding: 15 December 2026
+
+Owner approved removing active formatting while preserving all support/partnership messages, reply addresses and existing recipients. The sender now provides only a plain-text body, with sender/subject included as literal text. It prefers the original text part without trimming; HTML-only messages are retained as literal HTML text rather than dropped. No filtering, routing or recipient changes were made.
+
+Five focused tests pass for full text preservation, HTML-only content, untrusted headers, reply addresses and automated messages. The function is deployed; an unsigned live request returned 400 before sending. The forwarded-content finding was marked fixed. Actual email/inbox delivery was not exercised and remains part of the owner walkthrough. The own-cost-visibility warning and leaked-password setting were left untouched. Paid-marketing hold remains.

@@ -53,3 +53,5 @@
 - Resolve billing-refresh and portal identity through `_shared/billingIdentity.ts`: confirmed email, member-linked customer first, and conflicting owners refused, so an email alone cannot claim another member’s plan.
 - Persist billing refreshes through `persistSubscription`, including the no-customer case, so refreshing never resets consumed messages or bypasses write failures.
 - Scheduled health and cache checks use the exact-token guard and fail closed when the cron secret is missing, so missing configuration never admits outside requests.
+
+- Forward inbound support and partnership emails with `forwardedText` and only a text body; preserve full messages and reply addresses so untrusted markup cannot become active email formatting.
