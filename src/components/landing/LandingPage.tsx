@@ -467,7 +467,7 @@ const LandingPage = ({
               <div className="absolute bottom-20 right-20 w-24 h-24 bg-gradient-to-r from-coral-400/15 to-burgundy-400/15 rounded-full blur-xl backdrop-blur-sm animate-float" style={{ animationDelay: '1.5s' }}></div>
               
               <div className="max-w-6xl xl:max-w-7xl 2xl:max-w-8xl 3xl:max-w-8xl mx-auto relative z-10">
-                <div className="grid md:grid-cols-2 gap-4 md:gap-8 lg:gap-12 xl:gap-16 items-center min-h-[50vh] md:min-h-[90vh]">
+                <div className="grid md:grid-cols-2 gap-4 md:gap-8 lg:gap-12 xl:gap-16 items-center min-h-[50vh] md:min-h-[min(60vh,700px)]">
                   {/* Left Column - Hero Copy (Always Left) */}
                   <div className="text-left w-full max-w-xl md:max-w-2xl lg:max-w-3xl self-center md:pt-0 px-4 sm:px-6 lg:px-8 xl:px-0 mt-8 md:mt-0">
                     <div className="space-y-2 mb-1 md:mb-6">

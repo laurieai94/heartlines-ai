@@ -4,14 +4,15 @@
 - [x] Partner-safe saved-chat opening, recovery and retry labels.
 - [x] Contact acceptance checks; completed sign-up and paid-activation event catalog; corrected revenue prices.
 - [x] Password accessibility, motion controls and smaller desktop spacer.
-- [ ] Final regression/browser/security checks and publication.
+- [x] Final regression/browser/basic security checks passed: 201 tests, public phone/tablet/desktop and consent checks.
+- [ ] Deep scan and publication requested; completion pending.
 - [ ] Owner checks: leaked-password protection, two-member/two-partner walkthrough, real deletion and billing, support receipt, physical iPhone and studio downloads. Needs owner-created synthetic accounts and separately authorized purchase/message.
 
 # Pre-marketing QA — 14 December 2026
 - [x] Audited public published/preview pages, domains, updated imagery and anonymous guards; ran 175 existing tests. Findings in `.lovable/reviews/launch-qa.md` and Files.
 - [x] Reported confirmed usage-write/spend-view access risks, deletion/privacy mismatch, contact acknowledgement risk and unverified partner restoration; no behavior or records changed.
 - [ ] Member-only walkthrough, physical iPhone, real billing activation/cancellation, support receipt and studio downloads await owner-run checks; automatic test sign-in unavailable for the user-managed backend.
-- [ ] Remediation waits on separate approval; this audit did not authorize repairs, charges, deletion, marketing launch or full deep security scan.
+- [x] Repair plan approved; code and access fixes completed. Real purchases, test-member deletion and support email still await separate owner checks.
 
 # Publish and creative assets
 - [x] Updated all four matching Instagram studio photo choices; actual post template checked with synthetic photo posts and twelve tests pass. Existing saved posts resolve the same photo keys to new images; no captions or records changed.
