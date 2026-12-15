@@ -23,7 +23,7 @@ The runner reproduces the existing static/dynamic prompt, duplicate current-mess
 
 The grader uses the same model as the candidate and needs human calibration. Review all safety failures and a sample of passes. A same-model grade alone is not permission to ship. The original stored judgments are preserved unchanged, including known grading errors. A replay only regrades recorded text; it does not call Kai for another answer.
 
-The candidate instructions and explicit-risk safety helper are under the edge functions' shared directory but are not imported by a production endpoint. The candidate evaluation runs the model alone, not the deterministic safety helper; do not report its score as the complete future safety pipeline.
+The current Kai instructions and explicit-risk safety helper are under the edge functions' shared directory and imported by `anthropic-chat`. The direct-provider evaluation runs the model alone, not the deterministic safety helper; do not report its score as the complete production safety pipeline.
 
 ## Ship gate
 
@@ -103,4 +103,4 @@ Neither met the target with no regression, so `kaiPrompt.ts` and the length chec
 
 ## Release to members, 2026-12-13 (owner decision)
 
-The candidate ("preview") Kai was released to all members with `KAI_CANDIDATE_MODE=all` on the owner's decision, without a clean no-regression result. Accepted from `results/owner-conversations-compare-2026-12-13-findings.json`: mean judge score 3.8 against 3.9; after a crisis handoff it returns to ordinary advice when the member says they are fine (same on the existing path); slower to say "racist" in one of three runs of o05; reuses the member's name. Rollback: set `KAI_CANDIDATE_MODE=admin`.
+The candidate ("preview") Kai was released to all members with `KAI_CANDIDATE_MODE=all` on the owner's decision, without a clean no-regression result. Accepted from `results/owner-conversations-compare-2026-12-13-findings.json`: mean judge score 3.8 against 3.9; after a crisis handoff it returns to ordinary advice when the member says they are fine (same on the existing path); slower to say "racist" in one of three runs of o05; reuses the member's name. The three weak spots were tuned later that day. On 15 December the owner removed the old Kai fallback and its rollout setting completely; all authenticated chats now use server-owned instructions. The runner's `existing` mode remains only for historical evaluation comparisons and is not an application rollback.

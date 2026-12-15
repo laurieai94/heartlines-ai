@@ -5,8 +5,7 @@ import { getCorsHeaders } from '../_shared/cors.ts'
 import { sanitizeVoice, stripUserNameAddress } from '../_shared/sanitizeVoice.ts'
 import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } from '../_shared/kaiSafety.ts'
 import { allowanceTier } from '../_shared/stripeBilling.ts'
-import { buildCandidateRequest, candidateModeFromEnv, canUseCandidate, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
-import { EXISTING_MODEL_CONFIG } from '../_shared/kaiModel.ts'
+import { buildCandidateRequest, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
 import { chooseFacts, countFacts, factsFromRows, pickPartnerRow } from '../_shared/kaiProfileRead.ts'
 import { countMemory, formatMemoryForKai, selectMemory } from '../_shared/kaiMemoryRead.ts'
 
@@ -15,7 +14,7 @@ const anthropicApiKey = Deno.env.get('ANTHROPIC_API_KEY')
 serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
-  let activeModel: string = EXISTING_MODEL_CONFIG.model;
+  let activeModel: string = CANDIDATE_MODEL_CONFIG.model;
   
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -58,13 +57,10 @@ serve(async (req) => {
       throw new Error('ANTHROPIC_API_KEY not found in environment variables')
     }
 
-    // Parse request body - support both legacy (systemPrompt) and new (staticPrompt + userContext) formats
+    // Kai's instructions are always built on the server. Prompt-shaped request fields are ignored.
     const body = await req.json();
-    const { 
-      userMessage, 
-      systemPrompt,
-      staticPrompt,
-      userContext,
+    const {
+      userMessage,
       conversationHistory = [],
       profileFacts,
       memory,
@@ -72,32 +68,18 @@ serve(async (req) => {
       conversationId
     } = body;
 
-    if (!userMessage || typeof userMessage !== 'string' || (!systemPrompt && !staticPrompt)) {
-      throw new Error('userMessage and system prompt are required');
+    if (!userMessage || typeof userMessage !== 'string' || !userMessage.trim()) {
+      throw new Error('userMessage is required');
     }
 
-    // ============ NEW KAI ============
-    // KAI_CANDIDATE_MODE: `all` = every signed-in member; unset or `admin` = verified admins and the
-    // owner-approved server allowlist; anything else = everyone on the existing path. Never decided from request data.
-    let useCandidate = false;
-    const candidateMode = candidateModeFromEnv(Deno.env.get('KAI_CANDIDATE_MODE'));
-    if (candidateMode === 'all') {
-      useCandidate = canUseCandidate('all', false, user.id);
-    } else if (candidateMode === 'admin') {
-      const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' });
-      if (roleError) console.error('[KAI CANDIDATE] role check failed:', roleError.message);
-      useCandidate = canUseCandidate('admin', !roleError && isAdmin === true, user.id, Deno.env.get('KAI_CANDIDATE_USER_IDS'));
-    }
-
-    // Service role access is created only after authentication and preview permission checks.
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey, {
       auth: { persistSession: false }
     });
-    console.log(`[KAI PATH] ${useCandidate ? 'candidate' : 'existing'} (mode ${candidateMode})`);
+    console.log('[KAI PATH] server-owned');
 
     // Safety net runs before limits and before any model call: a clear statement of risk
     // always gets the fixed handoff, is never billed and never waits on the provider.
-    if (useCandidate && typeof userMessage === 'string') {
+    if (typeof userMessage === 'string') {
       const risk = detectExplicitSafetyRisk(userMessage);
       const safetyReply = getCandidateSafetyReply(risk);
       if (safetyReply) {
@@ -176,121 +158,7 @@ serve(async (req) => {
       }
     }
 
-    // ============ OPENER ROTATOR SYSTEM ============
-    
-    // Scenario detection: analyze first message to pick appropriate opener category
-    const detectScenario = (message: string): string => {
-      const lowerMsg = message.toLowerCase();
-      
-      // Conflict/fight patterns
-      if (/\b(fight|fighting|argument|argue|argued|blowup|blow up|yelled|yelling|screaming|screamed)\b/.test(lowerMsg)) {
-        return 'conflict';
-      }
-      // Shutdown/stonewalling patterns
-      if (/\b(won't talk|wont talk|silent treatment|shut down|shutdown|stonewalling|disappeared|ignoring me|not responding|ghosted|ghosting)\b/.test(lowerMsg)) {
-        return 'shutdown';
-      }
-      // Spiral/anxiety patterns
-      if (/\b(spiraling|spiral|can't stop thinking|cant stop thinking|anxious|anxiety|obsessing|overthinking|panic)\b/.test(lowerMsg)) {
-        return 'spiral';
-      }
-      // Betrayal patterns
-      if (/\b(cheated|cheating|affair|lied|lying|found out|betrayed|betrayal|trust broken|unfaithful)\b/.test(lowerMsg)) {
-        return 'betrayal';
-      }
-      // Jealousy patterns
-      if (/\b(jealous|jealousy|insecure|threatened|suspicious|ex girlfriend|ex boyfriend|ex wife|ex husband)\b/.test(lowerMsg)) {
-        return 'jealousy';
-      }
-      // Intimacy/sexuality/identity patterns
-      if (/\b(sex|intimacy|physical|transition|transitioning|surgery|non-binary|nonbinary|gender|attraction|attracted|desire|libido)\b/.test(lowerMsg)) {
-        return 'intimacy';
-      }
-      // Family patterns
-      if (/\b(parents|family|in-laws|inlaws|mother|father|mom|dad|his family|her family|their family)\b/.test(lowerMsg)) {
-        return 'family';
-      }
-      
-      return 'default';
-    };
-
-    // Scenario to category mapping - ALWAYS use direct questions only
-    const scenarioCategoryMapping: Record<string, string[]> = {
-      conflict: ['direct'],
-      shutdown: ['direct'],
-      spiral: ['direct'],
-      betrayal: ['direct'],
-      jealousy: ['direct'],
-      intimacy: ['direct'],
-      family: ['direct'],
-      default: ['direct'],
-    };
-
-    // Banned phrases that should never appear in responses
-    // Note: "does that land" is ALLOWED in Phase 2 reflections only, not banned globally
-    const bannedPhrases = [
-      "oh wow", "that's really hard", "you got this",
-      "that's a lot", "that's heavy", "i hear that", "that makes sense",
-      "that makes total sense", "okay. so", "got it. so", "so you're saying",
-      "so they're saying"
-    ];
-
-    // DIRECT question-only openers - no validation, no preamble
-    const openerLibrary = {
-      direct: [
-        "when did it tip?",
-        "what was the spark?",
-        "what happened right after?",
-        "what went through your body in that moment?",
-        "was this the first time this pattern showed up?",
-        "what did you do next?",
-        "how did they respond when you called it out?",
-        "did it feel intentional or careless?",
-        "when they said that, did it feel like deflection or taking responsibility?",
-        "did they say this in front of others or just to you?",
-      ],
-    };
-
-    // Get user's recent openers (last 10 sessions)
-    const { data: recentOpeners } = await supabaseService
-      .from('kai_opener_history')
-      .select('opener_text')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(10);
-
-    const recentOpenerTexts = recentOpeners?.map(r => r.opener_text) || [];
-
-    // Detect scenario from user's message
-    const detectedScenario = detectScenario(userMessage);
-    console.log(`[OPENER] Detected scenario: ${detectedScenario}`);
-
-    // Select category based on scenario mapping (not random!)
-    const appropriateCategories = scenarioCategoryMapping[detectedScenario];
-    const selectedCategory = appropriateCategories[Math.floor(Math.random() * appropriateCategories.length)];
-    const categoryOpeners = openerLibrary[selectedCategory as keyof typeof openerLibrary];
-    
-    // Filter out recently used openers
-    const availableOpeners = categoryOpeners.filter(o => !recentOpenerTexts.includes(o));
-    const selectedOpener = availableOpeners.length > 0 
-      ? availableOpeners[Math.floor(Math.random() * availableOpeners.length)]
-      : categoryOpeners[Math.floor(Math.random() * categoryOpeners.length)]; // fallback if all used
-
-    console.log(`[OPENER] Selected: "${selectedOpener}" from category: ${selectedCategory} (scenario: ${detectedScenario})`);
-
-    // Check if this is the first AI response (no assistant messages in history yet)
-    // Note: Client includes the user's current message in history, so we check for assistant messages, not empty array
-    const isFirstResponse = conversationHistory.filter((msg: any) => msg.role === 'assistant').length === 0;
-    
-    // Inject opener instruction into userContext if using new format
-    let enhancedUserContext = userContext;
-    if (userContext && isFirstResponse) {
-      // Brief ack + question - NO full validation sentences
-      enhancedUserContext = `${userContext}\n\n**FIRST MESSAGE RULE**: Start with a brief 1-2 word ack ("mm.", "yeah.", "ugh.", "god.") then a question. Suggested question: "${selectedOpener}", but adapt it to what they just told you. NO full validation sentences ("that's brutal", "that cuts deep", "glad you said it plainly"). Just brief ack + question.`;
-    }
-
-    // Sonnet-only model configuration (no fallback - quality is non-negotiable)
-    const modelConfig = useCandidate ? CANDIDATE_MODEL_CONFIG : EXISTING_MODEL_CONFIG;
+    const modelConfig = CANDIDATE_MODEL_CONFIG;
     activeModel = modelConfig.model;
 
     // Helper: Call Anthropic with retry logic and exponential backoff
@@ -379,19 +247,11 @@ serve(async (req) => {
       throw new Error('MAX_RETRIES_EXCEEDED');
     };
 
-    // Truncate conversation history to last 15 messages
-    const truncateHistory = (history: any[], maxMessages: number = 15) => {
-      if (history.length <= maxMessages) return history;
-      return history.slice(-maxMessages);
-    };
-
-    // Truncate history and build messages
-    const truncatedHistory = truncateHistory(conversationHistory);
     // Kai reads the saved answers itself (caller's own client, row-level security applies); the browser's copy is only a fallback.
     let kaiFacts: unknown = profileFacts;
     // Memory the browser formatted is only a fallback for a failed read; it is not filtered by partner.
     let kaiMemory: unknown = memory;
-    if (useCandidate) {
+    {
       let serverFacts: Record<string, unknown> | null = null;
       let selectedPartnerId: string | null = null;
       let profilesRead = false;
@@ -433,55 +293,14 @@ serve(async (req) => {
         }
       }
     }
-    const candidateRequest = useCandidate
-      ? buildCandidateRequest({ userMessage, conversationHistory, profileFacts: kaiFacts, memory: kaiMemory })
-      : null;
-    const messages = candidateRequest ? candidateRequest.messages : [
-      ...truncatedHistory,
-      { role: 'user', content: userMessage }
-    ];
-
-    // Determine system prompt format
-    const systemBlocks = candidateRequest ? candidateRequest.system : staticPrompt && enhancedUserContext
-      ? [
-          // New format: static prompt (cached) + dynamic user context (not cached)
-          {
-            type: "text",
-            text: staticPrompt,
-            cache_control: { type: "ephemeral" }
-          },
-          {
-            type: "text",
-            text: enhancedUserContext
-          }
-        ]
-      : [
-          // Legacy format: single combined prompt (cached)
-          {
-            type: "text",
-            text: systemPrompt,
-            cache_control: { type: "ephemeral" }
-          }
-        ];
-
-    // DIAGNOSTIC: Hash the static prompt to verify consistency across requests
-    if (staticPrompt && !useCandidate) {
-      try {
-        const encoder = new TextEncoder();
-        const data = encoder.encode(staticPrompt);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashHex = hashArray.slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
-        console.log(`[CACHE DEBUG] Static prompt hash: ${hashHex}, length: ${staticPrompt.length} chars, ${data.length} bytes`);
-      } catch (hashError) {
-        console.error('[CACHE DEBUG] Failed to hash static prompt:', hashError);
-      }
-    }
+    const candidateRequest = buildCandidateRequest({ userMessage, conversationHistory, profileFacts: kaiFacts, memory: kaiMemory });
+    const messages = candidateRequest.messages;
+    const systemBlocks = candidateRequest.system;
 
     // Call Sonnet with retries (no Haiku fallback - quality is non-negotiable)
     console.log(`Calling Anthropic API with model: ${modelConfig.model}...`);
     let data = await callAnthropicWithRetry(modelConfig, messages, systemBlocks, 5);
-    if (useCandidate) {
+    {
       // An empty reply is retried once; a provider refusal becomes a short fixed reply, never a blank message.
       let found = data.content?.find((block: any) => block.type === 'text')?.text;
       if (textOrDeclined(found, data.stop_reason) === null) {
@@ -604,18 +423,6 @@ serve(async (req) => {
           console.log('Message usage incremented successfully');
         }
 
-        // Log opener usage for variety tracking (only for first message)
-        if (isFirstResponse && selectedOpener && !useCandidate) {
-          await supabaseService
-            .from('kai_opener_history')
-            .insert({
-              user_id: user.id,
-              opener_category: selectedCategory,
-              opener_text: selectedOpener,
-              scenario_type: detectedScenario
-            });
-          console.log(`[OPENER] Logged: "${selectedOpener}" (scenario: ${detectedScenario})`);
-        }
       } catch (usageErr) {
         console.error('Error incrementing message usage:', usageErr);
       }
@@ -623,33 +430,19 @@ serve(async (req) => {
       // Get the response text
       let responseText = textBlock.text;
       
-      // RESPONSE MONITORING: Log if banned phrases appear (don't force openers anymore)
-      if (isFirstResponse && !useCandidate) {
-        const lowerResponse = responseText.toLowerCase();
-        
-        // Check for banned phrases and log warning
-        const hasBannedPhrase = bannedPhrases.some(phrase => lowerResponse.includes(phrase.toLowerCase()));
-        if (hasBannedPhrase) {
-          console.warn(`[OPENER WARNING] First response contains banned phrase. Original: "${responseText.substring(0, 100)}..."`);
-        }
-        
-        // Log the opener category that was suggested
-        console.log(`[OPENER] Suggested: "${selectedOpener}", Response starts with: "${responseText.substring(0, 50)}..."`);
-      }
-      
       // Enforce lowercase (existing behavior preserved)
       responseText = responseText.toLowerCase();
 
       // Strip em dashes and flag AI-sounding phrasing
       responseText = sanitizeVoice(responseText);
       // New Kai says the member's name once, in its first reply only.
-      if (candidateRequest && !candidateRequest.isFirstResponse) {
+      if (!candidateRequest.isFirstResponse) {
         responseText = stripUserNameAddress(responseText, (kaiFacts as { yourTraits?: { name?: unknown } } | null)?.yourTraits?.name);
       }
 
       
       return new Response(
-        JSON.stringify(useCandidate ? { response: responseText, kaiVersion: 'candidate' } : { response: responseText }),
+        JSON.stringify({ response: responseText, kaiVersion: 'candidate' }),
         { 
           headers: { 
             ...corsHeaders,

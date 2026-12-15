@@ -218,5 +218,5 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [ ] Later, separate approvals: automatic posting to Instagram; uploading own photos; copy library.
 
 ## Deep security scan fixes (2026-12-15)
-- [x] Fixed and probed live 24 of 26 deep-scan findings (2 left: browser-supplied instructions on the old Kai fallback, owner decision pending). Original scope: 5 serious (member-editable plan row, lapsed-plan allowance, billing portal without confirmed email, open notify-waitlist x2), then logs, public internal functions, return links, rollback-path instructions, waitlist markup/priority link, profile count/limit lookups. Rerun tests and scans after.
+- [x] Fixed all 26 deep-scan findings. The owner removed the old Kai fallback completely; all chats now use server-owned instructions, browser prompt fields are ignored, and there is no one-setting rollback. Both last findings marked fixed; 148 app/Kai/memory tests and two evaluation dry-runs pass. Fresh deep scan running.
 - [x] Deletion test: owner chose to skip it; sam@heartlines.ai (admin) and swortman1994@gmail.com are real accounts and must never be deleted for a check. Real deletion stays verified by automated tests only.

@@ -85,9 +85,6 @@ export const useChatMessageHandler = ({
     const effectiveHistory = isStartingNewConversation ? [] : chatHistory;
     const historySnapshot = [...effectiveHistory, newUserMessage];
     
-    // Determine if this is the first message (for context gating)
-    const isFirstMessage = effectiveHistory.length === 0;
-
     const topics = extractTopicsFromMessage(userMessage);
     topics.forEach(topic => addOrUpdateTopic(topic));
 
@@ -96,21 +93,9 @@ export const useChatMessageHandler = ({
       const { profiles, demographicsData, partnerProfileId, conversationId } = latestProfiles.current;
       const context = AICoachEngine.buildPersonContext(profiles, demographicsData);
       
-      // Check if this is a debug request
-      const isDebugRequest = /what do you know|what information|profile data|what have you learned|debug/i.test(userMessage);
-      
-      // Use custom prompt for debug requests, otherwise let coordinator handle split prompts for caching
-      const customPrompt = isDebugRequest 
-        ? AICoachEngine.buildDebugPrompt(context, profiles, demographicsData)
-        : undefined;
-      
-      // Get cross-session memory with isFirstMessage flag for context gating
+      // The server determines whether this is a first reply and owns all instructions.
       const crossSessionMemory = formatCrossSessionMemory();
-      const memoryWithFlag = isFirstMessage 
-        ? `${crossSessionMemory}\n\n**THIS IS THE FIRST MESSAGE OF A NEW CONVERSATION. Treat as fresh topic. Do NOT assume this relates to past conversations unless user explicitly says so.**`
-        : crossSessionMemory;
-      
-      const aiResponse = await AICoachEngine.getAIResponse(userMessage, context, historySnapshot, customPrompt, memoryWithFlag, partnerProfileId, isStartingNewConversation ? null : conversationId);
+      const aiResponse = await AICoachEngine.getAIResponse(userMessage, context, historySnapshot, crossSessionMemory, partnerProfileId, isStartingNewConversation ? null : conversationId);
       
       const aiTopics = extractTopicsFromMessage(aiResponse);
       aiTopics.forEach(topic => addOrUpdateTopic(topic));

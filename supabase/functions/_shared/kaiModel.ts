@@ -8,6 +8,3 @@ export const KAI_MODEL_CONFIG = {
   request: { thinking: { type: 'between_tools' }, output_config: { effort: 'low' } } as Record<string, unknown>,
   betaHeader: null as string | null,
 };
-
-/** Repair provider availability without switching members to the private preview instructions. */
-export const EXISTING_MODEL_CONFIG = { ...KAI_MODEL_CONFIG, max_tokens: 500 };

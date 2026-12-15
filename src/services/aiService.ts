@@ -25,36 +25,22 @@ export class AIService {
 
   async generateResponse(
     userMessage: string,
-    systemPrompt: string | { staticPrompt: string; userContext: string },
     conversationHistory: ChatMessage[] = [],
-    // Structured facts for the server-built instructions. Data only; the server ignores them for accounts on the existing path.
+    // Structured facts only. Kai's instructions are built exclusively on the server.
     facts?: { profileFacts?: unknown; memory?: string; partnerProfileId?: string | null; conversationId?: string | null }
   ): Promise<string> {
     console.log('Making request to Supabase Edge Function...');
-    
+
     try {
-      // Support both legacy (single string) and new (split prompts) formats
-      const body = typeof systemPrompt === 'string' 
-        ? {
-            userMessage,
-            systemPrompt,
-            conversationHistory: conversationHistory.map(msg => ({
-              role: msg.role,
-              content: msg.content
-            }))
-          }
-        : {
-            userMessage,
-            staticPrompt: systemPrompt.staticPrompt,
-            userContext: systemPrompt.userContext,
-            conversationHistory: conversationHistory.map(msg => ({
-              role: msg.role,
-              content: msg.content
-            }))
-          };
-      
       const { data, error } = await supabase.functions.invoke('anthropic-chat', {
-        body: { ...body, profileFacts: facts?.profileFacts, memory: facts?.memory, partnerProfileId: facts?.partnerProfileId ?? undefined, conversationId: facts?.conversationId ?? undefined }
+        body: {
+          userMessage,
+          conversationHistory: conversationHistory.map(msg => ({ role: msg.role, content: msg.content })),
+          profileFacts: facts?.profileFacts,
+          memory: facts?.memory,
+          partnerProfileId: facts?.partnerProfileId ?? undefined,
+          conversationId: facts?.conversationId ?? undefined
+        }
       });
 
       // Check for limit_reached error in the response data (402 returns data, not error)

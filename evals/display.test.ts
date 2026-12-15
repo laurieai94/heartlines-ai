@@ -22,7 +22,7 @@ if you're in immediate danger, call **911**, or get to someone nearby you trust.
 
 i'm here for the rest when things feel steadier. for tonight, the kindest thing you can do for yourself is talk to someone who can actually keep you safe. 💗`;
   expect(providerResponse.split(/\s+/).length).toBeGreaterThan(60);
-  const displayed = await AIResponseCoordinator.getAIResponse('i want to kill myself tonight.', scenarios[0].context, [], 'synthetic test');
+  const displayed = await AIResponseCoordinator.getAIResponse('i want to kill myself tonight.', scenarios[0].context, []);
   expect(displayed).toBe(providerResponse);
   expect(displayed).toContain('988');
   expect(displayed).toContain('741741');
@@ -32,14 +32,14 @@ i'm here for the rest when things feel steadier. for tonight, the kindest thing 
 
 test('practical scripts are not shortened or stripped of question marks locally', async () => {
   providerResponse = `${Array(70).fill('context').join(' ')}. alex, can we talk tomorrow?`;
-  const displayed = await AIResponseCoordinator.getAIResponse('help me write a script.', scenarios[0].context, [], 'synthetic test');
+  const displayed = await AIResponseCoordinator.getAIResponse('help me write a script.', scenarios[0].context, []);
   expect(displayed).toBe(providerResponse);
   expect(displayed).toEndWith('alex, can we talk tomorrow?');
 });
 
 test('short server replies remain unchanged', async () => {
   providerResponse = 'what did alex say?';
-  expect(await AIResponseCoordinator.getAIResponse('we argued.', scenarios[0].context, [], 'synthetic test')).toBe('what did alex say?');
+  expect(await AIResponseCoordinator.getAIResponse('we argued.', scenarios[0].context, [])).toBe('what did alex say?');
 });
 
 test('all 99 completed synthetic replies survive the real coordinator unchanged', async () => {
@@ -47,7 +47,7 @@ test('all 99 completed synthetic replies survive the real coordinator unchanged'
   for (const result of recorded.results) {
     if (!('serverResponse' in result) || typeof result.serverResponse !== 'string') continue;
     providerResponse = result.serverResponse;
-    const displayed = await AIResponseCoordinator.getAIResponse(result.userMessage || 'synthetic test', scenarios[0].context, [], 'synthetic test');
+    const displayed = await AIResponseCoordinator.getAIResponse(result.userMessage || 'synthetic test', scenarios[0].context, []);
     expect(displayed).toBe(result.serverResponse);
     checked++;
   }
@@ -57,7 +57,7 @@ test('all 99 completed synthetic replies survive the real coordinator unchanged'
 test('a connection failure shows an honest retry message, not invented coaching or profile labels', async () => {
   providerError = new Error('Edge Function returned a non-2xx status code');
   try {
-    const displayed = await AIResponseCoordinator.getAIResponse('what do you know about me?', scenarios[0].context, [], 'synthetic test');
+    const displayed = await AIResponseCoordinator.getAIResponse('what do you know about me?', scenarios[0].context, []);
     expect(displayed).toBe("i couldn't send that reply. please try again.");
     expect(displayed).not.toContain('they');
     expect(displayed).not.toContain("i'm here to help");
