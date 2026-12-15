@@ -45,6 +45,7 @@ Deno.test('deleting an account cancels its ongoing subscription, removes files a
     `files:avatars:${member.id}/a.png`,
     ...UNLINKED_MEMBER_TABLES.map(t => `rows:${t}:user_id:${member.id}`),
     `rows:waitlist:email:${member.email}`,
+    `rows:account_overrides:email:${member.email}`,
     `account:${member.id}`,
   ]);
 });

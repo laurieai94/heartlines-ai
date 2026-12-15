@@ -13,8 +13,8 @@ const securityFeatures: SecurityFeature[] = [
   {
     icon: Clock,
     name: "data export & account deletion",
-    technical: "full data export available anytime in json format. deleting your account cancels any subscription and removes your conversations, profiles, memory and uploaded files. supabase storage protected by rls so files are accessible only when user_id = auth.uid().",
-    meaning: "export all your data anytime, or delete your account and everything in it from your account page. your uploaded files, like profile pictures, stay locked to your account alone."
+    technical: "full data export available anytime in json format. deleting your account cancels any subscription and removes your conversations, profiles, memory and uploaded files. storage rules limit uploads and listings to your own folder. avatar images use public links so they can display in the app; anyone with an exact link can view that image.",
+    meaning: "export all your data anytime, or delete your account and everything in it from your account page. you control your uploaded files. profile pictures are shared through public image links, so do not upload sensitive images."
   },
   {
     icon: Eye,

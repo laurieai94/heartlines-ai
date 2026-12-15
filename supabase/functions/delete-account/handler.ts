@@ -34,15 +34,24 @@ export async function deleteMemberAccount(member: { id: string; email: string },
   }
 
   for (const bucket of MEMBER_FILE_BUCKETS) {
-    for (;;) {
-      const { data: files, error } = await admin.storage.from(bucket).list(member.id, { limit: 100 });
-      if (error) throw new Error('Could not list stored files');
-      if (!files?.length) break;
-      const { error: removeError } = await admin.storage.from(bucket)
-        .remove(files.map((f: { name: string }) => `${member.id}/${f.name}`));
-      if (removeError) throw new Error('Could not remove stored files');
-      if (files.length < 100) break;
-    }
+    const removeFolder = async (folder: string): Promise<void> => {
+      for (;;) {
+        const { data: files, error } = await admin.storage.from(bucket).list(folder, { limit: 100 });
+        if (error) throw new Error('Could not list stored files');
+        if (!files?.length) break;
+        const paths: string[] = [];
+        for (const file of files) {
+          if (file.id === null) await removeFolder(`${folder}/${file.name}`);
+          else paths.push(`${folder}/${file.name}`);
+        }
+        if (paths.length) {
+          const { error: removeError } = await admin.storage.from(bucket).remove(paths);
+          if (removeError) throw new Error('Could not remove stored files');
+        }
+        if (files.length < 100) break;
+      }
+    };
+    await removeFolder(member.id);
   }
 
   for (const table of UNLINKED_MEMBER_TABLES) {
@@ -51,6 +60,9 @@ export async function deleteMemberAccount(member: { id: string; email: string },
   }
   const { error: waitlistError } = await admin.from('waitlist').delete().eq('email', member.email);
   if (waitlistError) throw new Error('Could not remove member records');
+
+  const { error: overrideError } = await admin.from('account_overrides').delete().eq('email', member.email);
+  if (overrideError) throw new Error('Could not remove member records');
 
   // Removes the sign-in and every linked table (chats, profiles, memory, reminders, usage, billing link).
   const { error: deleteError } = await admin.auth.admin.deleteUser(member.id);

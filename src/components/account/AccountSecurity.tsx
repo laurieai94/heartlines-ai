@@ -474,6 +474,7 @@ const AccountSecurity = () => {
                 <li>Reminders and preferences</li>
                 <li>Your subscription, which is cancelled immediately without a refund for the current period</li>
               </ul>
+              <p>Stripe keeps payment records required for tax and legal purposes. This does not issue a refund.</p>
               <div className="pt-4 space-y-3">
                 <div className="space-y-2">
                   <Label htmlFor="delete-confirmation" className="text-white">Type <span className="font-bold text-red-400">DELETE</span> to confirm</Label>

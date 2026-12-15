@@ -47,6 +47,6 @@ serve(async (req) => {
     return json({ deleted: true }, 200);
   } catch (error) {
     console.error('[DELETE-ACCOUNT] failed:', error instanceof Error ? error.message : 'unknown');
-    return json({ error: 'We could not finish deleting your account. Nothing further was removed; please try again.' }, 500);
+    return json({ error: 'We could not finish deleting your account. Your subscription may already be cancelled and some data removed. Please retry to finish.' }, 500);
   }
 });

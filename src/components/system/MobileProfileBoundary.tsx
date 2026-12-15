@@ -1,3 +1,4 @@
+import { canTrack } from '@/lib/consent';
 import React, { Component, ReactNode } from 'react';
 import { toast } from 'sonner';
 
@@ -27,10 +28,10 @@ class MobileProfileBoundary extends Component<MobileProfileBoundaryProps, Mobile
 
     // Send to analytics in production
     if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('event', 'exception', {
-        description: error.message,
+      void canTrack('analytics').then(allowed => { if (allowed) (window as any).gtag('event', 'exception', {
+        description: "profile error",
         fatal: false,
-      });
+      }); });
     }
 
     // Attempt automatic recovery after a delay

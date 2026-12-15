@@ -89,12 +89,15 @@ class ChatReliabilityQueue {
   async processQueue() {
     if (this.isProcessing || this.queue.length === 0) return;
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
     this.isProcessing = true;
     // Processing chat queue with ${this.queue.length} items (logging removed for performance)
 
     const failedItems: QueuedChat[] = [];
 
     for (const item of this.queue) {
+      if (item.user_id !== user.id) { failedItems.push(item); continue; }
       try {
         const { error } = await supabase
           .from('chat_conversations')

@@ -3,6 +3,7 @@
 import type { ChatMessage } from '@/types/AIInsights';
 
 const KEY = 'current_chat';
+const recoveryKey = (userId: string, partnerId?: string | null) => `${KEY}_${userId}_${partnerId || 'unlabelled'}`;
 const MAX_AGE_MS = 60 * 60 * 1000;
 
 export const chatBelongsToPartner = (chatPartnerId: string | null | undefined, selectedPartnerId: string | null | undefined): boolean =>
@@ -25,7 +26,7 @@ export const parseRecovery = (
   try {
     const copy = JSON.parse(raw) as Partial<RecoveryCopy>;
     if (copy.userId !== reader.userId) return null;
-    if (!chatBelongsToPartner(copy.partnerId, reader.partnerId)) return null;
+    if ((copy.partnerId || null) !== (reader.partnerId || null)) return null;
     if (typeof copy.timestamp !== 'number' || (reader.now ?? Date.now()) - copy.timestamp >= MAX_AGE_MS) return null;
     if (!Array.isArray(copy.messages)) return null;
     return { conversationId: copy.conversationId ?? null, messages: copy.messages };
@@ -44,18 +45,18 @@ export const setRecoveryOwner = (next: { userId?: string | null; partnerId?: str
 export const writeRecovery = (copy: { conversationId: string | null; messages: ChatMessage[] }) => {
   if (!owner.userId) return; // never write a copy nobody owns
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ ...copy, userId: owner.userId, partnerId: owner.partnerId, timestamp: Date.now() }));
+    sessionStorage.setItem(recoveryKey(owner.userId, owner.partnerId), JSON.stringify({ ...copy, userId: owner.userId, partnerId: owner.partnerId, timestamp: Date.now() }));
   } catch { /* storage full or unavailable */ }
 };
 
 export const readRecovery = (userId: string | null | undefined, partnerId: string | null | undefined) => {
   try {
-    return parseRecovery(sessionStorage.getItem(KEY), { userId, partnerId });
+    return parseRecovery(sessionStorage.getItem(recoveryKey(userId || '', partnerId)), { userId, partnerId });
   } catch {
     return null;
   }
 };
 
 export const clearRecovery = () => {
-  try { sessionStorage.removeItem(KEY); } catch { /* unavailable */ }
+  try { if (owner.userId) sessionStorage.removeItem(recoveryKey(owner.userId, owner.partnerId)); sessionStorage.removeItem(KEY); } catch { /* unavailable */ }
 };

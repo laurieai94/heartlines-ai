@@ -2,10 +2,22 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { Switch } from '@/components/ui/switch';
-import { needsAnswer, onConsentChange, readChoice, saveChoices, type Purpose } from '@/lib/consent';
+import { canTrack, needsAnswer, onConsentChange, readChoice, saveChoices, type Purpose } from '@/lib/consent';
 
 const PURPOSES: Purpose[] = ['analytics'];
 const POLICY_PATH = '/privacy-and-security';
+let googleLoaded = false;
+const syncGoogle = async () => {
+  if (!await canTrack('analytics') || googleLoaded) return;
+  googleLoaded = true;
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=G-6GBTLQ3600';
+  document.head.appendChild(script);
+  const gtag = (window as any).gtag;
+  gtag?.('js', new Date());
+  gtag?.('config', 'G-6GBTLQ3600');
+};
 const OPEN_EVENT = 'open-cookie-settings';
 
 /** Opens cookie settings from any permanent link, without a reload. */
@@ -34,7 +46,8 @@ const CookieConsent = () => {
 
   useEffect(() => {
     refresh();
-    const stop = onConsentChange(refresh);
+    void syncGoogle();
+    const stop = onConsentChange(() => { refresh(); void syncGoogle(); });
     const open = () => {
       setAnalyticsOn(readChoice('analytics') === 'granted');
       setSettingsOpen(true);
@@ -46,7 +59,7 @@ const CookieConsent = () => {
   const visible = asking || settingsOpen;
   const onPolicy = pathname === POLICY_PATH;
   // The visitor must be able to read the policy before choosing, so the banner never blocks it.
-  const blocking = visible && (settingsOpen || !onPolicy);
+  const blocking = visible && !onPolicy;
 
   useEffect(() => {
     const root = document.getElementById('root');
@@ -55,8 +68,17 @@ const CookieConsent = () => {
       root.setAttribute('inert', '');
       const previous = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+      const trap = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') { e.preventDefault(); return; }
+        if (e.key !== 'Tab') return;
+        const nodes = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],[role="switch"]:not(:disabled)') ?? []);
+        const first = nodes[0], last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      };
+      document.addEventListener('keydown', trap);
       panelRef.current?.querySelector<HTMLElement>('button')?.focus();
-      return () => { root.removeAttribute('inert'); document.body.style.overflow = previous; };
+      return () => { document.removeEventListener('keydown', trap); root.removeAttribute('inert'); document.body.style.overflow = previous; };
     }
     const pad = () => { document.body.style.paddingBottom = `${panelRef.current?.offsetHeight ?? 0}px`; };
     pad();

@@ -40,3 +40,10 @@
 - Scope chat member avatar refinements to `chat-user-avatar*` classes and brand tokens, so initial styling never changes Kai portraits or shared avatar defaults.
 - Read public capacity status only through `get_public_waitlist_status`; keep full launch settings admin-only, public waitlist inserts free of invite privileges, and avatar listings scoped to the caller's folder so sign-up and known image links remain usable without exposing internal records.
 - Keep Stripe checkout's ongoing-subscription guard and webhook persistence rules in `_shared/stripeBilling.ts`; preserve current prices, verify member identity, read current Stripe state, acknowledge only successful writes and never reset existing usage on retries so payment delivery remains safe.
+
+- Keep usage writes service-only and bounded; admin aggregate spending goes through `get_admin_spend_summary`, never publicly readable views, so member allowances and business costs cannot be tampered with.
+- Delete accounts through the authenticated `delete-account` function: password recheck, billing cancellation, Storage API removal, unlinked records, then Auth deletion; acknowledge only completion so retries remain possible.
+- Use `src/lib/consent.ts` as the only analytics choice source; gate Google initialization and all Google events, so device settings and cookie choices agree.
+- Stamp recovery with member and partner and preserve the original partner through queued saves; restore only matching ownership, so a retry or reload never merges partners.
+- Contact delivery requires a provider acceptance id; a failed courtesy confirmation does not undo successful support delivery.
+- Conversion events count verified email sign-up and confirmed active paid tiers only, without personal properties.

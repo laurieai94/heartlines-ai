@@ -49,3 +49,7 @@ describe('a retried save keeps the chat\'s original partner', () => {
     expect(queuedPartnerLabel({ partner_profile_id: null })).toEqual({});
   });
 });
+
+it('an unlabelled browser copy is not restored under a newly selected partner', () => {
+  expect(parseRecovery(copy({ partnerId: null }), { userId: 'member-a', partnerId: 'partner-b', now })).toBeNull();
+});

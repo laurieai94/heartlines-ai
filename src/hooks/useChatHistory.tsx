@@ -8,6 +8,8 @@ import { batchedStorage } from "@/utils/batchedStorage";
 import { RealtimeChannel } from "@supabase/supabase-js";
 import { chatBelongsToPartner, clearRecovery, readRecovery, setRecoveryOwner, writeRecovery } from "@/utils/chatRecovery";
 
+import { useAuth } from '@/contexts/AuthContext';
+
 const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
 export interface ChatConversation {
@@ -53,6 +55,8 @@ const convertToMessages = (data: any): ChatMessage[] => {
 };
 
 export const useChatHistory = () => {
+  const { user: sessionUser } = useAuth();
+  const backupKey = `chat_conversations_${sessionUser?.id || "signed-out"}`;
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,7 +87,7 @@ export const useChatHistory = () => {
       if (error) {
         logError('Database fetch error, falling back to localStorage', error);
         // Fallback to localStorage
-        const stored = batchedStorage.getItem('chat_conversations') || '[]';
+        const stored = batchedStorage.getItem(backupKey) || '[]';
         const localConversations = JSON.parse(stored).filter((c: any) => c.user_id === user.id);
         setConversations(localConversations);
       } else {
@@ -94,13 +98,13 @@ export const useChatHistory = () => {
         }));
         setConversations(formattedConversations);
         // Also store in localStorage as backup
-        batchedStorage.setItem('chat_conversations', JSON.stringify(formattedConversations));
+        batchedStorage.setItem(backupKey, JSON.stringify(formattedConversations));
       }
     } catch (error) {
       logError('Error fetching conversations', error);
       // Final fallback to localStorage
       try {
-        const stored = batchedStorage.getItem('chat_conversations') || '[]';
+        const stored = batchedStorage.getItem(backupKey) || '[]';
         // Without a known member, show nothing rather than another member's backup.
         const conversations = userIdRef.current
           ? JSON.parse(stored).filter((c: any) => c.user_id === userIdRef.current)
@@ -143,7 +147,7 @@ export const useChatHistory = () => {
       }
       const partnerAtStart = isNewConversation ? (pendingPartnerRef.current ?? null) : null;
       const knownPartner = partnerAtStart
-        ?? conversations.find(c => c.id === conversationId)?.partner_profile_id ?? null;
+        ?? conversations.find(c => c.id === conversationId)?.partner_profile_id ?? chatPartnerId ?? null;
 
       const conversationData = {
         id: conversationId,
@@ -164,7 +168,7 @@ export const useChatHistory = () => {
           messages: conversationData.messages,
           created_at: conversationData.created_at,
           updated_at: conversationData.updated_at,
-          ...(partnerAtStart ? { partner_profile_id: partnerAtStart } : {})
+          ...(knownPartner ? { partner_profile_id: knownPartner } : {})
         }, { 
           onConflict: 'id',
           ignoreDuplicates: false 
@@ -208,7 +212,7 @@ export const useChatHistory = () => {
       }
 
       // Always save to localStorage as backup
-      const stored = batchedStorage.getItem('chat_conversations') || '[]';
+      const stored = batchedStorage.getItem(backupKey) || '[]';
       const localConversations = JSON.parse(stored);
       
       const conversationForStorage = {
@@ -224,7 +228,7 @@ export const useChatHistory = () => {
         localConversations.unshift(conversationForStorage);
       }
 
-      batchedStorage.setItem('chat_conversations', JSON.stringify(localConversations));
+      batchedStorage.setItem(backupKey, JSON.stringify(localConversations));
 
       // Always save plaintext to sessionStorage for immediate recovery
       writeRecovery({ conversationId: conversationData.id, messages });
@@ -236,7 +240,7 @@ export const useChatHistory = () => {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
         
-        const stored = batchedStorage.getItem('chat_conversations') || '[]';
+        const stored = batchedStorage.getItem(backupKey) || '[]';
         const localConversations = JSON.parse(stored);
         const conversationData = {
           id: currentConversationId || pendingConversationIdRef.current || crypto.randomUUID(),
@@ -244,11 +248,12 @@ export const useChatHistory = () => {
           title: title || 'New Conversation',
           messages,
           created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
+          updated_at: new Date().toISOString(),
+          partner_profile_id: chatPartnerId ?? pendingPartnerRef.current ?? null
         };
         
         localConversations.unshift(conversationData);
-        batchedStorage.setItem('chat_conversations', JSON.stringify(localConversations));
+        batchedStorage.setItem(backupKey, JSON.stringify(localConversations));
         
         if (!currentConversationId) {
           setCurrentConversationId(conversationData.id);
@@ -340,10 +345,10 @@ export const useChatHistory = () => {
       }
 
       // Delete from localStorage
-      const stored = batchedStorage.getItem('chat_conversations') || '[]';
+      const stored = batchedStorage.getItem(backupKey) || '[]';
       const localConversations = JSON.parse(stored);
       const filtered = localConversations.filter((c: any) => c.id !== conversationId);
-      batchedStorage.setItem('chat_conversations', JSON.stringify(filtered));
+      batchedStorage.setItem(backupKey, JSON.stringify(filtered));
       
       // Clear session if it's the current conversation
       if (currentConversationId === conversationId) {
@@ -356,10 +361,16 @@ export const useChatHistory = () => {
     }
   };
 
-  // Initial fetch
+  // A changed member never inherits the previous member's open chat or in-memory sidebar.
   useEffect(() => {
-    fetchConversations();
-  }, []);
+    setConversations([]);
+    setCurrentConversationId(null);
+    pendingConversationIdRef.current = null;
+    pendingPartnerRef.current = undefined;
+    userIdRef.current = sessionUser?.id || null;
+    setRecoveryOwner({ userId: sessionUser?.id || null, partnerId: null });
+    void fetchConversations();
+  }, [sessionUser?.id]);
 
   // Real-time subscription for live updates
   useEffect(() => {
@@ -369,45 +380,17 @@ export const useChatHistory = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       
+      const mergeChange = (payload: { new: unknown }) => {
+        const row = payload.new as any;
+        if (row.user_id !== user.id) return;
+        const formatted = { ...row, messages: convertToMessages(row.messages) } as ChatConversation;
+        setConversations(prev => [formatted, ...prev.filter(c => c.id !== row.id)]
+          .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()));
+      };
       channel = supabase
-        .channel('chat_conversations_realtime')
-        .on('postgres_changes', 
-          { 
-            event: '*', 
-            schema: 'public', 
-            table: 'chat_conversations',
-            filter: `user_id=eq.${user.id}`
-          }, 
-          (payload) => {
-            if (payload.eventType === 'INSERT') {
-              const newConv = payload.new as any;
-              setConversations(prev => {
-                // Don't add if already exists
-                if (prev.some(c => c.id === newConv.id)) return prev;
-                const formatted: ChatConversation = {
-                  ...newConv,
-                  messages: convertToMessages(newConv.messages)
-                };
-                return [formatted, ...prev];
-              });
-            } else if (payload.eventType === 'UPDATE') {
-              const updatedConv = payload.new as any;
-              setConversations(prev => {
-                const formatted: ChatConversation = {
-                  ...updatedConv,
-                  messages: convertToMessages(updatedConv.messages)
-                };
-                const without = prev.filter(c => c.id !== updatedConv.id);
-                return [formatted, ...without].sort(
-                  (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
-                );
-              });
-            } else if (payload.eventType === 'DELETE') {
-              const deletedId = (payload.old as any).id;
-              setConversations(prev => prev.filter(c => c.id !== deletedId));
-            }
-          }
-        )
+        .channel(`chat_conversations_realtime_${crypto.randomUUID()}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_conversations', filter: `user_id=eq.${user.id}` }, mergeChange)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_conversations', filter: `user_id=eq.${user.id}` }, mergeChange)
         .subscribe();
     };
     

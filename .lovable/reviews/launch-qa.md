@@ -122,3 +122,31 @@ Keep changes reversible and narrow. No shorter-reply tuning, new models, redesig
 - Browser evidence under `/tmp/browser/launch-qa`, `launch-followup`, `launch-network`, `launch-kai`; synthetic test output captured for this turn. Temporary scripts/screenshots are not guaranteed to persist.
 
 The test report is complete within accessible, non-destructive scope. **Launch clearance is not granted:** the above fixes need separate approval, and member/payment checks await owner-run evidence.
+
+
+## Approved repairs: verification addendum
+
+The owner approved the repair plan, real immediate account deletion and region-based cookie consent.
+
+- Usage RPC execution is now refused for visitors and ordinary members; direct member usage writes also removed. Anonymous REST attempts returned permission errors. Trusted chat and billing service execution is retained. No real allowance was changed for a test.
+- Daily/hourly spend views now deny visitors and ordinary members. Admin spend uses a role-checked summary; the automated budget reader remains service-side. A general advisor warning for the intentional role-checked function remains, not a public exposure. Live privilege checks confirm restrictions. Admin rendering requires the owner walkthrough.
+- Real deletion checks identity and password, cancels ongoing subscriptions, removes files via Storage API, removes unlinked records, then removes Auth and cascading records. Old storage cleanup triggers now return without attempting forbidden direct Storage deletes. Closing Stripe notifications for deleted accounts are handled without recreating their records. Synthetic tests pass; **no real account deleted**.
+- Removed device-only retention and marketing-email controls, corrected privacy claims, disclosed public avatar links, and linked the analytics switch to cookie choices.
+- Consent banner tested: no Google requests before choice or after rejection, policy remains readable, settings reopen and save. It appears in required regions or if location cannot be established. Lovable still counts basic visits before consent; this is not a promise of zero collection. Google is more conservatively held back using permission, including Canada, rather than relying on cookieless Consent Mode pings. Not a compliance certification.
+- Saved chat opening follows its original partner; deleted partner profiles cannot be reopened. Recovery is member-and-partner keyed; old unowned copies ignored. Retries retain original partner, and wrong-member retries do not write. Synthetic ownership tests pass; signed-in runtime verification still pending.
+- Contact support acceptance must include a provider id; failed confirmations do not hide successful support delivery. Three synthetic tests pass, no real email sent.
+- Two non-personal event schemas registered and validated: verified new-account signup and confirmed paid-plan activation. Actual captured conversions await published testing; events do not count every existing subscriber or guarantee payment delivery.
+- Admin MRR/ARR prices corrected to 19/29/39. Live definition verified; no subscribed rows were returned for a hand calculation, and admin RPC needs an admin session. Current revenue is a tier-based estimate, not Stripe settlement. Capacity assumptions clearly labelled unmeasured.
+- Show/hide password controls named; homepage pause button and reduced-motion stop verified. Smaller desktop spacer retained full-width, first-screen image fit.
+
+**201 tests passed**: 29 app, 116 Kai, 12 cross-session, 6 memory-helper and 38 edge-function tests. Public sign-in/password toggle and reduced-motion homepage passed at 390×844, 868×732 and 1280×1800. Latest typecheck is clean.
+
+### Still awaiting owner or asynchronous checks
+
+- Owner: turn on leaked-password protection in Supabase; verify Stripe eligibility/payouts and delivery; perform two-member/two-partner, physical iPhone, real deletion, controlled purchase/cancellation, support receipt and studio-download walkthroughs using synthetic data. No credentials required in chat.
+- Historical maximum-update-depth coach warning not reproduced: member session unavailable. Stable persistence callbacks were added; compilation and tests do not prove the symptom fixed.
+- Intermittent capacity/signup requests and real verification/reset/welcome flows need owner fresh-member testing.
+- Full contrast/screen-reader/focus audit and search indexing remain unverified; password and consent focus checks are targeted, not accessibility certification.
+- Deep security scan runs on committed code and reports separately. Do not treat the basic scan as exhaustive.
+
+**Marketing gate: HOLD** until the owner checks above and the deep scan are reviewed. Code fixes may be published, but no campaign, charge, account deletion or real email is authorized by publication.

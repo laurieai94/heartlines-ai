@@ -1,3 +1,12 @@
+# Approved QA repairs
+- [x] Restrict usage writes and spending views; admin-only spend summary.
+- [x] Real account deletion, honest privacy copy, region-based cookie consent.
+- [x] Partner-safe saved-chat opening, recovery and retry labels.
+- [x] Contact acceptance checks; completed sign-up and paid-activation event catalog; corrected revenue prices.
+- [x] Password accessibility, motion controls and smaller desktop spacer.
+- [ ] Final regression/browser/security checks and publication.
+- [ ] Owner checks: leaked-password protection, two-member/two-partner walkthrough, real deletion and billing, support receipt, physical iPhone and studio downloads. Needs owner-created synthetic accounts and separately authorized purchase/message.
+
 # Pre-marketing QA — 14 December 2026
 - [x] Audited public published/preview pages, domains, updated imagery and anonymous guards; ran 175 existing tests. Findings in `.lovable/reviews/launch-qa.md` and Files.
 - [x] Reported confirmed usage-write/spend-view access risks, deletion/privacy mismatch, contact acknowledgement risk and unverified partner restoration; no behavior or records changed.

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react';
 import { ChatMessage, AIInsightsProps } from '@/types/AIInsights';
 import { AICoachEngine } from '../chat/AICoachEngine';
 import { useChatHistory } from '@/hooks/useChatHistory';
@@ -53,7 +53,9 @@ const AIInsights = ({ profiles = { your: [], partner: [] }, demographicsData = {
   useEffect(() => {
     setRecoveryOwner({ partnerId: chatPartnerRef.current });
   });
-  const persistChat = (messages: ChatMessage[]) => saveConversation(messages, undefined, chatPartnerRef.current);
+  const saveRef = useRef(saveConversation);
+  saveRef.current = saveConversation;
+  const persistChat = useCallback((messages: ChatMessage[]) => saveRef.current(messages, undefined, chatPartnerRef.current), []);
 
   // Kai's memory is written once per conversation, when it ends: a new chat, a partner switch, opening another
   // saved chat, leaving this page, or ten quiet minutes. A closed tab is caught up the next time the app opens.

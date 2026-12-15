@@ -1,3 +1,4 @@
+import { canTrack } from '@/lib/consent';
 // Production-safe logger that only logs errors in production, full logging in development
 const isDev = import.meta.env.DEV;
 
@@ -19,10 +20,10 @@ class ProductionLogger {
     if (!this.isDev && typeof window !== 'undefined') {
       // Send to error tracking service (e.g., Sentry, LogRocket)
       if ((window as any).gtag) {
-        (window as any).gtag('event', 'exception', {
-          description: message,
+        void canTrack('analytics').then(allowed => { if (allowed) (window as any).gtag('event', 'exception', {
+          description: "application error",
           fatal: false,
-        });
+        }); });
       }
     }
   }
@@ -61,7 +62,7 @@ class ProductionLogger {
     
     // Analytics in production
     if (!this.isDev && typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('event', action, context || {});
+      void canTrack('analytics').then(allowed => { if (allowed) (window as any).gtag('event', action); });
     }
   }
 }
