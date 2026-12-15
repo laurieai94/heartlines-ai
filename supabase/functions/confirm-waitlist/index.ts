@@ -29,7 +29,6 @@ serve(async (req: Request): Promise<Response> => {
       throw new Error("Email is required");
     }
 
-    console.log(`Sending waitlist confirmation to: ${email}`);
 
     const html = await renderAsync(
       React.createElement(WaitlistConfirmationEmail, { name: name || undefined })
@@ -47,7 +46,7 @@ serve(async (req: Request): Promise<Response> => {
       throw error;
     }
 
-    console.log(`Waitlist confirmation sent successfully to: ${email}`);
+    console.log('Waitlist confirmation sent');
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,

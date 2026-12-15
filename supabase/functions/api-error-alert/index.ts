@@ -3,6 +3,17 @@ import { Resend } from 'npm:resend@4.0.0'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import React from 'npm:react@18.3.1'
 import { ApiErrorAlertEmail } from './_templates/api-error-alert.tsx'
+import { z } from 'npm:zod@3'
+import { refuseUnlessServiceOrAdmin } from '../_shared/callerGuard.ts'
+
+const alertSchema = z.object({
+  error_type: z.enum(['credit_exhausted', 'rate_limit', 'api_error', 'consecutive_failures', 'crisis_handoff']),
+  error_code: z.number().int().min(0).max(999).optional().nullable(),
+  error_message: z.string().max(2000).optional().nullable(),
+  affected_users: z.number().int().min(0).max(1000000).optional().nullable(),
+  user_id: z.string().uuid().optional().nullable(),
+  detection_phrase: z.string().max(200).optional().nullable(),
+})
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY') as string)
 
@@ -30,6 +41,13 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders })
   }
 
+  const refused = await refuseUnlessServiceOrAdmin(req)
+  if (refused) {
+    return new Response(JSON.stringify({ error: 'Not allowed' }), {
+      status: refused, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
   console.log('🚨 API Error Alert triggered')
 
   try {
@@ -37,10 +55,16 @@ Deno.serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-    const body: AlertRequest = await req.json()
+    const parsed = alertSchema.safeParse(await req.json().catch(() => null))
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: 'Invalid alert', fields: parsed.error.flatten().fieldErrors }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    const body = parsed.data as AlertRequest
     const { error_type, error_code, error_message, affected_users, user_id, detection_phrase } = body
 
-    console.log(`Alert type: ${error_type}, code: ${error_code}, message: ${error_message}`)
+    console.log(`Alert type: ${error_type}, code: ${error_code}`)
 
     // Check debounce - avoid spam
     const { data: alertState } = await supabase
@@ -162,8 +186,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error('❌ Unexpected error:', error)
     return new Response(JSON.stringify({ 
-      error: 'Internal server error',
-      message: error.message 
+      error: 'Internal server error'
     }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

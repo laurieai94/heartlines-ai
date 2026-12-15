@@ -8,6 +8,13 @@ export const CHECKOUT_PRICES = {
 export type PaidTier = keyof typeof CHECKOUT_PRICES;
 export const TIER_LIMITS: Record<string, number> = { begin: 25, glow: 150, vibe: 300, unlimited: 0 };
 
+// A paid allowance needs a currently active subscription; a lapsed or unpaid plan is the free tier.
+export function allowanceTier(sub: { subscribed?: boolean | null; subscription_tier?: string | null } | null | undefined, usageTier?: string | null): string {
+  if (sub?.subscribed !== true) return 'begin';
+  const tier = (sub.subscription_tier || usageTier || 'begin').toLowerCase();
+  return tier in TIER_LIMITS ? tier : 'begin';
+}
+
 export function tierForPrice(id: string): PaidTier {
   const tier = (Object.keys(CHECKOUT_PRICES) as PaidTier[]).find(t => CHECKOUT_PRICES[t] === id);
   if (!tier) throw new Error('Unrecognized subscription price');

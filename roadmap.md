@@ -216,3 +216,7 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 - [ ] Owner opens the studio signed in as admin and confirms it loads with the nine posts (checked here only with a stand-in admin and sample data).
 - [ ] Review posts one at a time with the owner, starting with post 1. Open points: long dashes in two sign-offs; "private by design." off the image until confirmed; post 5 photo (kitchen photo, existing couple or text card); post 8 card or photo; posts 1 and 4 unpaid only.
 - [ ] Later, separate approvals: automatic posting to Instagram; uploading own photos; copy library.
+
+## Deep security scan fixes (2026-12-15)
+- [ ] Owner chose to fix all 26 deep-scan findings: 5 serious (member-editable plan row, lapsed-plan allowance, billing portal without confirmed email, open notify-waitlist x2), then logs, public internal functions, return links, rollback-path instructions, waitlist markup/priority link, profile count/limit lookups. Rerun tests and scans after.
+- [ ] Deletion test account: sam@heartlines.ai (admin) and swortman1994@gmail.com are real accounts; never delete either without the owner naming it.

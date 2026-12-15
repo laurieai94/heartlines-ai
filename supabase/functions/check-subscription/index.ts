@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { allowanceTier } from '../_shared/stripeBilling.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,7 +36,7 @@ serve(async (req) => {
     if (userError) throw new Error(`Authentication error: ${userError.message}`);
     const user = userData.user;
     if (!user?.email) throw new Error("User not authenticated or email not available");
-    logStep("User authenticated", { userId: user.id, email: user.email });
+    logStep("User authenticated", { userId: user.id });
 
     // Parse request body to check if we should skip Stripe validation
     const body = await req.text();
@@ -58,7 +59,7 @@ serve(async (req) => {
         .eq('user_id', user.id)
         .single();
 
-      const tier = subData?.subscription_tier || usageData?.subscription_tier || 'begin';
+      const tier = allowanceTier(subData, usageData?.subscription_tier);
       const messageLimit = tier === 'glow' ? 150 : tier === 'vibe' ? 300 : tier === 'unlimited' ? 0 : 25;
       const messagesUsed = usageData?.current_month_usage || 0;
 

@@ -66,13 +66,7 @@ const handler = async (req: Request): Promise<Response> => {
       console.error("❌ Webhook verification failed:", error);
       return new Response("Webhook verification failed", { status: 401 });
     }
-    console.log("📨 Email event:", {
-      type: event.type,
-      to: event.data.to,
-      from: event.data.from,
-      subject: event.data.subject,
-      emailId: event.data.email_id
-    });
+    console.log("📨 Email event:", { type: event.type, emailId: event.data.email_id });
 
     // Check if this is an email.received event
     if (event.type !== "email.received") {
@@ -95,7 +89,7 @@ const handler = async (req: Request): Promise<Response> => {
     ];
 
     if (!FORWARDABLE_ADDRESSES.includes(recipientAddress)) {
-      console.log(`⏭️ Ignoring email to ${recipientAddress} (not a forwardable address)`);
+      console.log('⏭️ Ignoring email to a non-forwardable address');
       return new Response(JSON.stringify({ 
         message: "Email ignored - not a forwardable address",
         recipient: recipientAddress
@@ -129,10 +123,10 @@ const handler = async (req: Request): Promise<Response> => {
           reply_to: reply_to || from,
         });
 
-        console.log(`✅ Forwarded to ${recipient}:`, result.data?.id);
+        console.log('✅ Forwarded:', result.data?.id);
         return { success: true, recipient, id: result.data?.id };
       } catch (error) {
-        console.error(`❌ Failed to forward to ${recipient}:`, error);
+        console.error('❌ Failed to forward:', error instanceof Error ? error.message : 'unknown error');
         return { success: false, recipient, error: error.message };
       }
     });

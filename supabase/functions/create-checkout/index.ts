@@ -3,6 +3,7 @@ import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
+import { safeAppOrigin } from '../_shared/appOrigin.ts';
 import { CHECKOUT_PRICES, blocksNewSubscription, reusableCheckoutUrl } from '../_shared/stripeBilling.ts';
 
 const checkoutSchema = z.object({
@@ -42,6 +43,12 @@ serve(async (req) => {
         status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    if (!user.email_confirmed_at) {
+      return new Response(JSON.stringify({ error: 'Please confirm your email before subscribing.' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const appOrigin = safeAppOrigin(req.headers.get('origin'));
     logStep("User authenticated", { userId: user.id });
 
     const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
@@ -110,8 +117,8 @@ serve(async (req) => {
       mode: "subscription",
       client_reference_id: user.id,
       subscription_data: { metadata: { user_id: user.id, tier } },
-      success_url: `${req.headers.get("origin")}/coach?upgraded=true`,
-      cancel_url: `${req.headers.get("origin")}${returnUrl || '/plans'}`,
+      success_url: `${appOrigin}/coach?upgraded=true`,
+      cancel_url: `${appOrigin}${returnUrl || '/plans'}`,
       metadata: {
         tier: tier,
         user_id: user.id

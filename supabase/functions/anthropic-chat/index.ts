@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { getCorsHeaders } from '../_shared/cors.ts'
 import { sanitizeVoice, stripUserNameAddress } from '../_shared/sanitizeVoice.ts'
 import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } from '../_shared/kaiSafety.ts'
+import { allowanceTier } from '../_shared/stripeBilling.ts'
 import { buildCandidateRequest, candidateModeFromEnv, canUseCandidate, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
 import { EXISTING_MODEL_CONFIG } from '../_shared/kaiModel.ts'
 import { chooseFacts, countFacts, factsFromRows, pickPartnerRow } from '../_shared/kaiProfileRead.ts'
@@ -139,7 +140,7 @@ serve(async (req) => {
         .eq('user_id', user.id)
         .maybeSingle();
 
-      const tier = subData?.subscription_tier || usageData?.subscription_tier || null;
+      const tier = allowanceTier(subData, usageData?.subscription_tier);
       const currentUsage = usageData?.current_month_usage || 0;
       
       // Determine message limit based on tier

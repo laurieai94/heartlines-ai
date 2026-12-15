@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { refuseUnlessServiceOrAdmin } from "../_shared/callerGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,6 +30,13 @@ serve(async (req: Request) => {
   // Handle CORS
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  const refused = await refuseUnlessServiceOrAdmin(req);
+  if (refused) {
+    return new Response(JSON.stringify({ error: "Not allowed" }), {
+      status: refused, headers: { ...corsHeaders, "Content-Type": "application/json" }
+    });
   }
 
   try {
@@ -126,15 +134,8 @@ serve(async (req: Request) => {
       try {
         await supabase.functions.invoke("api-error-alert", {
           body: {
-            alert_type: "budget_throttle",
-            message: `Waitlist auto-activated: ${reason}`,
-            details: {
-              todaySpend,
-              projectedDailySpend,
-              userCount,
-              maxSpend: config.max_daily_ai_spend,
-              maxUsers: config.max_concurrent_users
-            }
+            error_type: "api_error",
+            error_message: `Waitlist auto-activated: ${reason}`
           }
         });
       } catch (alertError) {
@@ -165,7 +166,7 @@ serve(async (req: Request) => {
   } catch (error) {
     console.error("[check-launch-budget] Error:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: "Budget check failed" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

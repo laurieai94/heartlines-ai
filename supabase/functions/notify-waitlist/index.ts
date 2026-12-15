@@ -1,6 +1,11 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "npm:resend@2.0.0";
+import { z } from "npm:zod@3";
+import { refuseUnlessServiceOrAdmin } from "../_shared/callerGuard.ts";
+import { greetingName } from "./greeting.ts";
+
+const bodySchema = z.object({ batch_size: z.number().int().min(1).max(100).default(50) });
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -23,12 +28,26 @@ serve(async (req: Request) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Releasing waitlist spots sends email and reopens sign-up: admins and server jobs only.
+  const refused = await refuseUnlessServiceOrAdmin(req);
+  if (refused) {
+    return new Response(JSON.stringify({ error: "Not allowed" }), {
+      status: refused, headers: { ...corsHeaders, "Content-Type": "application/json" }
+    });
+  }
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { batch_size = 50 } = await req.json().catch(() => ({}));
+    const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: "Invalid request", fields: parsed.error.flatten().fieldErrors }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+    const { batch_size } = parsed.data;
 
     console.log("[notify-waitlist] Starting notification batch, size:", batch_size);
 
@@ -90,11 +109,12 @@ serve(async (req: Request) => {
         if (updateError) {
           console.error("[notify-waitlist] Failed to update entry:", updateError);
           results.failed++;
-          results.errors.push(`Failed to update ${entry.email}`);
+          results.errors.push(`Failed to update entry ${entry.id}`);
           continue;
         }
 
         // Send email
+        const greeting = greetingName(entry.name);
         const signupUrl = `https://heartlines.ai/signup?priority=${priorityCode}`;
         
         const emailResponse = await resend.emails.send({
@@ -132,7 +152,7 @@ serve(async (req: Request) => {
                           </h1>
                           
                           <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,0.85); text-align: center;">
-                            ${entry.name ? `hey ${entry.name.split(' ')[0].toLowerCase()},` : 'hey there,'}<br><br>
+                            ${greeting ? `hey ${greeting},` : 'hey there,'}<br><br>
                             we've opened up spots and you're off the waitlist! your priority link is ready.
                           </p>
                           
@@ -173,13 +193,13 @@ serve(async (req: Request) => {
           `
         });
 
-        console.log("[notify-waitlist] Email sent to:", entry.email, emailResponse);
+        console.log("[notify-waitlist] Email sent for entry:", entry.id, emailResponse?.data?.id ?? "no id");
         results.success++;
 
       } catch (emailError) {
-        console.error("[notify-waitlist] Email error for", entry.email, ":", emailError);
+        console.error("[notify-waitlist] Email error for entry", entry.id, ":", emailError instanceof Error ? emailError.message : "unknown error");
         results.failed++;
-        results.errors.push(`Email failed for ${entry.email}: ${emailError.message}`);
+        results.errors.push(`Email failed for entry ${entry.id}`);
       }
     }
 
@@ -198,7 +218,7 @@ serve(async (req: Request) => {
   } catch (error) {
     console.error("[notify-waitlist] Error:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: "Waitlist notification failed" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

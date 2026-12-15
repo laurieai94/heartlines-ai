@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
 
     const webhookVerified = performance.now()
     console.log(`⏱️ Webhook verified: ${(webhookVerified - webhookReceived).toFixed(2)}ms`)
-    console.log(`📨 [${email_action_type}] Processing email for: ${user.email}`)
+    console.log(`📨 [${email_action_type}] Processing email`)
 
     let html: string
     let subject: string
@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
     }
 
     const totalTime = performance.now() - startTime
-    console.log(`✅ Successfully sent ${email_action_type} email to ${user.email}`)
+    console.log(`✅ Successfully sent ${email_action_type} email`)
     console.log(`📬 Resend ID: ${emailResponse.data?.id || 'N/A'}`)
     console.log(`⏱️ TOTAL PROCESSING TIME: ${totalTime.toFixed(2)}ms`)
     console.log(`📊 Breakdown:

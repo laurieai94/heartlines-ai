@@ -167,7 +167,7 @@ serve(async (req) => {
 
 
     const result = await response.json()
-    console.log(`Transcription successful with model ${model}: "${result.text}"`)
+    console.log(`Transcription successful with model ${model}: ${String(result.text ?? '').length} chars`)
 
     return new Response(
       JSON.stringify({ text: result.text }),
