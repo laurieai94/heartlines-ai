@@ -241,7 +241,7 @@ const HeroPhase = () => (
         heartlines
       </span>
       <span className="mt-1 text-[10px] tracking-wide text-white/80 lowercase">
-        powered laurie ai
+        powered by laurie ai
       </span>
     </div>
 
