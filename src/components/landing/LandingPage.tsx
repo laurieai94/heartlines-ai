@@ -651,12 +651,6 @@ const LandingPage = ({
                       rooted in research. powered by empathy.<br />
                       made for the real.
                     </p>
-                    <p className="text-base md:text-lg lg:text-xl text-pink-50/95 leading-relaxed tracking-wide drop-shadow-[0_1px_3px_rgba(0,0,0,0.2)]">
-                      kai helps you understand yourself<br />
-                      and show up with heart<br />
-                      for the people who matter<br />
-                      and the moments that can't wait.
-                    </p>
                     <p className="text-base md:text-lg lg:text-xl text-white/95 font-medium leading-relaxed tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]">
                       love is work.<br />
                       kai helps you do it well.<br />
