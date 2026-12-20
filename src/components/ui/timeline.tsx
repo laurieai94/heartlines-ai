@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 
 interface TimelineStop {
   title: string;
@@ -112,135 +112,32 @@ export const CommunityIcon = () => (
   </svg>
 );
 
-// Grid placement config for the bento layout
-const gridPlacements = [
-  'md:col-span-1',
-  'md:col-span-2',
-  'md:col-span-2',
-  'md:col-span-1',
-  'md:col-span-1',
-  'md:col-span-2',
-];
+const cardClasses = ['difference-card-0', 'difference-card-1', 'difference-card-2', 'difference-card-3', 'difference-card-4', 'difference-card-5'];
+const labels = ['in the heat of it', 'every kind of love', 'your business stays yours', 'on your time', 'the whole story', 'beyond the conversation'];
 
-// Per-card gradient variations — accent cards at indices 2, 4
-const cardGradients = [
-  'bg-gradient-to-br from-burgundy-800/90 via-burgundy-700/85 to-pink-900/70',
-  'bg-gradient-to-br from-burgundy-800/90 via-burgundy-700/80 to-coral-600/10',
-  'bg-gradient-to-r from-coral-600/30 via-pink-600/25 to-rose-700/35 border-coral-400/50',
-  'bg-gradient-to-br from-burgundy-800/90 via-burgundy-700/80 to-pink-900/70',
-  'bg-gradient-to-br from-rose-700/35 via-pink-600/30 to-coral-600/25 border-pink-400/50',
-  'bg-gradient-to-r from-coral-600/25 via-burgundy-700/80 to-pink-600/30 border-coral-400/45',
-];
-
-export const Timeline: React.FC<TimelineProps> = ({ stops }) => {
-  const [visibleItems, setVisibleItems] = useState<Set<number>>(new Set());
-  const containerRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const index = Number(entry.target.getAttribute('data-index'));
-          if (entry.isIntersecting && !isNaN(index)) {
-            setVisibleItems((prev) => new Set(prev).add(index));
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    cardRefs.current.forEach((ref) => {
-      if (ref) observer.observe(ref);
-    });
-
-    return () => observer.disconnect();
-  }, [stops.length]);
-
-  return (
-    <div ref={containerRef} className="w-full max-w-5xl mx-auto px-4 py-1">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {stops.map((stop, index) => {
-          const isVisible = visibleItems.has(index);
-          const isAccent = index === stops.length - 1;
-          const isLarge = index === 1 || index === 2 || index === 5;
-          const isAccentCard = index === 2 || index === 4 || index === 6;
-
-          return (
-            <div
-              key={index}
-              ref={(el) => { cardRefs.current[index] = el; }}
-              data-index={index}
-              className={`
-                ${gridPlacements[index] || ''}
-                ${cardGradients[index] || cardGradients[2]}
-                backdrop-blur-xl rounded-2xl
-                border border-pink-400/30
-                hover:border-orange-400/50
-                group hover:-translate-y-1
-                transition-all duration-700 ease-out
-                hover:shadow-[0_8px_32px_rgba(255,132,80,0.2),0_0_60px_rgba(236,72,153,0.15)]
-                ${isAccent ? 'p-5 md:p-7' : isLarge ? 'p-5 md:p-6' : 'p-4 md:p-5'}
-                ${isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}
-                ${isVisible ? 'md:animate-float' : ''}
-                relative overflow-hidden
-              `}
-              style={{
-                transitionDelay: `${index * 150}ms`,
-                animationDelay: isVisible ? `${index * 1.2}s` : undefined,
-              }}
-            >
-              {/* Inner glow / light sweep */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(255,132,80,0.15)_0%,_transparent_60%)] rounded-2xl pointer-events-none" />
-
-              {/* Subtle pattern overlay for the full-width bottom card */}
-              {isAccent && (
-                <div 
-                  className="absolute inset-0 pointer-events-none opacity-[0.06] rounded-2xl"
-                  style={{
-                    backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,132,80,0.5) 1px, transparent 0)',
-                    backgroundSize: '20px 20px',
-                  }}
-                />
-              )}
-
-              {/* Content layer */}
-              <div className="relative z-10">
-                {/* Icon */}
-                <div className="flex justify-center mb-3 group-hover:scale-105 transition-transform duration-300">
-                  <div className={`
-                    ${isLarge ? 'p-3.5 scale-125' : 'p-2.5'}
-                    ${isAccentCard 
-                      ? 'border border-coral-400/40 bg-transparent rounded-2xl' 
-                      : 'bg-gradient-to-br from-pink-400/25 via-coral-400/20 to-orange-400/25 rounded-2xl backdrop-blur-sm'}
-                    group-hover:shadow-lg group-hover:shadow-pink-400/20 transition-shadow duration-300
-                  `}>
-                    {stop.icon}
-                  </div>
-                </div>
-
-                {/* Accent line */}
-                <div className="mx-auto w-10 h-0.5 bg-gradient-to-r from-coral-400 to-pink-400 rounded-full mb-3 opacity-60 group-hover:opacity-100 group-hover:w-14 transition-all duration-300" />
-
-                {/* Title */}
-                <h3 className={`
-                  text-white font-light tracking-wide leading-tight mb-1.5 font-playfair drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] text-center
-                  ${isAccent || isLarge ? 'text-xl md:text-2xl' : 'text-lg md:text-xl'}
-                `}>
-                  {stop.title}
-                </h3>
-
-                {/* Subtitle */}
-                <div className="text-center">
-                  <p className={`text-pink-50/95 font-light tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)] group-hover:text-white transition-colors duration-300 ${isAccent ? 'text-base md:text-lg' : 'text-sm md:text-base'}`}>
-                    {stop.subtitle}
-                  </p>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+const CardVisual = ({ index }: { index: number }) => {
+  if (index === 0) return (
+    <div className="difference-texts" aria-label="Example text reframe">
+      <div className="difference-draft"><span>the draft</span><p>“fine, do whatever.”</p></div>
+      <div className="difference-reframe"><span>a different way in</span><p>“i’m overwhelmed. can we talk after dinner?”</p></div>
     </div>
   );
+  if (index === 1) return <div className="difference-tags">{['she / they', 'queer love', 'long distance', 'chosen family'].map(tag => <span key={tag}>{tag}</span>)}</div>;
+  if (index === 2) return <div className="difference-note"><ShieldIcon /><span>your heartbreak isn’t a dataset.</span></div>;
+  if (index === 3) return <div className="difference-time"><span>02:41 am</span><p>when it’s on your mind.</p></div>;
+  if (index === 4) return <div className="difference-tags"><span>your person</span><span>your patterns</span><span>your pace</span></div>;
+  return <div className="difference-community"><CommunityIcon /><span>more care. more connection.</span></div>;
 };
+
+export const Timeline: React.FC<TimelineProps> = ({ stops }) => (
+  <div className="difference-grid">
+    {stops.map((stop, index) => (
+      <article key={stop.title} className={`difference-card ${cardClasses[index]}`}>
+        <div className="difference-card-top"><span>{String(index + 1).padStart(2, '0')} / {labels[index]}</span><span className="difference-glyph" aria-hidden="true">{stop.icon}</span></div>
+        <h3>{stop.title}</h3>
+        <p className="difference-description">{stop.subtitle}</p>
+        <CardVisual index={index} />
+      </article>
+    ))}
+  </div>
+);
