@@ -1861,6 +1861,8 @@
   .difference-eyebrow { color: hsl(var(--accent)); font-size: 11px; letter-spacing: .18em; }
   .difference-heading h2 { font-size: clamp(36px, 5.2vw, 68px); line-height: 1.2; letter-spacing: -.025em; margin: 12px 0; }
   .difference-heading > p { color: hsl(var(--foreground) / .76); font-size: 18px; }
+  .reading-focus:focus-within { opacity: 1 !important; }
+  @media (prefers-reduced-motion: reduce) { .reading-focus[data-reading-focus] { opacity: 1 !important; transition: none !important; } }
   .difference-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1080px; margin: 0 auto; }
   .difference-card { min-width: 0; padding: 28px; border-radius: 22px; border: 1px solid hsl(var(--foreground) / .14); background: linear-gradient(135deg, hsl(var(--foreground) / .055), hsl(var(--foreground) / .015)); backdrop-filter: blur(16px); display: flex; flex-direction: column; transition: border-color .25s ease, background .25s ease; }
   .difference-card:hover { border-color: hsl(var(--accent) / .45); background-color: hsl(var(--foreground) / .025); }

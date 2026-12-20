@@ -591,7 +591,7 @@ const LandingPage = ({
           <div className="max-w-6xl mx-auto">
             <div className="grid md:grid-cols-2 gap-12 md:gap-16 lg:gap-20 xl:gap-24 items-start">
               
-              <ScrollReveal>
+              <ScrollReveal focus>
                 <div data-testid="meet-kai-card" className="meet-kai-card relative flex flex-col items-center justify-start order-1 rounded-3xl px-5 py-8 md:px-6 md:py-10">
                   <h2 className="text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl font-brand mb-4 md:mb-6 bg-gradient-to-r from-pink-100 via-orange-200 to-pink-100 bg-clip-text text-transparent tracking-wider text-center animate-text-shimmer" style={{
                     textShadow: '0 2px 10px rgba(236, 72, 153, 0.4), 0 4px 16px rgba(251, 146, 60, 0.3)',
@@ -637,7 +637,7 @@ const LandingPage = ({
 
 
 
-              <ScrollReveal delay={200}>
+              <ScrollReveal focus>
                 <div className="order-2 text-center md:text-left flex flex-col">
                   <div className="space-y-6 mb-10 max-w-xl mx-auto md:mx-0">
                     <p className="text-base md:text-lg lg:text-xl text-pink-50/95 leading-relaxed tracking-wide drop-shadow-[0_1px_3px_rgba(0,0,0,0.2)]">
@@ -693,7 +693,7 @@ const LandingPage = ({
       {/* How It Works Section - Horizontal Step Flow */}
       <section id="how-it-works" className="pt-10 pb-10 md:pt-20 md:pb-20 relative overflow-hidden">
         <div className="container mx-auto px-4 sm:px-6">
-          <ScrollReveal>
+          <ScrollReveal focus>
             <div className="text-center mb-6 md:mb-12">
               <h2 className="text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl font-brand mb-4 bg-gradient-to-r from-pink-100 via-orange-200 to-pink-100 bg-clip-text text-transparent tracking-wider md:whitespace-nowrap animate-text-shimmer" style={{
                 textShadow: '0 2px 10px rgba(236, 72, 153, 0.4), 0 4px 16px rgba(251, 146, 60, 0.3)',
@@ -713,7 +713,7 @@ const LandingPage = ({
                 { title: "chat with kai", icon: <MessageCircleHeart className="w-5 h-5 md:w-7 md:h-7" strokeWidth={1.75} /> },
                 { title: "try it irl", icon: <Sparkles className="w-5 h-5 md:w-7 md:h-7" strokeWidth={1.75} /> },
               ].map((item, index) => (
-                <ScrollReveal key={index} delay={index * 150}>
+                <ScrollReveal focus key={index}>
                   <div className="relative flex flex-col items-center text-center">
                     {/* Step icon dot; the title below supplies its accessible meaning. */}
                     <div aria-hidden="true" className="flex-shrink-0 w-10 h-10 md:w-16 md:h-16 rounded-full flex items-center justify-center mb-3 md:mb-5 z-10 text-white
@@ -733,7 +733,7 @@ const LandingPage = ({
           </div>
 
           {/* Get Started CTA */}
-          <ScrollReveal delay={300}>
+          <ScrollReveal focus>
             <div className="mt-8 md:mt-10 mb-4 md:mb-6 text-center">
               <div className="relative group inline-block cursor-pointer" onClick={handleTalkToKai}>
                 <div className="absolute -inset-1 bg-gradient-to-r from-coral-400 via-pink-500 to-coral-500 rounded-full opacity-90 blur-xl group-hover:opacity-100 transition-opacity duration-300 animate-soft-pulse-glow" />
@@ -761,7 +761,7 @@ const LandingPage = ({
       <section aria-labelledby="difference-title" className="difference-section pt-10 pb-10 md:pt-20 md:pb-20 relative overflow-hidden">
         
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
-          <ScrollReveal>
+          <ScrollReveal focus>
             <div className="difference-heading">
               <span className="difference-eyebrow">a little less noise. a little more heart.</span>
               <h2 id="difference-title" className="font-brand">why we're different</h2>
@@ -769,7 +769,7 @@ const LandingPage = ({
             </div>
           </ScrollReveal>
           
-          <ScrollReveal delay={150}>
+          <div>
             <Timeline stops={[{
               title: "conflict-ready",
               subtitle: "healthy tension > silent scrolling.",
@@ -795,7 +795,7 @@ const LandingPage = ({
               subtitle: "revenue funds community tools, not investor decks.",
               icon: <CommunityIcon />
             }]} />
-          </ScrollReveal>
+          </div>
 
           <div className="difference-action">
             <Link to="/signup" className="difference-cta"><Heart size={18} aria-hidden="true" />find clarity, not chaos<span aria-hidden="true">↗</span></Link>
@@ -806,7 +806,7 @@ const LandingPage = ({
       {/* HowItWorksSwipe Section - Standalone */}
       <section className="pt-10 pb-10 md:pt-20 md:pb-20 relative overflow-hidden">
         <div className="container mx-auto px-4 sm:px-6">
-          <ScrollReveal>
+          <ScrollReveal focus>
             <HowItWorksSwipe />
           </ScrollReveal>
         </div>

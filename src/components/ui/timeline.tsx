@@ -1,4 +1,5 @@
 import React from 'react';
+import ScrollReveal from '../layout/ScrollReveal';
 
 interface TimelineStop {
   title: string;
@@ -132,12 +133,12 @@ const CardVisual = ({ index }: { index: number }) => {
 export const Timeline: React.FC<TimelineProps> = ({ stops }) => (
   <div className="difference-grid">
     {stops.map((stop, index) => (
-      <article key={stop.title} className={`difference-card ${cardClasses[index]}`}>
+      <ScrollReveal focus as="article" key={stop.title} className={`difference-card ${cardClasses[index]}`}>
         <div className="difference-card-top"><span>{String(index + 1).padStart(2, '0')} / {labels[index]}</span><span className="difference-glyph" aria-hidden="true">{stop.icon}</span></div>
         <h3>{stop.title}</h3>
         <p className="difference-description">{stop.subtitle}</p>
         <CardVisual index={index} />
-      </article>
+      </ScrollReveal>
     ))}
   </div>
 );

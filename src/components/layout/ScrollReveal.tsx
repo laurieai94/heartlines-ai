@@ -5,15 +5,41 @@ interface ScrollRevealProps {
   delay?: number;
   direction?: 'up' | 'left' | 'right';
   className?: string;
+  focus?: boolean;
+  as?: 'div' | 'article';
 }
 
-const ScrollReveal = ({ children, delay = 0, direction = 'up', className = '' }: ScrollRevealProps) => {
+const ScrollReveal = ({ children, delay = 0, direction = 'up', className = '', focus = false, as: Tag = 'div' }: ScrollRevealProps) => {
   const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [isFocused, setIsFocused] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(preference.matches);
+    update();
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || reducedMotion || !('IntersectionObserver' in window)) {
+      setIsVisible(true);
+      setIsFocused(true);
+      return;
+    }
+
+    if (focus) {
+      // Intersections rather than center points keep tall blocks readable
+      // throughout their journey across the native viewport.
+      const observer = new IntersectionObserver(([entry]) => {
+        setIsFocused(entry.isIntersecting);
+      }, { threshold: 0, rootMargin: '-20% 0px -20% 0px' });
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -27,7 +53,7 @@ const ScrollReveal = ({ children, delay = 0, direction = 'up', className = '' }:
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [focus, reducedMotion]);
 
   const getTransform = () => {
     if (isVisible) return 'translate(0, 0)';
@@ -39,17 +65,18 @@ const ScrollReveal = ({ children, delay = 0, direction = 'up', className = '' }:
   };
 
   return (
-    <div
-      ref={ref}
-      className={className}
+    <Tag
+      ref={ref as React.Ref<HTMLDivElement & HTMLElement>}
+      className={`${className}${focus ? ' reading-focus' : ''}`}
+      data-reading-focus={focus ? (isFocused || reducedMotion ? 'active' : 'softened') : undefined}
       style={{
-        opacity: isVisible ? 1 : 0,
-        transform: getTransform(),
-        transition: `opacity 0.6s ease-out ${delay}ms, transform 0.6s ease-out ${delay}ms`,
+        opacity: reducedMotion ? 1 : focus ? (isFocused ? 1 : 0.65) : isVisible ? 1 : 0,
+        transform: focus || reducedMotion ? 'none' : getTransform(),
+        transition: reducedMotion ? 'none' : focus ? 'opacity 320ms ease-out' : `opacity 0.6s ease-out ${delay}ms, transform 0.6s ease-out ${delay}ms`,
       }}
     >
       {children}
-    </div>
+    </Tag>
   );
 };
 
