@@ -11,9 +11,10 @@
 }
 .heartlines-product-shot .product-shot-interface {
   position: absolute;
-  width: 360px;
-  height: 450px;
-  transform: scale(3);
+  /* Longer exchanges show the same screen at a smaller scale; the logical size keeps the 4:5 canvas. */
+  width: calc(1080px / var(--product-scale, 3));
+  height: calc(1350px / var(--product-scale, 3));
+  transform: scale(var(--product-scale, 3));
   transform-origin: top left;
   display: flex;
   flex-direction: column;

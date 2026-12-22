@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isKaiThread, isProductShot, productInitial, productTimestamp, duplicateProductPost, pinError, profileOrder, statusChangeError, type SocialPost } from "./socialPosts";
+import { isKaiThread, isProductShot, productInitial, productScale, productTimestamp, duplicateProductPost, pinError, profileOrder, statusChangeError, type SocialPost } from "./socialPosts";
 
 describe("post studio rules", () => {
   it("does not let a draft be scheduled or posted before it is approved", () => {
@@ -64,5 +64,13 @@ describe("post studio rules", () => {
     copy.thread_messages![0].text = "changed";
     expect(original.thread_messages[0].text).toBe("fictional");
     expect(original.pinned).toBe(true);
+  });
+
+  it("shows one or two messages at full size and longer exchanges at one shared smaller size", () => {
+    const m = (n: number) => Array.from({ length: n }, () => ({ side: "left" as const, text: "hi" }));
+    expect(productScale(m(1))).toBe(3);
+    expect(productScale(m(2))).toBe(3);
+    expect(productScale(m(3))).toBe(productScale(m(4)));
+    expect(productScale(m(4))).toBeLessThan(3);
   });
 });

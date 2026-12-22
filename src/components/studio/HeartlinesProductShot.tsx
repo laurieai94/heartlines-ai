@@ -2,7 +2,7 @@ import { forwardRef, useLayoutEffect, useRef, useState } from "react";
 import { ChatHeader } from "@/components/chat/ChatHeader";
 import AIChatMessage from "@/components/chat/AIChatMessage";
 import AIChatInput from "@/components/chat/AIChatInput";
-import { productInitial, productTimestamp, type ThreadMessage } from "@/lib/socialPosts";
+import { productInitial, productScale, productTimestamp, type ThreadMessage } from "@/lib/socialPosts";
 import "./product-shot.css";
 
 const noop = () => {};
@@ -36,7 +36,7 @@ export const HeartlinesProductShot = forwardRef<HTMLDivElement, { messages: Thre
 
     return (
       <div ref={ref} className="heartlines-product-shot" data-testid="product-shot" data-product-fits={fits} data-product-size={fontSize}>
-        <div className="product-shot-interface" style={{ "--product-message-size": `${fontSize}px` } as React.CSSProperties}>
+        <div className="product-shot-interface" style={{ "--product-message-size": `${fontSize}px`, "--product-scale": productScale(messages) } as React.CSSProperties}>
           <div className="product-shot-header">
             <ChatHeader onNewConversation={noop} onOpenSidebar={noop} />
           </div>

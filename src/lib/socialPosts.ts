@@ -79,6 +79,10 @@ export function isProductShot(post: Pick<SocialPost, "post_type" | "headline">):
   return isKaiThread(post) || (post.post_type === "thread" && /^inside heartlines\.?$/i.test(post.headline.trim()));
 }
 
+/** One or two messages fill the tile at full size; longer exchanges show the same screen smaller, so every tile of one length matches. */
+export function productScale(messages: ThreadMessage[]): number {
+  return messages.length <= 2 ? 3 : 2.25;
+}
 export function productInitial(messages: ThreadMessage[]): string {
   return messages.find((m) => m.userInitial)?.userInitial?.trim().slice(0, 1).toUpperCase() || "J";
 }
