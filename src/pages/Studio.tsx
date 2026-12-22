@@ -56,6 +56,23 @@ const StatusBadge = ({ status }: { status: SocialPost["status"] }) => (
   </span>
 );
 
+/** Holds a product export until Kai's portraits have loaded and the text fitting has stopped changing. */
+async function waitForProductShot(node: HTMLElement, portraits: number) {
+  const deadline = Date.now() + 8000;
+  let last = "";
+  let stable = 0;
+  while (Date.now() < deadline) {
+    const images = Array.from(node.querySelectorAll("img"));
+    const ready = images.length >= portraits && images.every((img) => img.complete && img.naturalWidth > 0);
+    const state = `${node.dataset.productSize}|${node.dataset.productFits}`;
+    stable = state === last ? stable + 1 : 0;
+    last = state;
+    if (ready && stable >= 3) return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error("Kai's portrait is still loading. Try the download again in a moment.");
+}
+
 const Studio = () => {
   const navigate = useNavigate();
   const { isAdmin, isLoading: isLoadingAdmin } = useIsAdmin();
@@ -148,6 +165,7 @@ const Studio = () => {
     try {
       await document.fonts.ready;
       await Promise.all(Array.from(exportRef.current.querySelectorAll("img")).map((img) => img.decode()));
+      if (isProductShot(draft)) await waitForProductShot(exportRef.current, 1 + draft.thread_messages.filter((m) => m.side === "left").length);
       if (isProductShot(draft) && exportRef.current.dataset.productFits !== "true") {
         throw new Error("The conversation is too long for one tile. Shorten it or split it into another post; no messages will be cut off.");
       }

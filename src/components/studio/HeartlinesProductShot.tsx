@@ -22,7 +22,8 @@ export const HeartlinesProductShot = forwardRef<HTMLDivElement, { messages: Thre
         const children = Array.from(element.children);
         const required = children.reduce((height, child) => height + (child as HTMLElement).offsetHeight, 0) + Math.max(0, children.length - 1) * 12 + 40;
         const overflow = required > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1;
-        if (overflow && fontSize > 44 / 3) setFontSize(Math.max(44 / 3, fontSize - 1 / 3));
+        // Whole sizes only: the image exporter rounds fractional sizes down, which re-wraps the downloaded text.
+        if (overflow && fontSize > 15) setFontSize(fontSize - 1);
         else setFits(!overflow);
       };
       const observer = new ResizeObserver(check);
@@ -34,7 +35,7 @@ export const HeartlinesProductShot = forwardRef<HTMLDivElement, { messages: Thre
     }, [signature, fontSize]);
 
     return (
-      <div ref={ref} className="heartlines-product-shot" data-testid="product-shot" data-product-fits={fits}>
+      <div ref={ref} className="heartlines-product-shot" data-testid="product-shot" data-product-fits={fits} data-product-size={fontSize}>
         <div className="product-shot-interface" style={{ "--product-message-size": `${fontSize}px` } as React.CSSProperties}>
           <div className="product-shot-header">
             <ChatHeader onNewConversation={noop} onOpenSidebar={noop} />
