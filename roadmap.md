@@ -1,3 +1,9 @@
+# Current work
+- [x] Add isolated HeartlinesProductShot using actual chat components; other templates and live chat untouched.
+- [x] Add product-demo editing, duplication, full-size preview and safe PNG export in the existing studio.
+- [x] Verify synthetic demos, exports at 1080 × 1350, long-exchange refusal, editing and unchanged non-product templates; eight rule tests pass.
+- [ ] Owner checks signed-in studio saving and duplication: this external Supabase project cannot mint a sandbox session. Browser checks used local fictional data and mocked writes only.
+
 # Final launch QA — 15 December 2026
 - [x] Fix verified billing identity and preserve usage on all refresh paths; tests and live rejection probes pass.
 - [x] Review completed pre-removal scan against current code and live policies; stale Kai/log findings marked fixed.

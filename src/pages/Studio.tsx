@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useIsAdmin } from "@/hooks/useUserRole";
 import { useAddSocialPost, useDeleteSocialPost, useSaveSocialPost, useSocialPosts } from "@/hooks/useSocialPosts";
 import { CANVAS_H, CANVAS_W, PostCanvas, PostPreview } from "@/components/studio/PostCanvas";
@@ -16,7 +17,9 @@ import {
   PHOTOS,
   POST_TYPES,
   STATUSES,
-  isKaiThread,
+  isProductShot,
+  productInitial,
+  duplicateProductPost,
   pinError,
   profileOrder,
   statusChangeError,
@@ -65,6 +68,7 @@ const Studio = () => {
   const selected = posts.find((p) => p.id === selectedId) ?? null;
   const [draft, setDraft] = useState<SocialPost | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [fullPreview, setFullPreview] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -142,12 +146,17 @@ const Studio = () => {
     if (!exportRef.current || !draft) return;
     setExporting(true);
     try {
+      await document.fonts.ready;
+      await Promise.all(Array.from(exportRef.current.querySelectorAll("img")).map((img) => img.decode()));
+      if (isProductShot(draft) && exportRef.current.dataset.productFits !== "true") {
+        throw new Error("The conversation is too long for one tile. Shorten it or split it into another post; no messages will be cut off.");
+      }
       const fontEmbedCSS = await getPostFontCss();
       const blob = await toBlob(exportRef.current, { width: CANVAS_W, height: CANVAS_H, pixelRatio: 1, cacheBust: false, fontEmbedCSS });
       if (!blob) throw new Error("empty image");
       downloadBlob(blob, `heartlines-post-${draft.position}.png`);
-    } catch {
-      toast.error("The image could not be made. Try again.");
+    } catch (e) {
+      toast.error((e as Error).message || "The image could not be made. Try again.");
     } finally {
       setExporting(false);
     }
@@ -188,6 +197,17 @@ const Studio = () => {
     }
   };
 
+  const handleDuplicate = async () => {
+    if (!draft) return;
+    try {
+      const id = await add.mutateAsync(duplicateProductPost(draft, Math.max(0, ...posts.map((p) => p.position)) + 1));
+      open(id);
+      toast.success("Product demonstration duplicated as a new draft");
+    } catch (e) {
+      toast.error((e as Error).message || "The post could not be duplicated");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-burgundy-800 p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -221,21 +241,19 @@ const Studio = () => {
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {grid.map((p) => (
-                <button
+                <div
                   key={p.id}
-                  type="button"
-                  onClick={() => open(p.id)}
-                  aria-label={`Open post ${p.position}`}
                   className={`relative block overflow-hidden rounded-sm ring-2 transition ${p.id === selectedId ? "ring-coral-400" : "ring-transparent hover:ring-white/40"}`}
                 >
-                  <GridTile post={p} />
+                  <div aria-hidden="true" {...({ inert: "" } as any)}><GridTile post={p} /></div>
                   <span className="flex items-center justify-between gap-1 bg-black/30 px-1.5 py-1 text-[11px] text-white">
                     <span>
                       {p.position} · {STATUSES.find((s) => s.value === p.status)?.label}
                     </span>
                     {p.pinned && <Pin className="h-3 w-3" aria-label="Pinned" />}
                   </span>
-                </button>
+                  <button type="button" onClick={() => open(p.id)} aria-label={`Open post ${p.position}`} className="absolute inset-0 w-full h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral-400" />
+                </div>
               ))}
             </div>
 
@@ -280,6 +298,11 @@ const Studio = () => {
                     <Copy className="w-4 h-4 mr-2" />
                     Copy caption
                   </Button>
+                  {isProductShot(draft) && <>
+                    <p className="text-xs text-white/60">Fictional demo only. Headlines belong in the caption. Long exchanges must be split, never cut off.</p>
+                    <Button onClick={() => setFullPreview(true)} className="w-full bg-white/10 text-white hover:bg-white/20">Full-resolution preview</Button>
+                    <Button onClick={handleDuplicate} disabled={add.isPending} className="w-full bg-white/10 text-white hover:bg-white/20">Duplicate creative</Button>
+                  </>}
                 </div>
 
                 <div className="space-y-4 text-white">
@@ -297,20 +320,25 @@ const Studio = () => {
                           {Object.entries(PHOTOS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                         </select>
                       </div>
-                    ) : (
+                    ) : !isProductShot(draft) ? (
                       <div>
                         <Label htmlFor="post-bg" className="text-white/80">Background</Label>
                         <select id="post-bg" className={selectClass} value={draft.background} onChange={(e) => set("background", e.target.value as SocialPost["background"])}>
                           {BACKGROUNDS.map((b) => <option key={b.value} value={b.value}>{b.label}</option>)}
                         </select>
                       </div>
-                    )}
+                    ) : <p className="text-xs text-white/60 self-center">Authentic burgundy product interface</p>}
                   </div>
 
-                  <div>
+                  {!isProductShot(draft) && <div>
                     <Label htmlFor="post-headline" className="text-white/80">{draft.post_type === "thread" ? "Label" : "Words on the image"}</Label>
                     <Textarea id="post-headline" rows={2} className={fieldClass} value={draft.headline} onChange={(e) => set("headline", e.target.value)} />
-                  </div>
+                  </div>}
+
+                  {isProductShot(draft) && <div>
+                    <Label htmlFor="demo-initial" className="text-white/80">Fictional user initial</Label>
+                    <Input id="demo-initial" maxLength={1} className={fieldClass} value={productInitial(draft.thread_messages)} onChange={(e) => set("thread_messages", draft.thread_messages.map((m) => ({ ...m, userInitial: e.target.value })))} />
+                  </div>}
 
                   {draft.post_type === "thread" ? (
                     <div className="space-y-2">
@@ -318,16 +346,19 @@ const Studio = () => {
                       {draft.thread_messages.map((m, i) => (
                         <div key={i} className="flex gap-2">
                           <select aria-label={`Message ${i + 1} side`} className={`${selectClass} w-28 shrink-0`} value={m.side} onChange={(e) => setMessage(i, { side: e.target.value as ThreadMessage["side"] })}>
-                            <option value="left">{isKaiThread(draft) ? "Kai" : "Left"}</option>
-                            <option value="right">{isKaiThread(draft) ? "Member" : "Right"}</option>
+                            <option value="left">{isProductShot(draft) ? "Kai" : "Left"}</option>
+                            <option value="right">{isProductShot(draft) ? "Member" : "Right"}</option>
                           </select>
-                          <Input aria-label={`Message ${i + 1}`} className={fieldClass} value={m.text} onChange={(e) => setMessage(i, { text: e.target.value })} />
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <Textarea aria-label={`Message ${i + 1}`} rows={3} className={fieldClass} value={m.text} onChange={(e) => setMessage(i, { text: e.target.value })} />
+                            {isProductShot(draft) && <Input type="time" aria-label={`Message ${i + 1} timestamp`} className={`${fieldClass} [color-scheme:dark]`} value={m.timestamp ?? "09:41"} onChange={(e) => setMessage(i, { timestamp: e.target.value })} />}
+                          </div>
                           <Button type="button" variant="ghost" size="icon" aria-label={`Remove message ${i + 1}`} className="shrink-0 text-white hover:bg-white/10 hover:text-white" onClick={() => set("thread_messages", draft.thread_messages.filter((_, j) => j !== i))}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       ))}
-                      <Button type="button" size="sm" className="bg-white/10 text-white hover:bg-white/20" onClick={() => set("thread_messages", [...draft.thread_messages, { side: draft.thread_messages.length % 2 ? "right" : "left", text: "" }])}>
+                      <Button type="button" size="sm" className="bg-white/10 text-white hover:bg-white/20" onClick={() => set("thread_messages", [...draft.thread_messages, { side: isProductShot(draft) ? (draft.thread_messages.at(-1)?.side === "right" ? "left" : "right") : (draft.thread_messages.length % 2 ? "right" : "left"), text: "", ...(isProductShot(draft) ? { userInitial: productInitial(draft.thread_messages), timestamp: "09:41" } : {}) }])}>
                         <Plus className="w-4 h-4 mr-1" />
                         Add message
                       </Button>
@@ -392,6 +423,14 @@ const Studio = () => {
           </section>
         </div>
       </div>
+
+      {draft && isProductShot(draft) && <Dialog open={fullPreview} onOpenChange={setFullPreview}>
+        <DialogContent className="max-w-[1160px] w-[calc(100vw-2rem)] overflow-auto bg-burgundy-800 text-white">
+          <DialogTitle>Full-resolution product creative</DialogTitle>
+          <DialogDescription className="text-white/70">1080 × 1350 pixels. Scroll to inspect the artwork at its actual size.</DialogDescription>
+          <PostPreview post={draft} width={1080} />
+        </DialogContent>
+      </Dialog>}
 
       {/* Full-size copy used only to make the downloaded image. */}
       {draft && (

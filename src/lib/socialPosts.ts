@@ -8,7 +8,7 @@ import twoWomenCouch from "@/assets/hero-carousel/women-varied.jpg.asset.json";
 export type PostType = "text_card" | "intro" | "thread" | "title_card" | "photo";
 export type PostBackground = "burgundy" | "cream" | "coral";
 export type PostStatus = "draft" | "approved" | "scheduled" | "posted";
-export type ThreadMessage = { side: "left" | "right"; text: string };
+export type ThreadMessage = { side: "left" | "right"; text: string; timestamp?: string; userInitial?: string };
 
 export interface SocialPost {
   id: string;
@@ -72,6 +72,27 @@ export const MAX_PINS = 3;
 /** A thread whose label names Kai ("ask kai.") is a member asking and Kai answering: left bubbles are Kai's. */
 export function isKaiThread(post: Pick<SocialPost, "post_type" | "headline">): boolean {
   return post.post_type === "thread" && /\bkai\b/i.test(post.headline);
+}
+
+/** Product demonstrations retain the existing thread storage; other series stay unchanged. */
+export function isProductShot(post: Pick<SocialPost, "post_type" | "headline">): boolean {
+  return isKaiThread(post) || (post.post_type === "thread" && /^inside heartlines\.?$/i.test(post.headline.trim()));
+}
+
+export function productInitial(messages: ThreadMessage[]): string {
+  return messages.find((m) => m.userInitial)?.userInitial?.trim().slice(0, 1).toUpperCase() || "J";
+}
+
+export function productTimestamp(message: ThreadMessage): string {
+  const time = message.timestamp && /^([01]\d|2[0-3]):[0-5]\d$/.test(message.timestamp) ? message.timestamp : "09:41";
+  // Local wall time is intentional: fictional timestamps must not change by timezone.
+  return `2026-01-01T${time}:00`;
+}
+
+export function duplicateProductPost(post: SocialPost, position: number): Partial<SocialPost> {
+  const { id, ...copy } = post;
+  return { ...copy, position, pinned: false, status: "draft", scheduled_for: null, posted_at: null,
+    thread_messages: post.thread_messages.map((m) => ({ ...m })) };
 }
 
 /** Returns a plain-language reason the status change is not allowed, or null when it is. */

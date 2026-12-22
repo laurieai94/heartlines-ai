@@ -1,7 +1,7 @@
 // The app's fonts come from a Google Fonts stylesheet on another origin, which the
 // image exporter cannot read. This fetches the same faces once and inlines them.
 const FONT_CSS_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Shrikhand&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Shrikhand&display=swap";
 
 let cached: Promise<string> | null = null;
 

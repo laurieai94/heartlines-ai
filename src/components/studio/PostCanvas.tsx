@@ -1,5 +1,6 @@
 import { forwardRef, type CSSProperties } from "react";
-import { BRAND, PHOTOS, isKaiThread, type SocialPost } from "@/lib/socialPosts";
+import { BRAND, PHOTOS, isKaiThread, isProductShot, type SocialPost } from "@/lib/socialPosts";
+import { HeartlinesProductShot } from "./HeartlinesProductShot";
 
 export const CANVAS_W = 1080;
 export const CANVAS_H = 1350;
@@ -45,6 +46,7 @@ const headlineSize = (text: string) => (text.length <= 30 ? 140 : text.length <=
 
 /** The post at its real Instagram size (1080 x 1350). Scale it with PostPreview for display. */
 export const PostCanvas = forwardRef<HTMLDivElement, { post: Draft }>(({ post }, ref) => {
+  if (isProductShot(post)) return <HeartlinesProductShot ref={ref} messages={post.thread_messages} />;
   const s = surface(post.background);
   const sub = post.show_subhead && post.subhead ? post.subhead : "";
   const base: CSSProperties = {

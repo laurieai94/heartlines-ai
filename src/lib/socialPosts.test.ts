@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isKaiThread, pinError, profileOrder, statusChangeError } from "./socialPosts";
+import { isKaiThread, isProductShot, productInitial, productTimestamp, duplicateProductPost, pinError, profileOrder, statusChangeError, type SocialPost } from "./socialPosts";
 
 describe("post studio rules", () => {
   it("does not let a draft be scheduled or posted before it is approved", () => {
@@ -40,5 +40,29 @@ describe("post studio rules", () => {
     expect(isKaiThread({ post_type: "thread", headline: "ask kai." })).toBe(true);
     expect(isKaiThread({ post_type: "thread", headline: "things we text." })).toBe(false);
     expect(isKaiThread({ post_type: "text_card", headline: "ask kai." })).toBe(false);
+  });
+
+  it("changes only product demonstration threads, never other campaign templates", () => {
+    expect(isProductShot({ post_type: "thread", headline: "ask kai." })).toBe(true);
+    expect(isProductShot({ post_type: "thread", headline: "inside heartlines." })).toBe(true);
+    expect(isProductShot({ post_type: "thread", headline: "things we text." })).toBe(false);
+    expect(isProductShot({ post_type: "photo", headline: "ask kai." })).toBe(false);
+  });
+
+  it("uses fictional initials and deterministic editable wall-clock timestamps", () => {
+    expect(productInitial([{ side: "right", text: "hi", userInitial: "s" }])).toBe("S");
+    expect(productInitial([])).toBe("J");
+    expect(productTimestamp({ side: "left", text: "hi", timestamp: "23:15" })).toBe("2026-01-01T23:15:00");
+    expect(productTimestamp({ side: "left", text: "hi", timestamp: "99:99" })).toBe("2026-01-01T09:41:00");
+  });
+
+  it("duplicates without changing the original or inheriting its pin or publication state", () => {
+    const original = { id: "original", pinned: true, status: "posted", scheduled_for: "date", posted_at: "date", caption: "caption", thread_messages: [{ side: "right", text: "fictional", userInitial: "J", timestamp: "10:00" }] } as SocialPost;
+    const copy = duplicateProductPost(original, 13);
+    expect(copy).toMatchObject({ position: 13, pinned: false, status: "draft", scheduled_for: null, posted_at: null, caption: "caption" });
+    expect(copy).not.toHaveProperty("id");
+    copy.thread_messages![0].text = "changed";
+    expect(original.thread_messages[0].text).toBe("fictional");
+    expect(original.pinned).toBe(true);
   });
 });
