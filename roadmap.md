@@ -1,3 +1,8 @@
+# Current brand alignment — 23 December 2026
+- [x] Match /ig, the sign-up modal and verification surfaces to the existing homepage’s brand; homepage and authentication behavior unchanged.
+- [x] Check /ig at 320/375/390/430px, modal and simulated confirmation at 320/390/430/1280px; routing, editable drafts and 51 tests pass. Build OK. No live email or publishing.
+- [ ] Real email confirmation and Instagram iOS/Android authentication remain owner checks. Callback transition styling was changed but not exercised with a real session.
+
 # Instagram entry page (/ig) — 23 December 2026
 - [x] Phone-first page at /ig with the owner's copy, a labelled preview built from the real chat message, one main button to the chat, draft-only starter prompts, disclosure and links; homepage and sign-up pages unchanged.
 - [x] Consent-gated view and button events with campaign labels; sign-up completion carries the Instagram entry on the same device. Checked as a new visitor at 320, 390 and 430 wide; 50 tests pass.

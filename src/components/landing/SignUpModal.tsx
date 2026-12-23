@@ -12,6 +12,8 @@ import { useTemporaryProfile } from "@/hooks/useTemporaryProfile";
 import { toast } from "sonner";
 import { logEvent } from "@/utils/analytics";
 import { validatePasswordPolicy, getPasswordPolicyText } from "@/utils/passwordPolicy";
+import HeartlinesWordmark from "@/components/brand/HeartlinesWordmark";
+import flipPhone from "@/assets/flip-phone.svg";
 interface SignUpModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -216,6 +218,10 @@ const SignUpModal = ({
         <div className="relative rounded-[20px] bg-burgundy-800 shadow-2xl shadow-black/40">
           <div className="questionnaire-card signup-choice-card signup-modal-card px-5 pb-5 pt-4 sm:px-7 sm:pb-7 sm:pt-5">
             <div className="text-center pt-6 mb-5">
+              <div className="mb-3 flex items-center justify-center gap-2">
+                <img src={flipPhone} alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
+                <HeartlinesWordmark size="sm" className="text-foreground" />
+              </div>
               <DialogTitle className="font-playfair text-[28px] sm:text-[32px] font-normal leading-tight tracking-tight text-foreground mb-1.5">
                 {heading}
               </DialogTitle>
@@ -226,15 +232,15 @@ const SignUpModal = ({
 
             {showVerificationState ? (
               <div className="text-center space-y-3">
-                <CheckCircle className="w-10 h-10 text-green-400 mx-auto" />
-                <p className="text-white/70 text-xs">
+                <div className="auth-brand-emblem"><Mail className="h-6 w-6" aria-hidden="true" /></div>
+                <p className="text-foreground/80 text-sm">
                   didn't get it? check your spam folder or ask for a new one.
                 </p>
                 <Button
                   onClick={handleResendVerification}
                   disabled={resendCooldown > 0 || resendLoading}
                   variant="ghost"
-                  className="w-full bg-white/5 hover:bg-white/10 text-white border border-white/20 hover:border-white/30 backdrop-blur-sm rounded-full transition-all duration-300"
+                  className="auth-brand-secondary w-full"
                 >
                   <Mail className="w-4 h-4 mr-2" />
                   {resendLoading ? 'sending...' : resendCooldown > 0 ? `resend in ${resendCooldown}s` : 'resend email'}
@@ -245,7 +251,7 @@ const SignUpModal = ({
                     setShowVerificationState(false);
                     setIsSignUp(false);
                   }}
-                  className={`text-xs ${linkClass}`}
+                  className={`inline-flex min-h-11 items-center text-sm ${linkClass}`}
                 >
                   back to sign in
                 </button>

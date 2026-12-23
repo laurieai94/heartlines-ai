@@ -857,10 +857,11 @@
     background: var(--gradient-primary-button);
     filter: brightness(1.05);
   }
-  /* Sign-up pop-up only: tonal burgundy surface, quiet fields with a clear focus state, restrained coral button. The sign-up page keeps its own look. */
+  /* Scoped auth surfaces reuse the homepage's signature gradient and glass, not a separate palette. */
   .signup-choice-card.signup-modal-card {
-    background: linear-gradient(160deg, hsl(var(--burgundy-800)), hsl(var(--burgundy-900)));
-    border: 1px solid hsl(var(--foreground) / 0.14);
+    background: linear-gradient(145deg, hsl(var(--foreground) / 0.08), hsl(var(--burgundy-900) / 0.65)), hsl(var(--burgundy-800));
+    border: 1px solid hsl(var(--coral-300) / 0.25);
+    box-shadow: 0 18px 60px hsl(var(--burgundy-900) / 0.5), 0 0 32px hsl(var(--coral-300) / 0.08);
     backdrop-filter: none;
   }
   .signup-modal-card .signup-choice-input {
@@ -878,14 +879,27 @@
   .signup-modal-card .signup-choice-submit,
   .signup-modal-card .signup-choice-submit:hover {
     border-radius: 9999px;
-    background: linear-gradient(135deg, hsl(var(--coral-300)), hsl(var(--coral-400)));
+    background: var(--gradient-primary-button);
     color: hsl(var(--burgundy-900));
-    box-shadow: none;
+    border: 1px solid hsl(var(--foreground) / 0.4);
+    box-shadow: 0 0 18px hsl(var(--coral-300) / 0.22);
     transform: none;
     filter: none;
   }
-  .signup-modal-card .signup-choice-submit:hover { background: hsl(var(--coral-300)); }
+  .signup-modal-card .signup-choice-submit:hover { filter: brightness(1.06); }
   .signup-modal-card .signup-choice-submit:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+  .auth-brand-emblem {
+    display: flex; align-items: center; justify-content: center;
+    width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 9999px;
+    background: linear-gradient(135deg, hsl(var(--coral-400) / 0.18), hsl(var(--coral-300) / 0.18));
+    color: hsl(var(--coral-200)); border: 1px solid hsl(var(--coral-300) / 0.3);
+  }
+  .auth-brand-secondary {
+    min-height: 48px; border-radius: 9999px;
+    color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.06);
+    border: 1px solid hsl(var(--foreground) / 0.2);
+  }
+  .auth-brand-secondary:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.1); }
   .questionnaire-bg {
     background: linear-gradient(135deg, hsl(var(--questionnaire-bg)) 0%, hsl(var(--questionnaire-bg-dark)) 100%);
     min-height: 100vh;

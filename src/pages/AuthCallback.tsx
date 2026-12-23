@@ -7,6 +7,8 @@ import { useToast } from "@/hooks/use-toast";
 import { broadcastAuthSuccess } from "@/utils/authChannel";
 import { hasCompleteGuestProfile } from "@/lib/guestProfile";
 import { signupAttribution } from "@/lib/igEntry";
+import HeartlinesWordmark from "@/components/brand/HeartlinesWordmark";
+import flipPhone from "@/assets/flip-phone.svg";
 
 const AuthCallback = () => {
   const { transferToUserAccount } = useTemporaryProfile();
@@ -184,10 +186,14 @@ const AuthCallback = () => {
   }, [transferToUserAccount, navigate, toast]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center">
-      <section className="rounded-2xl shadow-2xl border border-white/20 bg-white/10 backdrop-blur-xl px-6 py-8 text-center">
-        <h1 className="text-xl font-medium">{loadingMessage}</h1>
-        <p className="text-sm opacity-70 mt-2">You'll be redirected in a moment.</p>
+    <main className="min-h-[100dvh] bg-burgundy-800 text-foreground flex items-center justify-center px-5 py-8">
+      <section className="signup-choice-card signup-modal-card w-full max-w-md rounded-[20px] px-6 py-8 text-center" aria-live="polite" aria-busy="true">
+        <div className="mb-6 flex items-center justify-center gap-2">
+          <img src={flipPhone} alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
+          <HeartlinesWordmark size="sm" />
+        </div>
+        <h1 className="font-playfair text-3xl font-normal leading-tight">{loadingMessage.toLowerCase()}</h1>
+        <p className="text-sm text-foreground/80 mt-3">you'll be redirected in a moment.</p>
       </section>
     </main>
   );

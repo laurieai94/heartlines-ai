@@ -1,8 +1,10 @@
 /* Instagram entry page only (/ig). Never targets the member-facing chat. */
 .ig-page {
+  /* Same pink endpoint as the existing primary-button gradient. */
+  --ig-signature-pink: 350 100% 70%;
   min-height: 100dvh;
   overflow-x: hidden;
-  background-image: radial-gradient(ellipse at 85% 0%, hsl(var(--coral-400) / 0.12), transparent 55%);
+  background-image: radial-gradient(ellipse at 85% 0%, hsl(var(--ig-signature-pink) / 0.14), transparent 55%);
 }
 .ig-column {
   width: 100%;
@@ -14,6 +16,13 @@
 /* Small lead-in, then the two main lines; lines may wrap on the narrowest phones rather than clip. */
 .ig-headline { font-size: clamp(2.25rem, 10.4vw, 3rem); line-height: 1.04; overflow-wrap: break-word; }
 .ig-headline-lead { font-size: clamp(1.25rem, 5.8vw, 1.625rem); line-height: 1.2; margin-bottom: 2px; color: hsl(var(--foreground) / 0.85); }
+.ig-headline-accent {
+  background: linear-gradient(to right, hsl(var(--coral-300)), hsl(var(--ig-signature-pink)), hsl(var(--coral-400)));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding-bottom: 3px;
+}
 .ig-tap { display: inline-flex; align-items: center; min-height: 44px; }
 .ig-cta {
   display: flex;
@@ -25,11 +34,14 @@
   border-radius: 9999px;
   font-size: 16px;
   font-weight: 600;
-  /* Restrained coral fill with dark lettering, no glow. */
-  background: linear-gradient(135deg, hsl(var(--coral-300)), hsl(var(--coral-400)));
+  /* The homepage's signature gradient and a single intentional halo; controls stay quiet. */
+  background: var(--gradient-primary-button);
   color: hsl(var(--burgundy-900));
+  border: 1px solid hsl(var(--foreground) / 0.4);
+  box-shadow: 0 0 20px hsl(var(--ig-signature-pink) / 0.25), 0 5px 14px hsl(var(--coral-400) / 0.18);
+  transition: filter 180ms ease, box-shadow 180ms ease;
 }
-.ig-cta:hover, .ig-cta:active { background: hsl(var(--coral-300)); }
+.ig-cta:hover, .ig-cta:active { filter: brightness(1.06); }
 .ig-cta:focus-visible, .ig-chip:focus-visible, .ig-tap:focus-visible, .ig-preview-open:focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
@@ -53,8 +65,8 @@
 /* The real chat message component, tightened to sit inside the page. */
 .ig-preview {
   border-radius: 20px;
-  border: 1px solid hsl(var(--foreground) / 0.18);
-  background: linear-gradient(to bottom, hsl(var(--burgundy-900) / 0.45), hsl(var(--burgundy-900) / 0.2));
+  border: 1px solid hsl(var(--coral-300) / 0.24);
+  background: linear-gradient(145deg, hsl(var(--foreground) / 0.07), hsl(var(--burgundy-900) / 0.35));
   overflow: hidden;
   position: relative;
   animation: ig-preview-in 0.35s ease-out both;
@@ -84,6 +96,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
+  background: linear-gradient(to right, hsl(var(--coral-400) / 0.1), hsl(var(--ig-signature-pink) / 0.08));
   border-bottom: 1px solid hsl(var(--foreground) / 0.1);
 }
 .ig-preview-messages { display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 14px; }

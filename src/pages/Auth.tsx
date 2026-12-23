@@ -445,7 +445,7 @@ const Auth = () => {
         {/* Form container - centered and flexible */}
         <div className="w-full flex flex-col items-center flex-shrink-0">
           <div className="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto">
-            <div className="questionnaire-card signup-choice-card p-5 sm:p-6 md:p-7 lg:p-8">
+            <div className={`questionnaire-card signup-choice-card p-5 sm:p-6 md:p-7 lg:p-8 ${showEmailVerification ? 'signup-modal-card' : ''}`}>
           {showWaitlist ? (
             <WaitlistForm 
               email={formData.email}
@@ -457,10 +457,10 @@ const Auth = () => {
               }}
             />
           ) : showEmailVerification ? <div className="text-center space-y-2 sm:space-y-4">
-              <div className="questionnaire-card p-4 sm:p-5 md:p-6">
-                <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 text-green-400 mx-auto mb-2 sm:mb-3" />
-                <h3 className="questionnaire-text font-semibold mb-1.5 sm:mb-2">check your email!</h3>
-                <p className="questionnaire-text-muted text-sm mb-3 sm:mb-4">
+              <div className="py-2">
+                <div className="auth-brand-emblem"><Mail className="h-6 w-6" aria-hidden="true" /></div>
+                <h3 className="font-playfair text-3xl font-normal text-foreground mb-2">check your email!</h3>
+                <p className="text-foreground/80 text-sm mb-3 sm:mb-4">
                   we've sent you a verification link. click it to activate your account.
                 </p>
                 
@@ -468,7 +468,7 @@ const Auth = () => {
                   onClick={handleResendVerification} 
                   disabled={isResendingVerification || resendCooldown > 0}
                   variant="ghost"
-                  className="w-full bg-white/5 hover:bg-white/10 text-white border border-white/20 hover:border-white/30 backdrop-blur-sm rounded-full transition-all duration-300"
+                  className="auth-brand-secondary w-full"
                 >
                   <Mail className="w-4 h-4 mr-2" />
                   {isResendingVerification ? 'sending...' : resendCooldown > 0 ? `resend in ${resendCooldown}s` : 'resend email'}

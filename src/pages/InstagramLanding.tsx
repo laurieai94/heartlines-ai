@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import HeartlinesWordmark from "@/components/brand/HeartlinesWordmark";
+import flipPhone from "@/assets/flip-phone.svg";
 import AIChatMessage from "@/components/chat/AIChatMessage";
 import { BRAND } from "@/branding";
 import { useAuth } from "@/contexts/AuthContext";
@@ -82,7 +83,10 @@ const InstagramLanding = () => {
     <main className="ig-page bg-burgundy-800 text-foreground">
       <div className="ig-column">
         <header className="flex items-center justify-between">
-          <HeartlinesWordmark size="sm" className="text-foreground" />
+          <div className="flex items-center gap-2">
+            <img src={flipPhone} alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
+            <HeartlinesWordmark size="sm" className="text-foreground" />
+          </div>
           {!user && (
             <Link to="/signin" state={{ returnTo: "/coach" }} onClick={() => clicked("sign_in")} className="ig-tap -mr-2 px-2 text-sm text-foreground/75 underline-offset-4 hover:underline">
               sign in
@@ -94,7 +98,7 @@ const InstagramLanding = () => {
           <h1 id="ig-title" className="ig-headline font-playfair font-normal tracking-tight">
             <span className="ig-headline-lead block">somewhere between</span>
             <span className="block">i love you</span>
-            <span className="block text-coral-300">and what the fuck.</span>
+            <span className="ig-headline-accent block">and what the fuck.</span>
           </h1>
           <p className="mt-3 text-base leading-snug text-foreground/85">{DESCRIPTION}</p>
           <Link to="/coach" onClick={() => clicked("hero")} data-testid="ig-cta" className="ig-cta mt-4">
