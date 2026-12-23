@@ -763,7 +763,7 @@ const LandingPage = ({
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
           <ScrollReveal focus>
             <div className="difference-heading">
-              <span className="difference-eyebrow">a little less noise. a little more heart.</span>
+              <span className="difference-eyebrow"></span>
               <h2 id="difference-title" className="font-brand">why we're different</h2>
               <p>for the moments that actually test you.</p>
             </div>
