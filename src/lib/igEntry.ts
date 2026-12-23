@@ -7,7 +7,7 @@ import { canTrack } from '@/lib/consent';
 export const STARTER_PROMPTS = [
   { id: 'send-the-text', text: 'should i send the text?' },
   { id: 'too-much', text: 'am i asking for too much?' },
-  { id: 'chemistry-or-chaos', text: 'is it chemistry or chaos?' },
+  { id: 'something-off', text: 'i love them, but something feels off.' },
 ] as const;
 
 export type StarterId = (typeof STARTER_PROMPTS)[number]['id'];
@@ -53,7 +53,7 @@ export const readUtm = (search: string): Utm => {
   return utm;
 };
 
-export type IgPlacement = 'hero' | 'starter' | 'sign_in';
+export type IgPlacement = 'hero' | 'preview' | 'starter' | 'sign_in';
 
 /** Sends an Instagram-page event only when the visitor's analytics choice allows it. */
 export const trackIg = async (event: 'project.ig_viewed' | 'project.ig_cta_clicked', properties: Record<string, string>) => {

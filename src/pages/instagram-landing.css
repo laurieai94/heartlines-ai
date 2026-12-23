@@ -8,10 +8,12 @@
   width: 100%;
   max-width: 430px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 18px) calc(env(safe-area-inset-right, 0px) + 20px)
-    calc(env(safe-area-inset-bottom, 0px) + 28px) calc(env(safe-area-inset-left, 0px) + 20px);
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) calc(env(safe-area-inset-right, 0px) + 22px)
+    calc(env(safe-area-inset-bottom, 0px) + 28px) calc(env(safe-area-inset-left, 0px) + 22px);
 }
-.ig-headline { font-size: clamp(1.75rem, 9.4vw, 2.55rem); line-height: 1.08; overflow-wrap: break-word; }
+/* Small lead-in, then the two main lines; lines may wrap on the narrowest phones rather than clip. */
+.ig-headline { font-size: clamp(2.25rem, 10.4vw, 3rem); line-height: 1.04; overflow-wrap: break-word; }
+.ig-headline-lead { font-size: clamp(1.25rem, 5.8vw, 1.625rem); line-height: 1.2; margin-bottom: 2px; color: hsl(var(--foreground) / 0.85); }
 .ig-tap { display: inline-flex; align-items: center; min-height: 44px; }
 .ig-cta {
   display: flex;
@@ -28,7 +30,7 @@
   color: hsl(var(--burgundy-900));
 }
 .ig-cta:hover, .ig-cta:active { background: hsl(var(--coral-300)); }
-.ig-cta:focus-visible, .ig-chip:focus-visible, .ig-tap:focus-visible {
+.ig-cta:focus-visible, .ig-chip:focus-visible, .ig-tap:focus-visible, .ig-preview-open:focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
 }
@@ -54,7 +56,29 @@
   border: 1px solid hsl(var(--foreground) / 0.18);
   background: linear-gradient(to bottom, hsl(var(--burgundy-900) / 0.45), hsl(var(--burgundy-900) / 0.2));
   overflow: hidden;
+  position: relative;
+  animation: ig-preview-in 0.35s ease-out both;
 }
+@keyframes ig-preview-in { from { opacity: 0.4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ig-preview { animation: none; } }
+.ig-preview:hover, .ig-preview:focus-within { border-color: hsl(var(--coral-300) / 0.5); }
+.ig-preview-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-top: 1px solid hsl(var(--foreground) / 0.1);
+  font-size: 15px;
+  color: hsl(var(--coral-200));
+  outline-offset: -3px !important;
+  /* The stretched tap area is measured from the card, so the link itself must not become its container. */
+  transform: none !important;
+  will-change: auto !important;
+  filter: none !important;
+}
+.ig-preview-open::after { content: ""; position: absolute; inset: 0; z-index: 2; }
 .ig-preview-head {
   display: flex;
   align-items: center;
@@ -82,4 +106,4 @@
 }
 .ig-preview .message-text { font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; filter: none; }
 .ig-preview [role="listitem"] p { display: none; }
-.ig-preview *, .ig-preview *::before, .ig-preview *::after { animation: none !important; transition: none !important; transform: none !important; }
+.ig-preview-messages *, .ig-preview-messages *::before, .ig-preview-messages *::after, .ig-preview-head * { animation: none !important; transition: none !important; transform: none !important; }

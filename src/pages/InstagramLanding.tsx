@@ -11,7 +11,7 @@ import { STARTER_PROMPTS, readUtm, recordIgView, saveStarterDraft, trackIg, type
 import "./instagram-landing.css";
 
 const TITLE = "somewhere between i love you and what the fuck. | heartlines";
-const DESCRIPTION = "meet kai, your ai relationship coach for the fights, the feelings and the texts you haven't sent.";
+const DESCRIPTION = "your ai relationship coach for messy, modern love.";
 
 // Illustrative only: written for this page, never taken from anyone's conversation.
 const PREVIEW = [
@@ -92,18 +92,21 @@ const InstagramLanding = () => {
 
         <section aria-labelledby="ig-title" className="mt-4">
           <h1 id="ig-title" className="ig-headline font-playfair font-normal tracking-tight">
-            <span className="block">somewhere between</span>
-            <span className="block">i love you and</span>
-            <span className="block text-coral-300">what the fuck.</span>
+            <span className="ig-headline-lead block">somewhere between</span>
+            <span className="block">i love you</span>
+            <span className="block text-coral-300">and what the fuck.</span>
           </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-foreground/80">{DESCRIPTION}</p>
+          <p className="mt-3 text-base leading-snug text-foreground/85">{DESCRIPTION}</p>
           <Link to="/coach" onClick={() => clicked("hero")} data-testid="ig-cta" className="ig-cta mt-4">
             {ctaLabel}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
+          <div className="flex justify-center">
+            <Link to="/privacy-and-security" className="ig-tap px-2 text-[13px] text-foreground/75 underline underline-offset-4">how we handle your privacy</Link>
+          </div>
         </section>
 
-        <section aria-label="a little preview of a conversation with kai" className="ig-preview mt-5">
+        <section aria-label="a little preview of a conversation with kai" className="ig-preview mt-1">
           <div className="ig-preview-head">
             <Avatar className="h-8 w-8 border border-foreground/30">
               <AvatarImage src={BRAND.coach.avatarSrc} alt={BRAND.coach.name} className="object-cover" />
@@ -117,10 +120,15 @@ const InstagramLanding = () => {
               <AIChatMessage key={index} message={{ id: index + 1, type: message.type, content: message.content, timestamp: PREVIEW_TIME }} />
             ))}
           </div>
+          {/* One link stretched over the whole card, so the preview is a single tap target with no controls inside it. */}
+          <Link to="/coach" onClick={() => clicked("preview")} data-testid="ig-preview-link" className="ig-preview-open">
+            <span>{waitlisted ? "join the waitlist" : "start your own with kai"}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
         </section>
 
         {!waitlisted && (
-          <section aria-labelledby="ig-starters" className="mt-6">
+          <section aria-labelledby="ig-starters" className="mt-5">
             <h2 id="ig-starters" className="font-playfair text-lg text-foreground/90">what's on your mind?</h2>
             <ul className="mt-2.5 space-y-2">
               {STARTER_PROMPTS.map((prompt) => (
@@ -135,12 +143,11 @@ const InstagramLanding = () => {
           </section>
         )}
 
-        <footer className="mt-7 space-y-2.5 text-foreground/75">
-          <p className="font-playfair text-lg text-foreground/90">come as you are. love how you love.</p>
-          <p className="text-xs leading-relaxed">
+        <footer className="mt-6 space-y-2 text-foreground/80">
+          <p className="text-[13px] leading-relaxed">
             kai is an ai coach, not a therapist, and not a crisis service. if you're in danger or thinking about hurting yourself, contact local emergency services.
           </p>
-          <nav aria-label="heartlines links" className="-ml-2 flex flex-wrap text-xs">
+          <nav aria-label="heartlines links" className="-ml-2 flex flex-wrap text-[13px]">
             <Link to="/mission" className="ig-tap px-2 underline-offset-4 hover:underline">about</Link>
             <Link to="/privacy-and-security" className="ig-tap px-2 underline-offset-4 hover:underline">privacy</Link>
             <Link to="/terms" className="ig-tap px-2 underline-offset-4 hover:underline">terms</Link>

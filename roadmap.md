@@ -253,3 +253,9 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 ## Deep security scan fixes (2026-12-15)
 - [x] Fixed all 26 deep-scan findings. The owner removed the old Kai fallback completely; all chats now use server-owned instructions, browser prompt fields are ignored, and there is no one-setting rollback. Both last findings marked fixed; 148 app/Kai/memory tests and two evaluation dry-runs pass. Fresh deep scan running.
 - [x] Deletion test: owner chose to skip it; sam@heartlines.ai (admin) and swortman1994@gmail.com are real accounts and must never be deleted for a check. Real deletion stays verified by automated tests only.
+
+## Sign-up pop-up refinement (requested 23 Dec 2026)
+- [ ] Finish and commit the /ig polish pass (preview card tap test still failing)
+- [ ] Inspect how the "start Kai" sign-up pop-up really signs people in (password, code or link) before changing copy
+- [ ] Restyle the pop-up: serif headline "let's talk about it.", tonal burgundy surface, coral button, terms and privacy links, wording that matches the real flow
+- [ ] Check at 320/390/430 and desktop without sending real emails or creating accounts
