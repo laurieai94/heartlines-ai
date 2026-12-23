@@ -57,5 +57,3 @@
 - Forward inbound support and partnership emails with `forwardedText` and only a text body; preserve full messages and reply addresses so untrusted markup cannot become active email formatting.
 
 - Visitor answers live only in `src/lib/guestProfile.ts`'s device copy and move once into an account with no required answers, so a member's profile is never overwritten.
-
-- Route `/ig` starters and attribution through `src/lib/igEntry.ts`: starters by id into the chat box, never a URL or auto-send; events consent-gated with campaign labels only.
