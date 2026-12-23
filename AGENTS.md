@@ -58,4 +58,4 @@
 
 - Visitor answers live only in `src/lib/guestProfile.ts`'s device copy and move once into an account with no required answers, so a member's profile is never overwritten.
 
-- Keep the Instagram entry page's drafts and campaign attribution in `src/lib/igEntry.ts`: starters travel by id through device storage into the chat box, never through a URL or an automatic send, and its events are consent-gated and carry campaign labels only, so no conversation text can reach a link or analytics.
+- Route `/ig` starters and attribution through `src/lib/igEntry.ts`: starters by id into the chat box, never a URL or auto-send; events consent-gated with campaign labels only.
