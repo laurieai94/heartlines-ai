@@ -32,6 +32,7 @@ import BrandGuidelines from "@/pages/BrandGuidelines";
 import Showcase from "@/pages/Showcase";
 import ShowcaseDemo from "@/pages/ShowcaseDemo";
 import ShowcaseEmbed from "@/pages/ShowcaseEmbed";
+import InstagramLanding from "@/pages/InstagramLanding";
 
 const AppContent = () => {
   // Removed disabled performance functions to eliminate unnecessary calls
@@ -61,6 +62,7 @@ const AppContent = () => {
         <Route path="/pricing" element={<Navigate to="/plans" replace />} />
         
         {/* All routes load instantly without skeleton screens */}
+        <Route path="/ig" element={<InstagramLanding />} />
         <Route path="/mission" element={<Mission />} />
         <Route path="/privacy-and-security" element={<PrivacySecurity />} />
         <Route path="/plans" element={<Pricing />} />

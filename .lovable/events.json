@@ -1,6 +1,69 @@
 {
   "schema_version": 1,
   "events": {
+    "project.ig_cta_clicked": {
+      "event_schema_version": 1,
+      "description": "A visitor tapped the main button, a starter prompt or sign in on the Instagram entry page.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "placement": {
+            "enum": [
+              "hero",
+              "starter",
+              "sign_in"
+            ],
+            "type": "string"
+          },
+          "utm_campaign": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "utm_medium": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "utm_source": {
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "placement"
+        ],
+        "type": "object"
+      }
+    },
+    "project.ig_viewed": {
+      "event_schema_version": 1,
+      "description": "The Instagram entry page (/ig) was opened.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "utm_campaign": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "utm_medium": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "utm_source": {
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
     "project.plan_activated": {
       "event_schema_version": 1,
       "description": "A member's paid plan was confirmed active after checkout.",
@@ -27,15 +90,34 @@
       }
     },
     "project.signup_completed": {
-      "event_schema_version": 1,
-      "description": "A new member verified their email and finished creating an account.",
+      "event_schema_version": 2,
+      "description": "A new member verified their email and finished creating an account. Carries the Instagram entry and campaign labels when the visit began on /ig on this device.",
       "privacy": {
         "contains_pii": false,
         "purpose": "product_analytics"
       },
       "properties_schema": {
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "entry": {
+            "enum": [
+              "ig"
+            ],
+            "type": "string"
+          },
+          "utm_campaign": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "utm_medium": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "utm_source": {
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     }

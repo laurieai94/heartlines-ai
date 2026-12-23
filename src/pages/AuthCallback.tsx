@@ -6,6 +6,7 @@ import { useTemporaryProfile } from "@/hooks/useTemporaryProfile";
 import { useToast } from "@/hooks/use-toast";
 import { broadcastAuthSuccess } from "@/utils/authChannel";
 import { hasCompleteGuestProfile } from "@/lib/guestProfile";
+import { signupAttribution } from "@/lib/igEntry";
 
 const AuthCallback = () => {
   const { transferToUserAccount } = useTemporaryProfile();
@@ -105,7 +106,7 @@ const AuthCallback = () => {
         const createdAt = session?.user?.created_at ? new Date(session.user.created_at).getTime() : 0;
         if (userId && Date.now() - createdAt < 24 * 60 * 60 * 1000 && !localStorage.getItem(`signup_counted_${userId}`)) {
           localStorage.setItem(`signup_counted_${userId}`, 'true');
-          window.__lovableEvents?.track?.("project.signup_completed", {});
+          window.__lovableEvents?.track?.("project.signup_completed", signupAttribution());
         }
         
         // MULTI-LAYER FLAG SYSTEM: Mark this as a first-time email verification

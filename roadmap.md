@@ -1,3 +1,9 @@
+# Instagram entry page (/ig) — 23 December 2026
+- [x] Phone-first page at /ig with the owner's copy, a labelled preview built from the real chat message, one main button to the chat, draft-only starter prompts, disclosure and links; homepage and sign-up pages unchanged.
+- [x] Consent-gated view and button events with campaign labels; sign-up completion carries the Instagram entry on the same device. Checked as a new visitor at 320, 390 and 430 wide; 50 tests pass.
+- [ ] Owner checks on a real phone inside Instagram: one sign-up from /ig through the email link, and a starter prompt arriving in the message box as a member. A real account, inbox and the Instagram in-app browser cannot be used from here.
+- [ ] Not built: a first-message event (none exists) and a link preview of its own for /ig (this app serves one set of preview tags for every page).
+
 # Google and email sign-up card
 - [x] Match the reference with Google and an email-first password step on the pop-up and sign-up page; existing verification, waitlist and profile carryover retained.
 - [x] Phone, owner viewport and desktop checks passed for email/password, sign-in, reset, close and the synthetic Google handoff; 44 app tests pass. Existing visitor-chat refresh warnings remain outside this request.

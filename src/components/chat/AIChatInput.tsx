@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Send } from "lucide-react";
 import { useOptimizedMobile } from "@/hooks/useOptimizedMobile";
+import { takeStarterDraft } from "@/lib/igEntry";
 
 interface AIChatInputProps {
   onSendMessage: (message: string) => void;
@@ -96,6 +97,8 @@ const AIChatInput = ({
   // Auto-focus the textarea when component mounts and after interactions
   useEffect(() => {
     if (textareaRef.current && !disabled && !readOnly) {
+      // A starter picked on the Instagram page arrives as an editable draft; it is never sent for the member.
+      setCurrentMessage((current) => current || takeStarterDraft() || "");
       textareaRef.current.focus();
       adjustTextareaHeight();
     }
