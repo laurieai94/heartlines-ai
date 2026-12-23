@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Eye, EyeOff, ArrowLeft, CheckCircle, X, ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+import GoogleSignInButton, { GOOGLE_SIGN_IN_ENABLED } from "@/components/auth/GoogleSignInButton";
 import { useTemporaryProfile } from "@/hooks/useTemporaryProfile";
 import { toast } from "sonner";
 import { logEvent } from "@/utils/analytics";
@@ -298,7 +298,7 @@ const SignUpModal = ({
               )
             ) : (
               <>
-                {!emailStepComplete && <>
+                {GOOGLE_SIGN_IN_ENABLED && !emailStepComplete && <>
                   <GoogleSignInButton onClick={handleGoogleAuth} disabled={loading} />
                   <div className="my-5 flex items-center gap-3 text-white/60 text-sm" aria-hidden="true">
                     <span className="h-px flex-1 bg-white/25" />or<span className="h-px flex-1 bg-white/25" />

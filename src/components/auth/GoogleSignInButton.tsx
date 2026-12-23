@@ -1,5 +1,8 @@
 import { Button } from '@/components/ui/button';
 
+// Restore only after Google is enabled and a real sign-in succeeds.
+export const GOOGLE_SIGN_IN_ENABLED = false;
+
 export default function GoogleSignInButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
   return <Button type="button" onClick={onClick} disabled={disabled} className="w-full signup-choice-google">
     <svg viewBox="0 0 24 24" aria-hidden="true" className="!h-5 !w-5">

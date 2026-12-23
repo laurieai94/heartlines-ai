@@ -50,16 +50,11 @@ describe('Google and email sign-up', () => {
     expect(mocks.signUp).toHaveBeenCalledWith('fictional@example.com', 'Synthetic1!');
     expect(mocks.transfer).not.toHaveBeenCalled();
   });
-  it('uses the existing Google sign-in without submitting email or password', async () => {
+  it('hides Google sign-in while the provider is unavailable and keeps email available', () => {
     open();
-    fireEvent.click(screen.getByRole('button', { name: 'continue with google' }));
-    await waitFor(() => expect(mocks.google).toHaveBeenCalledTimes(1));
-    expect(mocks.signUp).not.toHaveBeenCalled();
-  });
-  it('does not start Google authorization when the capacity read fails', async () => {
-    mocks.capacity.mockResolvedValue({ data: null, error: new Error('unavailable') });
-    open(); fireEvent.click(screen.getByRole('button', { name: 'continue with google' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'continue with google' })).toBeEnabled());
+    expect(screen.queryByRole('button', { name: 'continue with google' })).toBeNull();
+    expect(screen.getByLabelText('email')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'start chatting for free' })).toBeEnabled();
     expect(mocks.google).not.toHaveBeenCalled();
   });
   it('editing the email returns to the first step and clears the password', () => {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
+import GoogleSignInButton, { GOOGLE_SIGN_IN_ENABLED } from '@/components/auth/GoogleSignInButton';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Eye, EyeOff, ArrowLeft, Mail, RotateCcw, CheckCircle } from 'lucide-react';
@@ -547,7 +547,7 @@ const Auth = () => {
             <h1 className="text-2xl sm:text-3xl font-semibold text-white mb-2">let's talk about it.</h1>
             <p className="text-white/70 text-sm">whatever's on your mind, talk it through with kai.</p>
           </div>}
-          {(!isSignUp || !emailStepComplete) && <>
+          {GOOGLE_SIGN_IN_ENABLED && (!isSignUp || !emailStepComplete) && <>
             <GoogleSignInButton onClick={handleGoogleAuth} disabled={isSubmitting} />
             <div className="my-5 flex items-center gap-3 text-white/60 text-sm" aria-hidden="true">
               <span className="h-px flex-1 bg-white/25" />or<span className="h-px flex-1 bg-white/25" />
