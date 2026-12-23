@@ -510,7 +510,7 @@ const Auth = () => {
                       autoComplete="email"
                       inputMode="email"
                       value={formData.email} 
-                      onChange={e => { handleInputChange('email', e.target.value); if (isSignUp) { setEmailStepComplete(false); handleInputChange('password', ''); handleInputChange('confirmPassword', ''); } }} 
+                      onChange={e => { const value = e.target.value; handleInputChange('email', value); if (isSignUp) { setEmailStepComplete(value.includes('@')); if (!value.includes('@')) { handleInputChange('password', ''); handleInputChange('confirmPassword', ''); } } }} 
                       placeholder="your email address" 
                       required 
                     />
@@ -566,7 +566,7 @@ const Auth = () => {
                     autoComplete={isSignUp ? "email" : "username"}
                     inputMode="email"
                     value={formData.email} 
-                    onChange={e => { handleInputChange('email', e.target.value); if (isSignUp) { setEmailStepComplete(false); handleInputChange('password', ''); handleInputChange('confirmPassword', ''); } }} 
+                    onChange={e => { const value = e.target.value; handleInputChange('email', value); if (isSignUp) { setEmailStepComplete(value.includes('@')); if (!value.includes('@')) { handleInputChange('password', ''); handleInputChange('confirmPassword', ''); } } }} 
                     placeholder="your email address" 
                     className={`signup-choice-input ${isEmailValid() ? 'pr-12' : ''}`} 
                     required 
@@ -582,7 +582,6 @@ const Auth = () => {
               <div className="space-y-2">
                 <div className="relative">
                   <Input 
-                    autoFocus={isSignUp}
                     id="password"
                     name={isSignUp ? "new-password" : "password"}
                     type={showPassword ? 'text' : 'password'} 

@@ -315,7 +315,7 @@ const SignUpModal = ({
                         autoComplete={isSignUp ? "email" : "username"}
                         inputMode="email"
                         value={email}
-                        onChange={e => { setEmail(e.target.value); setEmailStepComplete(false); setPassword(""); }}
+                        onChange={e => { const value = e.target.value; setEmail(value); setEmailStepComplete(value.includes("@")); if (!value.includes("@")) setPassword(""); }}
                         placeholder="your email address"
                         className={`signup-choice-input ${emailValid ? "pr-12" : ""}`}
                         required
@@ -329,7 +329,6 @@ const SignUpModal = ({
                     <div className="space-y-2">
                       <div className="relative">
                         <Input
-                          autoFocus
                           id="password"
                           name={isSignUp ? "new-password" : "password"}
                           type={showPassword ? "text" : "password"}

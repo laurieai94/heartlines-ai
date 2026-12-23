@@ -28,13 +28,14 @@ beforeEach(() => {
 const open = () => render(<SignUpModal isOpen onClose={vi.fn()} blockingAction="chat" />);
 const emailStep = () => {
   fireEvent.change(screen.getByLabelText('email'), { target: { value: 'fictional@example.com' } });
-  fireEvent.click(screen.getByRole('button', { name: 'start chatting for free' }));
 };
 describe('Google and email sign-up', () => {
-  it('only reveals the password on the first email step, without creating an account', () => {
+  it('reveals the password as soon as the email contains an at-sign without creating an account', () => {
     open();
     expect(screen.queryByLabelText('password')).toBeNull();
-    emailStep();
+    fireEvent.change(screen.getByLabelText('email'), { target: { value: 'fictional' } });
+    expect(screen.queryByLabelText('password')).toBeNull();
+    fireEvent.change(screen.getByLabelText('email'), { target: { value: 'fictional@' } });
     expect(screen.getByLabelText('password')).toHaveAttribute('autocomplete', 'new-password');
     expect(mocks.signUp).not.toHaveBeenCalled();
   });
@@ -57,12 +58,14 @@ describe('Google and email sign-up', () => {
     expect(screen.getByRole('button', { name: 'start chatting for free' })).toBeEnabled();
     expect(mocks.google).not.toHaveBeenCalled();
   });
-  it('editing the email returns to the first step and clears the password', () => {
+  it('keeps the password while completing the email and clears it when the at-sign is removed', () => {
     open(); emailStep();
     fireEvent.change(screen.getByLabelText('password'), { target: { value: 'Synthetic1!' } });
     fireEvent.change(screen.getByLabelText('email'), { target: { value: 'other@example.com' } });
+    expect(screen.getByLabelText('password')).toHaveValue('Synthetic1!');
+    fireEvent.change(screen.getByLabelText('email'), { target: { value: 'other' } });
     expect(screen.queryByLabelText('password')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'start chatting for free' }));
+    emailStep();
     expect(screen.getByLabelText('password')).toHaveValue('');
   });
 });
