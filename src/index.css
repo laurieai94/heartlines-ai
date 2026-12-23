@@ -857,6 +857,35 @@
     background: var(--gradient-primary-button);
     filter: brightness(1.05);
   }
+  /* Sign-up pop-up only: tonal burgundy surface, quiet fields with a clear focus state, restrained coral button. The sign-up page keeps its own look. */
+  .signup-choice-card.signup-modal-card {
+    background: linear-gradient(160deg, hsl(var(--burgundy-800)), hsl(var(--burgundy-900)));
+    border: 1px solid hsl(var(--foreground) / 0.14);
+    backdrop-filter: none;
+  }
+  .signup-modal-card .signup-choice-input {
+    background: hsl(var(--foreground) / 0.07);
+    border: 1px solid hsl(var(--foreground) / 0.2);
+    color: hsl(var(--foreground));
+  }
+  .signup-modal-card .signup-choice-input::placeholder { color: hsl(var(--foreground) / 0.65); }
+  .signup-modal-card .signup-choice-input:focus-visible {
+    border-color: hsl(var(--coral-300));
+    outline: 2px solid hsl(var(--coral-300) / 0.45);
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+  .signup-modal-card .signup-choice-submit,
+  .signup-modal-card .signup-choice-submit:hover {
+    border-radius: 9999px;
+    background: linear-gradient(135deg, hsl(var(--coral-300)), hsl(var(--coral-400)));
+    color: hsl(var(--burgundy-900));
+    box-shadow: none;
+    transform: none;
+    filter: none;
+  }
+  .signup-modal-card .signup-choice-submit:hover { background: hsl(var(--coral-300)); }
+  .signup-modal-card .signup-choice-submit:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
   .questionnaire-bg {
     background: linear-gradient(135deg, hsl(var(--questionnaire-bg)) 0%, hsl(var(--questionnaire-bg-dark)) 100%);
     min-height: 100vh;

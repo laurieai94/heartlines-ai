@@ -4,6 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Link } from "react-router-dom";
 import { Mail, Eye, EyeOff, ArrowLeft, CheckCircle, X, ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import GoogleSignInButton, { GOOGLE_SIGN_IN_ENABLED } from "@/components/auth/GoogleSignInButton";
@@ -213,12 +214,12 @@ const SignUpModal = ({
         className="sm:max-w-[460px] max-w-[92vw] h-fit max-h-[calc(100dvh-32px)] overflow-y-auto p-0 gap-0 !bg-transparent ![background-image:none] !backdrop-filter-none !border-0 shadow-none mx-auto [&>button]:hidden"
       >
         <div className="relative rounded-[20px] bg-burgundy-800 shadow-2xl shadow-black/40">
-          <div className="questionnaire-card signup-choice-card p-5 sm:p-8">
-            <div className="text-center pt-7 mb-7">
-              <DialogTitle className="text-2xl sm:text-3xl font-semibold leading-tight tracking-normal text-white mb-2">
+          <div className="questionnaire-card signup-choice-card signup-modal-card px-5 pb-5 pt-4 sm:px-7 sm:pb-7 sm:pt-5">
+            <div className="text-center pt-6 mb-5">
+              <DialogTitle className="font-playfair text-[28px] sm:text-[32px] font-normal leading-tight tracking-tight text-foreground mb-1.5">
                 {heading}
               </DialogTitle>
-              <DialogDescription className="text-white/70 text-sm">
+              <DialogDescription className="text-foreground/80 text-[15px] leading-snug">
                 {subheading}
               </DialogDescription>
             </div>
@@ -369,19 +370,32 @@ const SignUpModal = ({
                   </div>}
 
                   <Button type="submit" disabled={loading} className="w-full signup-choice-submit">
-                    {loading ? 'processing...' : !emailStepComplete ? (isSignUp ? 'start chatting for free' : 'continue with email') : isSignUp ? 'create account' : 'sign in'}
+                    {loading ? 'processing...' : !emailStepComplete ? (isSignUp ? 'continue for free' : 'continue with email') : isSignUp ? 'create account' : 'sign in'}
                     {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                   </Button>
                 </form>
 
-                <div className="mt-4 text-center">
-                  <p className="text-white/70 text-xs">
+                {isSignUp && (
+                  <p className="mt-2.5 text-center text-[13px] text-foreground/75">we'll email you a link to confirm your account.</p>
+                )}
+
+                <div className="mt-3 text-center">
+                  <p className="text-foreground/75 text-[13px]">
                     {isSignUp ? 'already have an account?' : 'need an account?'}
                     {' '}
                     <button type="button" onClick={() => { setIsSignUp(!isSignUp); setEmailStepComplete(false); setPassword(""); }} className={`${linkClass} font-medium`}>
                       {isSignUp ? 'sign in' : 'sign up'}
                     </button>
                   </p>
+                  {isSignUp && (
+                    <p className="mt-2 text-xs leading-relaxed text-foreground/65">
+                      by continuing you agree to our{' '}
+                      <Link to="/terms" className="underline underline-offset-2 hover:text-foreground">terms</Link>
+                      . read our{' '}
+                      <Link to="/privacy-and-security" className="underline underline-offset-2 hover:text-foreground">privacy policy</Link>
+                      .
+                    </p>
+                  )}
                 </div>
               </>
             )}
@@ -389,7 +403,7 @@ const SignUpModal = ({
 
           <DialogClose
             aria-label="Close"
-            className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full text-white/60 hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+            className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full text-foreground/75 hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60"
           >
             <X className="h-4 w-4" />
           </DialogClose>

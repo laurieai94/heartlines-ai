@@ -14,6 +14,7 @@ vi.mock('@/hooks/useTemporaryProfile', () => ({ useTemporaryProfile: () => ({ tr
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   rpc: () => ({ maybeSingle: mocks.capacity }), auth: { getSession: mocks.session },
 } }));
+vi.mock('react-router-dom', () => ({ Link: ({ to, children, ...rest }: any) => <a href={to} {...rest}>{children}</a> }));
 vi.mock('@/utils/analytics', () => ({ logEvent: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
@@ -55,8 +56,16 @@ describe('Google and email sign-up', () => {
     open();
     expect(screen.queryByRole('button', { name: 'continue with google' })).toBeNull();
     expect(screen.getByLabelText('email')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'start chatting for free' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'continue for free' })).toBeEnabled();
     expect(mocks.google).not.toHaveBeenCalled();
+  });
+  it('describes the real email step and never promises a password-free or code sign-in', () => {
+    open();
+    expect(screen.getByText("we'll email you a link to confirm your account.")).toBeVisible();
+    expect(screen.queryByText(/no password|sign-in code|sign-in link/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'terms' })).toHaveAttribute('href', '/terms');
+    expect(screen.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/privacy-and-security');
+    expect(screen.getByRole('button', { name: 'sign in' })).toBeVisible();
   });
   it('keeps the password while completing the email and clears it when the at-sign is removed', () => {
     open(); emailStep();
