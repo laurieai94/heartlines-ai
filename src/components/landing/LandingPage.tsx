@@ -767,7 +767,7 @@ const LandingPage = ({
                 textShadow: '0 2px 10px rgba(236, 72, 153, 0.4), 0 4px 16px rgba(251, 146, 60, 0.3)',
                 backgroundSize: '200% auto'
               }}>why we're different</h2>
-              <p>for the moments that actually test you.</p>
+              <p></p>
             </div>
           </ScrollReveal>
           
