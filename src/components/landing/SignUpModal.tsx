@@ -1,17 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link } from "react-router-dom";
-import { Mail, Eye, EyeOff, ArrowLeft, CheckCircle, X, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, CheckCircle, X, ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import GoogleSignInButton, { GOOGLE_SIGN_IN_ENABLED } from "@/components/auth/GoogleSignInButton";
 import { useTemporaryProfile } from "@/hooks/useTemporaryProfile";
 import { toast } from "sonner";
 import { logEvent } from "@/utils/analytics";
-import { validatePasswordPolicy, getPasswordPolicyText } from "@/utils/passwordPolicy";
+import EmailCodeStep from "@/components/auth/EmailCodeStep";
+import { EMAIL_CODE_LENGTH, emailCodeError, isBrandNewMember, recordCodeSignIn } from "@/lib/emailCode";
 import HeartlinesWordmark from "@/components/brand/HeartlinesWordmark";
 import flipPhone from "@/assets/flip-phone.svg";
 interface SignUpModalProps {
@@ -20,6 +20,9 @@ interface SignUpModalProps {
   blockingAction?: string;
   initialMode?: 'signUp' | 'signIn';
 }
+// The waitlist page is taking over, so no code was sent.
+const LEAVING = 'leaving';
+
 const SignUpModal = ({
   isOpen,
   onClose,
@@ -27,113 +30,87 @@ const SignUpModal = ({
   initialMode = 'signUp'
 }: SignUpModalProps) => {
   const [isSignUp, setIsSignUp] = useState(initialMode === 'signUp');
-  const [emailStepComplete, setEmailStepComplete] = useState(false);
+  // Returning members can still choose their password; everyone else gets an emailed code.
+  const [usePassword, setUsePassword] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showVerificationState, setShowVerificationState] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [resetEmailSent, setResetEmailSent] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [resendLoading, setResendLoading] = useState(false);
   const {
-    signUp,
     signIn,
     signInWithGoogle,
-    resendVerification,
+    sendEmailCode,
+    verifyEmailCode,
     resetPassword
   } = useAuth();
   const {
     transferToUserAccount
   } = useTemporaryProfile();
 
-  // Cooldown timer effect
-  useEffect(() => {
-    if (resendCooldown > 0) {
-      const timer = setTimeout(() => {
-        setResendCooldown(resendCooldown - 1);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [resendCooldown]);
   // Reaching the chat with a finished profile is the moment sign-up is offered.
   const fromChat = blockingAction === 'chat';
   const afterSignUpPath = fromChat ? '/coach' : '/profile';
-  const getActionMessage = () => {
-    switch (blockingAction) {
-      case 'chat':
-        return "create your free account to save your profile and start chatting.";
-      case 'practice':
-        return "ready to practice real conversations? create your free account to unlock conversation simulations.";
-      case 'actions':
-        return "let's turn insights into action. create your free account to access personalized relationship tools.";
-      default:
-        return "ready to get started with kai? create your free account to save your profile and unlock your tools.";
+  const passwordSignIn = !isSignUp && usePassword;
+
+  /** Sends the code. Returns a message when it could not be sent. The waitlist takes over whenever it is on. */
+  const requestCode = async (): Promise<string | null> => {
+    const { data: capacity, error: capacityError } = await supabase.rpc('get_public_waitlist_status').maybeSingle();
+    const waitlistActive = !!(capacity as any)?.waitlist_active;
+    if (isSignUp && waitlistActive) {
+      window.location.href = '/signup';
+      return LEAVING;
     }
+    // Sign-in opens new accounts too, unless the waitlist is on or its state is unknown.
+    const { error } = await sendEmailCode(email.trim(), isSignUp || (!waitlistActive && !capacityError));
+    if (!error) return null;
+    if (/WAITLIST_ACTIVE|SIGNUP_CAP_REACHED/.test(error.message || '')) {
+      window.location.href = '/signup';
+      return LEAVING;
+    }
+    return emailCodeError(error);
   };
+
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!emailStepComplete) {
-      setEmail(email.trim());
-      setEmailStepComplete(true);
-      return;
-    }
-    // Validate password policy for sign-up only
-    if (isSignUp) {
-      const passwordValidation = validatePasswordPolicy(password);
-      if (!passwordValidation.isValid) {
-        toast.error(passwordValidation.message);
-        return;
-      }
-    }
-    
+    if (loading || !email.includes('@')) return;
     setLoading(true);
     try {
-      let result;
-      if (isSignUp) {
-        // The waitlist takes over sign-up whenever it is on.
-        const { data: capacity } = await supabase.rpc('get_public_waitlist_status').maybeSingle();
-        if ((capacity as any)?.waitlist_active) {
-          window.location.href = '/signup';
-          return;
-        }
-        result = await signUp(email.trim(), password);
-      } else {
-        result = await signIn(email.trim(), password);
-      }
-      if (result.error) {
-        if (/WAITLIST_ACTIVE|SIGNUP_CAP_REACHED/.test(result.error.message || '') || result.error.name === 'SignupCapReached') {
-          window.location.href = '/signup';
-          return;
-        }
-        toast.error(result.error.message);
-      } else {
-        if (isSignUp) {
-          // Check if user is immediately signed in (no email verification required)
-          const { data: { session } } = await supabase.auth.getSession();
-          if (session) {
-            // User is signed in immediately, transfer data and redirect
-            await transferToUserAccount();
-            onClose();
-            window.location.href = afterSignUpPath;
-          } else {
-            // No session, show verification state
-            setShowVerificationState(true);
-            toast.success("Check your email to verify your account!");
-          }
+      if (passwordSignIn) {
+        const result = await signIn(email.trim(), password);
+        if (result.error) {
+          toast.error(result.error.message);
         } else {
-          // Transfer temporary profile data and close for sign-ins
           await transferToUserAccount();
           onClose();
         }
+        return;
       }
+      const message = await requestCode();
+      if (message === LEAVING) return;
+      if (message) toast.error(message);
+      else { setEmail(email.trim()); setCodeSent(true); }
     } catch (error: any) {
       toast.error(error.message || "An error occurred");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCode = async (code: string): Promise<string | null> => {
+    const { error, user } = await verifyEmailCode(email.trim(), code);
+    if (error || !user) return emailCodeError(error ?? { message: 'invalid' });
+    recordCodeSignIn(user);
+    try {
+      await transferToUserAccount();
+    } catch {
+      // The answers stay on this device and move in on the next visit.
+    }
+    onClose();
+    if (isSignUp || isBrandNewMember(user)) window.location.href = afterSignUpPath;
+    return null;
   };
 
   const handleGoogleAuth = async () => {
@@ -156,26 +133,6 @@ const SignUpModal = ({
     }
   };
 
-  const handleResendVerification = async () => {
-    if (resendCooldown > 0 || !email) return;
-    
-    setResendLoading(true);
-    try {
-      const result = await resendVerification(email);
-      if (result.error) {
-        toast.error(result.error.message);
-      } else {
-        toast.success("Verification email sent!");
-        setResendCooldown(60); // 60-second cooldown
-        logEvent("Auth:VerificationSent", { email });
-      }
-    } catch (error: any) {
-      toast.error(error.message || "Failed to resend verification");
-    } finally {
-      setResendLoading(false);
-    }
-  };
-
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
@@ -188,7 +145,7 @@ const SignUpModal = ({
       } else {
         setResetEmailSent(true);
         toast.success("Password reset email sent!");
-        logEvent("Auth:PasswordResetSent", { email });
+        logEvent("Auth:PasswordResetSent");
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to send reset email");
@@ -197,16 +154,16 @@ const SignUpModal = ({
     }
   };
   const emailValid = email.includes('@');
-  const passwordValid = isSignUp ? validatePasswordPolicy(password).isValid : password.length >= 6;
-  const heading = showVerificationState ? "check your email!"
+  const passwordValid = password.length >= 6;
+  const heading = codeSent ? "check your email"
     : showForgotPassword ? (resetEmailSent ? "check your email" : "reset password")
     : isSignUp ? "let's talk about it." : "welcome back";
-  const subheading = showVerificationState
-    ? "we've sent you a verification link. click it to activate your account."
+  const subheading = codeSent
+    ? `enter the ${EMAIL_CODE_LENGTH}-digit code we sent to ${email}.`
     : showForgotPassword
     ? (resetEmailSent ? "we've sent a password reset link to your email." : "enter your email and we'll send you a reset link.")
     : isSignUp
-    ? fromChat ? "\n" : getActionMessage()
+    ? "just your email. no password needed."
     : "pick up right where you left off with kai.";
   const linkClass = "text-coral-400 hover:text-coral-300 underline";
   return <Dialog open={isOpen} onOpenChange={onClose}>
@@ -230,32 +187,12 @@ const SignUpModal = ({
               </DialogDescription>
             </div>
 
-            {showVerificationState ? (
-              <div className="text-center space-y-3">
-                <div className="auth-brand-emblem"><Mail className="h-6 w-6" aria-hidden="true" /></div>
-                <p className="text-foreground/80 text-sm">
-                  didn't get it? check your spam folder or ask for a new one.
-                </p>
-                <Button
-                  onClick={handleResendVerification}
-                  disabled={resendCooldown > 0 || resendLoading}
-                  variant="ghost"
-                  className="auth-brand-secondary w-full"
-                >
-                  <Mail className="w-4 h-4 mr-2" />
-                  {resendLoading ? 'sending...' : resendCooldown > 0 ? `resend in ${resendCooldown}s` : 'resend email'}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowVerificationState(false);
-                    setIsSignUp(false);
-                  }}
-                  className={`inline-flex min-h-11 items-center text-sm ${linkClass}`}
-                >
-                  back to sign in
-                </button>
-              </div>
+            {codeSent ? (
+              <EmailCodeStep
+                onSubmitCode={handleCode}
+                onResend={async () => { const message = await requestCode(); return message === LEAVING ? null : message; }}
+                onChangeEmail={() => setCodeSent(false)}
+              />
             ) : showForgotPassword ? (
               resetEmailSent ? (
                 <div className="text-center">
@@ -305,7 +242,7 @@ const SignUpModal = ({
               )
             ) : (
               <>
-                {GOOGLE_SIGN_IN_ENABLED && !emailStepComplete && <>
+                {GOOGLE_SIGN_IN_ENABLED && !passwordSignIn && <>
                   <GoogleSignInButton onClick={handleGoogleAuth} disabled={loading} />
                   <div className="my-5 flex items-center gap-3 text-white/60 text-sm" aria-hidden="true">
                     <span className="h-px flex-1 bg-white/25" />or<span className="h-px flex-1 bg-white/25" />
@@ -313,7 +250,7 @@ const SignUpModal = ({
                 </>}
                 <form onSubmit={handleEmailAuth} method="post" className="space-y-3" autoComplete="on">
                   <div className="space-y-1">
-                    <Label htmlFor="email" className={emailStepComplete ? "text-white text-sm" : "sr-only"}>email</Label>
+                    <Label htmlFor="email" className={passwordSignIn ? "text-white text-sm" : "sr-only"}>email</Label>
                     <div className="relative">
                       <Input
                         id="email"
@@ -322,7 +259,7 @@ const SignUpModal = ({
                         autoComplete={isSignUp ? "email" : "username"}
                         inputMode="email"
                         value={email}
-                        onChange={e => { const value = e.target.value; setEmail(value); setEmailStepComplete(value.includes("@")); if (!value.includes("@")) setPassword(""); }}
+                        onChange={e => setEmail(e.target.value)}
                         placeholder="your email address"
                         className={`signup-choice-input ${emailValid ? "pr-12" : ""}`}
                         required
@@ -331,20 +268,18 @@ const SignUpModal = ({
                     </div>
                   </div>
 
-                  {emailStepComplete && <div className="space-y-1">
+                  {passwordSignIn && <div className="space-y-1">
                     <Label htmlFor="password" className="text-white text-sm">password</Label>
                     <div className="space-y-2">
                       <div className="relative">
                         <Input
                           id="password"
-                          name={isSignUp ? "new-password" : "password"}
+                          name="password"
                           type={showPassword ? "text" : "password"}
-                          autoComplete={isSignUp ? "new-password" : "current-password"}
+                          autoComplete="current-password"
                           value={password}
                           onChange={e => setPassword(e.target.value)}
                           placeholder="keep it secret"
-                          pattern={isSignUp ? "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$" : undefined}
-                          title={isSignUp ? getPasswordPolicyText() : undefined}
                           className={`signup-choice-input ${passwordValid ? 'pr-20' : 'pr-12'}`}
                           required
                         />
@@ -360,42 +295,39 @@ const SignUpModal = ({
                         </Button>
                         {passwordValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-400" />}
                       </div>
-                      {isSignUp && (
-                        <p className="text-xs text-white/60 leading-tight">
-                          {getPasswordPolicyText()}
-                        </p>
-                      )}
                     </div>
-                    {!isSignUp && (
-                      <div className="text-left">
-                        <button type="button" onClick={() => setShowForgotPassword(true)} className={`text-xs ${linkClass}`}>
-                          locked out?
-                        </button>
-                      </div>
-                    )}
+                    <div className="text-left">
+                      <button type="button" onClick={() => setShowForgotPassword(true)} className={`text-xs ${linkClass}`}>
+                        locked out?
+                      </button>
+                    </div>
                   </div>}
 
                   <Button type="submit" disabled={loading} className="w-full signup-choice-submit">
-                    {loading ? 'processing...' : !emailStepComplete ? (isSignUp ? 'continue for free' : 'continue with email') : isSignUp ? 'create account' : 'sign in'}
+                    {loading ? 'processing...' : passwordSignIn ? 'sign in' : isSignUp ? 'continue for free' : 'email me a code'}
                     {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                   </Button>
                 </form>
 
-                {isSignUp && (
-                  <p className="mt-2.5 text-center text-[13px] text-foreground/75">we'll email you a link to confirm your account.</p>
+                {!passwordSignIn && (
+                  <p className="mt-2.5 text-center text-[13px] text-foreground/75">we'll email you a sign-in code.</p>
+                )}
+                {!isSignUp && (
+                  <div className="text-center">
+                    <button type="button" onClick={() => { setUsePassword(!usePassword); setPassword(""); }} className={`inline-flex min-h-11 items-center text-[13px] ${linkClass}`}>
+                      {usePassword ? 'email me a code instead' : 'use a password instead'}
+                    </button>
+                  </div>
                 )}
 
                 <div className="mt-3 text-center">
                   <p className="text-foreground/75 text-[13px]">
                     {isSignUp ? 'already have an account?' : 'need an account?'}
                     {' '}
-                    <button type="button" onClick={() => { setIsSignUp(!isSignUp); setEmailStepComplete(false); setPassword(""); }} className={`${linkClass} font-medium`}>
+                    <button type="button" onClick={() => { setIsSignUp(!isSignUp); setUsePassword(false); setPassword(""); }} className={`${linkClass} font-medium`}>
                       {isSignUp ? 'sign in' : 'sign up'}
                     </button>
                   </p>
-                  {isSignUp && (
-                    <p className="mt-2 text-xs leading-relaxed text-foreground/65">{"\n"}</p>
-                  )}
                 </div>
               </>
             )}

@@ -14,6 +14,8 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: any }>;
   signInWithEmail: (email: string, password: string) => Promise<{ error: any }>;
   signInWithGoogle: () => Promise<{ error: any }>;
+  sendEmailCode: (email: string, allowNewAccount?: boolean) => Promise<{ error: any }>;
+  verifyEmailCode: (email: string, code: string) => Promise<{ error: any; user: User | null }>;
   signOut: () => Promise<void>;
   resendVerification: (email: string) => Promise<{ error: any }>;
   resetPassword: (email: string) => Promise<{ error: any }>;
@@ -142,6 +144,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return { error };
   };
 
+  // Password-free sign-in: one emailed code for new and returning members alike.
+  const sendEmailCode = async (email: string, allowNewAccount = true) => {
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: allowNewAccount,
+        emailRedirectTo: `${window.location.origin}/auth/callback#redirect=/profile`,
+        // Only stored when this creates the account; it lets the account page offer "set a password".
+        data: { passwordless: true }
+      }
+    });
+    // When new accounts are closed, an unknown email gets the same screen as a member's, so nothing is revealed.
+    if (error && !allowNewAccount && /signups not allowed/i.test(error.message || '')) return { error: null };
+    return { error };
+  };
+
+  const verifyEmailCode = async (email: string, code: string) => {
+    const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
+    return { error, user: data?.user ?? null };
+  };
+
   // Aliases for convenience
   const signInWithEmail = signIn;
   const signUpWithEmail = (email: string, password: string, name?: string) => signUp(email, password, name);
@@ -193,6 +216,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     signIn,
     signInWithEmail,
     signInWithGoogle,
+    sendEmailCode,
+    verifyEmailCode,
     signOut,
     resendVerification,
     resetPassword

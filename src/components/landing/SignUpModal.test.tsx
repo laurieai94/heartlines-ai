@@ -3,78 +3,102 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SignUpModal from './SignUpModal';
 
 const mocks = vi.hoisted(() => ({
-  signUp: vi.fn(), signIn: vi.fn(), google: vi.fn(), reset: vi.fn(),
-  capacity: vi.fn(), session: vi.fn(), transfer: vi.fn(),
+  signIn: vi.fn(), google: vi.fn(), reset: vi.fn(), sendCode: vi.fn(), verifyCode: vi.fn(),
+  capacity: vi.fn(), transfer: vi.fn(),
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({
-  signUp: mocks.signUp, signIn: mocks.signIn, signInWithGoogle: mocks.google,
-  resetPassword: mocks.reset, resendVerification: vi.fn(),
+  signIn: mocks.signIn, signInWithGoogle: mocks.google, resetPassword: mocks.reset,
+  sendEmailCode: mocks.sendCode, verifyEmailCode: mocks.verifyCode,
 }) }));
 vi.mock('@/hooks/useTemporaryProfile', () => ({ useTemporaryProfile: () => ({ transferToUserAccount: mocks.transfer }) }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: {
-  rpc: () => ({ maybeSingle: mocks.capacity }), auth: { getSession: mocks.session },
-} }));
-vi.mock('react-router-dom', () => ({ Link: ({ to, children, ...rest }: any) => <a href={to} {...rest}>{children}</a> }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: () => ({ maybeSingle: mocks.capacity }) } }));
+vi.mock('@/lib/igEntry', () => ({ signupAttribution: () => ({}) }));
 vi.mock('@/utils/analytics', () => ({ logEvent: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
+const returningMember = { id: 'synthetic-member', created_at: '2026-01-01T00:00:00Z' };
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
   mocks.capacity.mockResolvedValue({ data: { waitlist_active: false }, error: null });
-  mocks.signUp.mockResolvedValue({ error: null });
+  mocks.sendCode.mockResolvedValue({ error: null });
+  mocks.verifyCode.mockResolvedValue({ error: null, user: returningMember });
+  mocks.signIn.mockResolvedValue({ error: null });
   mocks.google.mockResolvedValue({ error: null });
-  mocks.session.mockResolvedValue({ data: { session: null } });
 });
-const open = () => render(<SignUpModal isOpen onClose={vi.fn()} blockingAction="chat" />);
-const emailStep = () => {
-  fireEvent.change(screen.getByLabelText('email'), { target: { value: 'fictional@example.com' } });
+const onClose = vi.fn();
+const open = (mode: 'signUp' | 'signIn' = 'signUp') => render(<SignUpModal isOpen onClose={onClose} blockingAction="chat" initialMode={mode} />);
+const typeEmail = () => fireEvent.change(screen.getByLabelText('email'), { target: { value: 'fictional@example.com' } });
+const sendCode = async (button: string) => {
+  typeEmail();
+  fireEvent.submit(screen.getByRole('button', { name: button }).closest('form')!);
+  await waitFor(() => expect(screen.getByLabelText('6-digit code')).toBeVisible());
 };
-describe('Google and email sign-up', () => {
-  it('reveals the password as soon as the email contains an at-sign without creating an account', () => {
+
+describe('sign-up and sign-in with an emailed code', () => {
+  it('asks a new visitor for an email only and says a sign-in code is coming', () => {
     open();
+    expect(screen.getByText('just your email. no password needed.')).toBeVisible();
+    expect(screen.getByText("we'll email you a sign-in code.")).toBeVisible();
+    typeEmail();
     expect(screen.queryByLabelText('password')).toBeNull();
-    fireEvent.change(screen.getByLabelText('email'), { target: { value: 'fictional' } });
-    expect(screen.queryByLabelText('password')).toBeNull();
-    fireEvent.change(screen.getByLabelText('email'), { target: { value: 'fictional@' } });
-    expect(screen.getByLabelText('password')).toHaveAttribute('autocomplete', 'new-password');
-    expect(mocks.signUp).not.toHaveBeenCalled();
+    expect(screen.queryByText(/confirm your account|sign-in link/)).toBeNull();
+    expect(mocks.sendCode).not.toHaveBeenCalled();
   });
-  it('keeps password requirements and waits for email verification after account creation', async () => {
-    open(); emailStep();
-    fireEvent.change(screen.getByLabelText('password'), { target: { value: 'weak' } });
-    fireEvent.submit(screen.getByRole('button', { name: 'create account' }).closest('form')!);
-    expect(mocks.signUp).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText('password'), { target: { value: 'Synthetic1!' } });
-    fireEvent.submit(screen.getByRole('button', { name: 'create account' }).closest('form')!);
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'check your email!' })).toBeVisible());
-    expect(mocks.signUp).toHaveBeenCalledTimes(1);
-    expect(mocks.signUp).toHaveBeenCalledWith('fictional@example.com', 'Synthetic1!');
+  it('sends one code, then signs the visitor in when the code is accepted and keeps their answers', async () => {
+    open();
+    await sendCode('continue for free');
+    expect(mocks.sendCode).toHaveBeenCalledTimes(1);
+    expect(mocks.sendCode).toHaveBeenCalledWith('fictional@example.com', true);
+    expect(screen.getByText('enter the 6-digit code we sent to fictional@example.com.')).toBeVisible();
+    fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '123456' } });
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(mocks.verifyCode).toHaveBeenCalledTimes(1);
+    expect(mocks.verifyCode).toHaveBeenCalledWith('fictional@example.com', '123456');
+    expect(mocks.transfer).toHaveBeenCalledTimes(1);
+  });
+  it('keeps the visitor on the code screen when the code is wrong or expired', async () => {
+    mocks.verifyCode.mockResolvedValue({ error: { message: 'Token has expired or is invalid' }, user: null });
+    open();
+    await sendCode('continue for free');
+    fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: '000000' } });
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/didn't work or has expired/));
+    expect(onClose).not.toHaveBeenCalled();
     expect(mocks.transfer).not.toHaveBeenCalled();
+  });
+  it('lets the visitor go back and use a different email', async () => {
+    open();
+    await sendCode('continue for free');
+    fireEvent.click(screen.getByRole('button', { name: 'use a different email' }));
+    expect(screen.getByLabelText('email')).toHaveValue('fictional@example.com');
+    expect(screen.queryByLabelText('6-digit code')).toBeNull();
+  });
+  it('sends no code and hands over to the waitlist when the waitlist is on', async () => {
+    mocks.capacity.mockResolvedValue({ data: { waitlist_active: true }, error: null });
+    open(); typeEmail();
+    fireEvent.submit(screen.getByRole('button', { name: 'continue for free' }).closest('form')!);
+    await waitFor(() => expect(mocks.capacity).toHaveBeenCalled());
+    expect(mocks.sendCode).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText('6-digit code')).toBeNull();
+  });
+  it('gives a returning member a code by default and still lets them sign in with a password', async () => {
+    open('signIn');
+    expect(screen.getByRole('button', { name: 'email me a code' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'use a password instead' }));
+    expect(screen.getByLabelText('email')).toHaveAttribute('autocomplete', 'username');
+    expect(screen.getByLabelText('password')).toHaveAttribute('autocomplete', 'current-password');
+    typeEmail();
+    fireEvent.change(screen.getByLabelText('password'), { target: { value: 'Synthetic1!' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'sign in' }).closest('form')!);
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(mocks.signIn).toHaveBeenCalledWith('fictional@example.com', 'Synthetic1!');
+    expect(mocks.sendCode).not.toHaveBeenCalled();
   });
   it('hides Google sign-in while the provider is unavailable and keeps email available', () => {
     open();
     expect(screen.queryByRole('button', { name: 'continue with google' })).toBeNull();
-    expect(screen.getByLabelText('email')).toBeVisible();
     expect(screen.getByRole('button', { name: 'continue for free' })).toBeEnabled();
     expect(mocks.google).not.toHaveBeenCalled();
-  });
-  it('describes the real email step and never promises a password-free or code sign-in', () => {
-    open();
-    expect(screen.getByText("we'll email you a link to confirm your account.")).toBeVisible();
-    expect(screen.queryByText(/no password|sign-in code|sign-in link/)).toBeNull();
-    expect(screen.getByRole('link', { name: 'terms' })).toHaveAttribute('href', '/terms');
-    expect(screen.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/privacy-and-security');
-    expect(screen.getByRole('button', { name: 'sign in' })).toBeVisible();
-  });
-  it('keeps the password while completing the email and clears it when the at-sign is removed', () => {
-    open(); emailStep();
-    fireEvent.change(screen.getByLabelText('password'), { target: { value: 'Synthetic1!' } });
-    fireEvent.change(screen.getByLabelText('email'), { target: { value: 'other@example.com' } });
-    expect(screen.getByLabelText('password')).toHaveValue('Synthetic1!');
-    fireEvent.change(screen.getByLabelText('email'), { target: { value: 'other' } });
-    expect(screen.queryByLabelText('password')).toBeNull();
-    emailStep();
-    expect(screen.getByLabelText('password')).toHaveValue('');
   });
 });

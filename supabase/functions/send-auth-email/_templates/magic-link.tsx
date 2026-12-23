@@ -31,7 +31,7 @@ export const MagicLinkEmail = ({
       <meta name="color-scheme" content="light only" />
       <meta name="supported-color-schemes" content="light" />
     </Head>
-    <Preview>Your secure login link for Heartlines</Preview>
+    <Preview>Your heartlines sign-in code</Preview>
     <Body style={{...main, colorScheme: 'light'}}>
       <Container style={container}>
         <div style={logoContainer}>
@@ -43,30 +43,30 @@ export const MagicLinkEmail = ({
           <Heading style={brandName}>heartlines</Heading>
         </div>
         
-        <Heading style={h1}>Welcome Back!</Heading>
+        <Heading style={h1}>Your sign-in code</Heading>
         
         <Text style={text}>
-          Click the button below to securely log in to your Heartlines account.
+          Enter this code on heartlines to sign in:
+        </Text>
+        <code style={code}>{token}</code>
+        
+        <Text style={smallText}>
+          The code works once and expires soon. Never share it with anyone.
+        </Text>
+        
+        <Text style={text}>
+          Or sign in on this device with the button below:
         </Text>
         
         <Link
           href={`${supabase_url}/auth/v1/verify?token=${token_hash}&type=${email_action_type}&redirect_to=${redirect_to}`}
           style={button}
         >
-          Sign In to Heartlines
+          Sign in to heartlines
         </Link>
         
-        <Text style={text}>
-          Or, copy and paste this temporary login code:
-        </Text>
-        <code style={code}>{token}</code>
-        
         <Text style={smallText}>
-          This magic link will expire in 1 hour for security reasons.
-        </Text>
-        
-        <Text style={smallText}>
-          If you didn't try to log in, you can safely ignore this email.
+          If you didn't ask for this, you can safely ignore this email.
         </Text>
         
         <Text style={footer}>
@@ -156,8 +156,10 @@ const code = {
   backgroundColor: '#1e293b',
   borderRadius: '8px',
   border: '1px solid #334155',
-  color: '#e2e8f0',
-  fontSize: '14px',
+  color: '#ffffff',
+  fontSize: '32px',
+  fontWeight: 'bold',
+  letterSpacing: '8px',
   fontFamily: 'monospace',
   textAlign: 'center' as const,
   boxSizing: 'border-box' as const,

@@ -888,6 +888,11 @@
   }
   .signup-modal-card .signup-choice-submit:hover { filter: brightness(1.06); }
   .signup-modal-card .signup-choice-submit:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 2px; }
+  .signup-choice-card .email-code-input {
+    text-align: center; font-size: 24px; font-weight: 600;
+    letter-spacing: 0.4em; padding-left: 0.4em; font-variant-numeric: tabular-nums;
+  }
+  .signup-choice-card .email-code-input::placeholder { letter-spacing: 0.4em; }
   .auth-brand-emblem {
     display: flex; align-items: center; justify-content: center;
     width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 9999px;

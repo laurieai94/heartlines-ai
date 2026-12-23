@@ -57,3 +57,5 @@
 - Forward inbound support and partnership emails with `forwardedText` and only a text body; preserve full messages and reply addresses so untrusted markup cannot become active email formatting.
 
 - Visitor answers live only in `src/lib/guestProfile.ts`'s device copy and move once into an account with no required answers, so a member's profile is never overwritten.
+
+- Emailed sign-in codes go only through `AuthContext` `sendEmailCode`/`verifyEmailCode`, `EmailCodeStep` and `src/lib/emailCode.ts`, so screens cannot drift.

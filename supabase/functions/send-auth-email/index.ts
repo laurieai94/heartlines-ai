@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
             email_action_type,
           })
         )
-        subject = 'Your secure login link for Heartlines'
+        subject = 'Your heartlines sign-in code'
         fromEmail = 'Heartlines <noreply@heartlines.ai>'
         break
 
@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
             email_action_type,
           })
         )
-        subject = 'Welcome to Heartlines! Please confirm your email'
+        subject = 'Welcome to heartlines! Here is your code'
         fromEmail = 'Heartlines <noreply@heartlines.ai>'
         break
 

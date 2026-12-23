@@ -31,7 +31,7 @@ export const EmailConfirmationEmail = ({
       <meta name="color-scheme" content="light only" />
       <meta name="supported-color-schemes" content="light" />
     </Head>
-    <Preview>Confirm your email for heartlines</Preview>
+    <Preview>Your heartlines code</Preview>
     <Body style={{...main, colorScheme: 'light'}}>
       <Container style={container}>
         <div style={logoContainer}>
@@ -49,7 +49,12 @@ export const EmailConfirmationEmail = ({
         </Text>
         
         <Text style={text}>
-          Please confirm your email address to get started:
+          Enter this code on heartlines to get started:
+        </Text>
+        <code style={code}>{token}</code>
+        
+        <Text style={text}>
+          Or confirm on this device with the button below:
         </Text>
         
         <Link
@@ -60,13 +65,8 @@ export const EmailConfirmationEmail = ({
         </Link>
         
         <Text style={importantNote}>
-          ⚠️ <strong>Important:</strong> This link can only be used once and expires in 24 hours. Don't open it in multiple tabs or browsers.
+          ⚠️ <strong>Important:</strong> The code and the button each work once and expire soon. Never share the code with anyone.
         </Text>
-        
-        <Text style={text}>
-          Or, copy and paste this confirmation code:
-        </Text>
-        <code style={code}>{token}</code>
         
         <Text style={smallText}>
           If you didn't create a heartlines account, you can safely ignore this email.
@@ -163,8 +163,10 @@ const code = {
   backgroundColor: '#1e293b',
   borderRadius: '8px',
   border: '1px solid #334155',
-  color: '#e2e8f0',
-  fontSize: '14px',
+  color: '#ffffff',
+  fontSize: '32px',
+  fontWeight: 'bold',
+  letterSpacing: '8px',
   fontFamily: 'monospace',
   textAlign: 'center' as const,
   boxSizing: 'border-box' as const,

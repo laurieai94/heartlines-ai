@@ -14,6 +14,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import { cleanupAuthState } from '@/utils/authCleanup';
+import { useAuth } from '@/contexts/AuthContext';
+import EmailCodeStep from '@/components/auth/EmailCodeStep';
+import { EMAIL_CODE_LENGTH, cleanCode, emailCodeError } from '@/lib/emailCode';
 
 const AccountSecurity = () => {
   const { isMobile } = useOptimizedMobile();
@@ -38,6 +41,13 @@ const AccountSecurity = () => {
   
   // User email state
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  // Members who joined with an emailed code have no password until they set one here.
+  const [hasPassword, setHasPassword] = useState(true);
+  const [setPasswordStep, setSetPasswordStep] = useState<'start' | 'code' | 'password'>('start');
+  const [sendingCode, setSendingCode] = useState(false);
+  const [deleteCode, setDeleteCode] = useState('');
+  const [deleteCodeSent, setDeleteCodeSent] = useState(false);
+  const { sendEmailCode, verifyEmailCode } = useAuth();
   
   useEffect(() => {
     const getUserEmail = async () => {
@@ -45,9 +55,67 @@ const AccountSecurity = () => {
       if (user?.email) {
         setUserEmail(user.email);
       }
+      setHasPassword(user?.user_metadata?.passwordless !== true);
     };
     getUserEmail();
   }, []);
+
+  /** Emails this member a fresh code. Returns a message when it could not be sent. */
+  const requestOwnCode = async (): Promise<string | null> => {
+    if (!userEmail) return 'something went wrong. please try again.';
+    const { error } = await sendEmailCode(userEmail, false);
+    return error ? emailCodeError(error) : null;
+  };
+
+  const startCodeFor = async (purpose: 'password' | 'delete') => {
+    setSendingCode(true);
+    try {
+      const message = await requestOwnCode();
+      if (message) {
+        toast({ title: "code not sent", description: message, variant: "destructive" });
+      } else if (purpose === 'password') {
+        setSetPasswordStep('code');
+      } else {
+        setDeleteCodeSent(true);
+      }
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
+  const confirmOwnCode = async (code: string): Promise<string | null> => {
+    const { error, user } = await verifyEmailCode(userEmail || '', code);
+    if (error || !user) return emailCodeError(error ?? { message: 'invalid' });
+    setSetPasswordStep('password');
+    return null;
+  };
+
+  const handleSetPassword = async () => {
+    if (newPassword !== confirmPassword) {
+      toast({ title: "passwords don't match", description: "new password and confirmation must match", variant: "destructive" });
+      return;
+    }
+    const validation = validatePasswordPolicy(newPassword);
+    if (!validation.isValid) {
+      toast({ title: "invalid password", description: validation.message, variant: "destructive" });
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword, data: { passwordless: false } });
+      if (error) throw error;
+      setHasPassword(true);
+      setShowPasswordDialog(false);
+      setSetPasswordStep('start');
+      setNewPassword('');
+      setConfirmPassword('');
+      toast({ title: "password set", description: "you can now sign in with your password or an emailed code" });
+    } catch (error: any) {
+      toast({ title: "password not set", description: error.message, variant: "destructive" });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
   
   const handleAnalyticsChange = (checked: boolean) => analytics.set(checked);
   
@@ -219,10 +287,10 @@ const AccountSecurity = () => {
       return;
     }
     
-    if (!deletePassword) {
+    if (hasPassword ? !deletePassword : deleteCode.length !== EMAIL_CODE_LENGTH) {
       toast({
-        title: "Password required",
-        description: "Please enter your password to confirm deletion",
+        title: hasPassword ? "Password required" : "Code required",
+        description: hasPassword ? "Please enter your password to confirm deletion" : "Please enter the code we emailed you to confirm deletion",
         variant: "destructive"
       });
       return;
@@ -231,17 +299,17 @@ const AccountSecurity = () => {
     setDeletingAccount(true);
     
     try {
-      // The server checks the password again, cancels any plan and removes everything.
+      // The server checks the password or emailed code again, cancels any plan and removes everything.
       const { data, error } = await supabase.functions.invoke('delete-account', {
-        body: { confirmation: 'DELETE', password: deletePassword }
+        body: hasPassword ? { confirmation: 'DELETE', password: deletePassword } : { confirmation: 'DELETE', code: deleteCode }
       });
 
       if (error || !data?.deleted) {
         const status = (error as any)?.context?.status;
         toast({
-          title: status === 403 ? "Invalid password" : "Account not deleted",
+          title: status === 403 ? (hasPassword ? "Invalid password" : "Invalid code") : "Account not deleted",
           description: status === 403
-            ? "Please check your password and try again"
+            ? (hasPassword ? "Please check your password and try again" : "That code didn't work or has expired. Ask for a new one and try again")
             : "We couldn't finish deleting your account. Please try again or contact support@heartlines.ai.",
           variant: "destructive"
         });
@@ -351,7 +419,7 @@ const AccountSecurity = () => {
               <div>
                 <CardTitle className={`${isMobile ? 'text-base font-medium' : 'text-base font-medium'} text-white`}>password</CardTitle>
                 <CardDescription className={`${isMobile ? 'text-sm leading-snug' : 'text-sm'} text-white/60`}>
-                  change your account password
+                  {hasPassword ? 'change your account password' : 'add a password so you can sign in without an emailed code'}
                 </CardDescription>
               </div>
             </div>
@@ -362,7 +430,7 @@ const AccountSecurity = () => {
               variant="outline"
               className={`w-full bg-white/5 border-white/20 text-white hover:bg-white/10 hover:text-white touch-manipulation ${isMobile ? 'text-sm h-11' : 'text-sm h-8'}`}
             >
-              change password
+              {hasPassword ? 'change password' : 'set a password'}
             </Button>
           </CardContent>
         </Card>
@@ -397,6 +465,7 @@ const AccountSecurity = () => {
       {/* Password Change Dialog */}
       <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
         <DialogContent className="bg-gradient-to-br from-background/95 to-background/98 border-white/20">
+          {hasPassword ? <>
           <DialogHeader>
             <DialogTitle className="text-white">Change Password</DialogTitle>
             <DialogDescription className="text-white/60">
@@ -458,6 +527,43 @@ const AccountSecurity = () => {
               {changingPassword ? 'Changing...' : 'Change Password'}
             </Button>
           </DialogFooter>
+          </> : <>
+          <DialogHeader>
+            <DialogTitle className="text-white">set a password</DialogTitle>
+            <DialogDescription className="text-white/60">
+              {setPasswordStep === 'start' && `we'll email a code to ${userEmail || 'your email'} to confirm it's you, then you can choose a password.`}
+              {setPasswordStep === 'code' && `enter the ${EMAIL_CODE_LENGTH}-digit code we sent to ${userEmail}.`}
+              {setPasswordStep === 'password' && 'at least 8 characters with uppercase, lowercase, a number and a special character.'}
+            </DialogDescription>
+          </DialogHeader>
+          {setPasswordStep === 'start' && (
+            <Button onClick={() => startCodeFor('password')} disabled={sendingCode || !userEmail} className="bg-pink-500 hover:bg-pink-600 text-white min-h-11">
+              {sendingCode ? 'sending...' : 'email me a code'}
+            </Button>
+          )}
+          {setPasswordStep === 'code' && (
+            <div className="signup-choice-card">
+              <EmailCodeStep inputId="set-password-code" onSubmitCode={confirmOwnCode} onResend={requestOwnCode} />
+            </div>
+          )}
+          {setPasswordStep === 'password' && <>
+            <div className="space-y-4 py-2">
+              <div className="space-y-2">
+                <Label htmlFor="set-new-password" className="text-white">new password</Label>
+                <Input id="set-new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="bg-white/5 border-white/20 text-white" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="set-confirm-password" className="text-white">confirm new password</Label>
+                <Input id="set-confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="bg-white/5 border-white/20 text-white" />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleSetPassword} disabled={changingPassword} className="bg-pink-500 hover:bg-pink-600 text-white min-h-11">
+                {changingPassword ? 'saving...' : 'save password'}
+              </Button>
+            </DialogFooter>
+          </>}
+          </>}
         </DialogContent>
       </Dialog>
 
@@ -486,7 +592,7 @@ const AccountSecurity = () => {
                     placeholder="Type DELETE"
                   />
                 </div>
-                <div className="space-y-2">
+                {hasPassword ? <div className="space-y-2">
                   <Label htmlFor="delete-password" className="text-white">Enter your password to confirm</Label>
                   <Input
                     id="delete-password"
@@ -496,7 +602,21 @@ const AccountSecurity = () => {
                     className="bg-white/5 border-red-500/30 text-white"
                     placeholder="Your password"
                   />
-                </div>
+                </div> : <div className="space-y-2">
+                  <Label htmlFor="delete-code" className="text-white">Enter the code we email you to confirm</Label>
+                  <Input
+                    id="delete-code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={deleteCode}
+                    onChange={(e) => setDeleteCode(cleanCode(e.target.value))}
+                    className="bg-white/5 border-red-500/30 text-white"
+                    placeholder={`${EMAIL_CODE_LENGTH}-digit code`}
+                  />
+                  <Button type="button" variant="outline" onClick={() => startCodeFor('delete')} disabled={sendingCode || !userEmail} className="w-full min-h-11 bg-white/5 border-white/20 text-white hover:bg-white/10 hover:text-white">
+                    {sendingCode ? 'sending...' : deleteCodeSent ? 'email me a new code' : 'email me a code'}
+                  </Button>
+                </div>}
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>

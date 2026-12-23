@@ -262,5 +262,13 @@ Plan: `.lovable/plan/kai-unblock-and-ship-the-model-instructions-memory-and-stre
 # Sign-up pop-up refinement — 23 December 2026
 - [x] /ig polish pass finished and checked at 320, 375, 390 and 430 wide.
 - [x] Pop-up restyled on its real email-and-password flow: serif "let's talk about it.", tonal burgundy card, restrained coral "continue for free", confirmation-link line, terms and privacy links, sign in kept. Checked at 320, 390, 430 and desktop with no email sent and no account created; 51 tests pass.
-- [ ] Owner decision: the brief assumed a password-free email code or link sign-in, which this app does not have. Switching to it changes how every member signs in and needs the owner's go-ahead; "just your email. no password needed." and the sign-in code line stay out until then.
+- [x] Owner chose an emailed six-digit code with password kept as an option (see below).
 - [ ] Owner checks on a real phone: one real sign-up through the confirmation email, and the pop-up inside Instagram's browser on iPhone and Android.
+
+# Email code sign-in — 23 December 2026 (plan: `.lovable/plan/sign-in-with-an-emailed-code-password-kept-as-an-option-2026-12-23.md`)
+- [x] Pop-up, sign-up page and sign-in page: email, then six-digit code; "use a password instead" on sign-in; resend wait, change email, clear errors. Checked at 320, 390, 430 and desktop with stand-in responses; no real email sent, no account created.
+- [x] Emails lead with the code, link kept as backup (live on the backend now). Account deletion accepts a fresh code for members without a password (live on the backend now).
+- [x] Account page: "set a password" for code-only members. Covered by build only; not exercised on screen because it needs a real code-only account.
+- [ ] Owner: confirm in Supabase that the email code length is 6 digits, how long a code lasts, and raise the hourly email limit if a campaign is planned.
+- [ ] Owner: one real test on a phone: new sign-up with a code, returning sign-in with a code, inside Instagram's browser on iPhone and Android, then "set a password" and password sign-in.
+- [ ] Publish when the real test passes; the new screens are preview-only until then.

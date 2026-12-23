@@ -2,14 +2,16 @@ import { useState, useEffect } from 'react';
 import GoogleSignInButton, { GOOGLE_SIGN_IN_ENABLED } from '@/components/auth/GoogleSignInButton';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { Eye, EyeOff, ArrowLeft, Mail, RotateCcw, CheckCircle } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft, Mail, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { logEvent } from '@/utils/analytics';
-import { validatePasswordPolicy, getPasswordPolicyText } from '@/utils/passwordPolicy';
+import EmailCodeStep from '@/components/auth/EmailCodeStep';
+import { EMAIL_CODE_LENGTH, emailCodeError, isBrandNewMember, recordCodeSignIn } from '@/lib/emailCode';
+import { hasCompleteGuestProfile } from '@/lib/guestProfile';
 import { BRAND } from '@/branding';
 import { preloadCriticalImages } from '@/utils/imageOptimizer';
 import PhoneLockup from '@/components/brand/PhoneLockup';
@@ -19,33 +21,33 @@ import { useKeyboardDetection } from '@/hooks/useKeyboardDetection';
 import WaitlistForm from '@/components/auth/WaitlistForm';
 import { useWaitlistStatus } from '@/hooks/useWaitlistStatus';
 
+// The waitlist form took over, so no code was sent.
+const WAITLISTED = 'waitlisted';
+
 const Auth = () => {
   const {
     user,
     loading,
     signIn,
-    signUp,
     signInWithGoogle,
-    resendVerification,
+    sendEmailCode,
+    verifyEmailCode,
     resetPassword
   } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [isSignUp, setIsSignUp] = useState(true);
-  const [emailStepComplete, setEmailStepComplete] = useState(false);
+  // Returning members can still choose their password; everyone else gets an emailed code.
+  const [usePassword, setUsePassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    confirmPassword: ''
+    password: ''
   });
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showEmailVerification, setShowEmailVerification] = useState(false);
-  const [isResendingVerification, setIsResendingVerification] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
+  const [codeSent, setCodeSent] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [resetEmailSent, setResetEmailSent] = useState(false);
   const [isVerifiedFlow, setIsVerifiedFlow] = useState(false);
@@ -139,6 +141,7 @@ const Auth = () => {
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
       </div>;
   }
+  const passwordSignIn = !isSignUp && usePassword;
   const handleInputChange = (field: keyof typeof formData, value: string) => {
     setFormData(prev => ({
       ...prev,
@@ -153,20 +156,8 @@ const Auth = () => {
     if (!formData.email || !formData.email.includes('@')) {
       errors.push('Please enter a valid email address');
     }
-    if (isSignUp) {
-      // Use strong password policy for sign-up
-      const passwordValidation = validatePasswordPolicy(formData.password);
-      if (!passwordValidation.isValid) {
-        errors.push(passwordValidation.message);
-      }
-    } else {
-      // Basic validation for sign-in
-      if (!formData.password || formData.password.length < 6) {
-        errors.push('Password must be at least 6 characters long');
-      }
-    }
-    if (isSignUp && formData.password !== formData.confirmPassword) {
-      errors.push('Passwords do not match');
+    if (passwordSignIn && (!formData.password || formData.password.length < 6)) {
+      errors.push('Password must be at least 6 characters long');
     }
     return errors;
   };
@@ -223,12 +214,61 @@ const Auth = () => {
       setIsSubmitting(false);
     }
   };
+  /** Where a returning member lands after signing in. */
+  const returningDestination = (currentUser: { id: string; created_at: string } | null | undefined) => {
+    // Check for return path in localStorage or location state
+    const intendedReturn = localStorage.getItem('intended_plan_return');
+    const locationState = location.state as { returnTo?: string } | null;
+
+    // Determine if this is the user's first login
+    let defaultDestination = '/coach'; // Default for returning users
+
+    if (currentUser) {
+      const userCreatedAt = new Date(currentUser.created_at);
+      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const isBrandNew = userCreatedAt > twentyFourHoursAgo;
+
+      const firstLoginKey = `first_login_completed_${currentUser.id}`;
+      const hasCompletedFirstLogin = localStorage.getItem(firstLoginKey);
+
+      // If brand new user and hasn't completed first login, send to profile
+      if (isBrandNew && !hasCompletedFirstLogin) {
+        localStorage.setItem(firstLoginKey, 'true');
+        defaultDestination = '/profile';
+      }
+    }
+
+    return locationState?.returnTo || intendedReturn || defaultDestination;
+  };
+
+  /** Sends the code. Returns a message when it could not be sent. The waitlist takes over whenever it is on. */
+  const requestCode = async (): Promise<string | null> => {
+    const waitlistStatus = await checkWaitlistStatus();
+    if (isSignUp && waitlistStatus.waitlistActive) {
+      setWaitlistMessage(waitlistStatus.waitlistMessage || undefined);
+      setShowWaitlist(true);
+      return WAITLISTED;
+    }
+    // Sign-in opens new accounts too, unless the waitlist is on.
+    const { error } = await sendEmailCode(formData.email.trim(), isSignUp || !waitlistStatus.waitlistActive);
+    if (!error) return null;
+    if (/WAITLIST_ACTIVE:|SIGNUP_CAP_REACHED:/.test(error.message || '')) { getErrorMessage(error); return WAITLISTED; }
+    return emailCodeError(error);
+  };
+
+  const handleCode = async (code: string): Promise<string | null> => {
+    const { error, user: member } = await verifyEmailCode(formData.email.trim(), code);
+    if (error || !member) return emailCodeError(error ?? { message: 'invalid' });
+    recordCodeSignIn(member);
+    logEvent(isBrandNewMember(member) ? 'auth_signup_completed' : 'auth_signin_completed');
+    // Someone who built their profile before signing up goes straight to Kai.
+    navigate(isBrandNewMember(member) ? (hasCompleteGuestProfile() ? '/coach' : '/profile') : returningDestination(member), { replace: true });
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSignUp && !emailStepComplete) {
-      setEmailStepComplete(true);
-      return;
-    }
+    if (isSubmitting) return;
     const errors = validateForm();
     if (errors.length > 0) {
       setFormErrors(errors);
@@ -237,48 +277,7 @@ const Auth = () => {
     setIsSubmitting(true);
     setFormErrors([]);
     try {
-      if (isSignUp) {
-        // Pre-flight waitlist check before attempting signup
-        const waitlistStatus = await checkWaitlistStatus();
-        if (waitlistStatus.waitlistActive) {
-          setWaitlistMessage(waitlistStatus.waitlistMessage || undefined);
-          setShowWaitlist(true);
-          setIsSubmitting(false);
-          return;
-        }
-
-        logEvent('auth_signup_started');
-        const {
-          error
-        } = await signUp(formData.email, formData.password);
-        if (error) {
-          if (error.message?.includes('User already registered')) {
-            // Suggest switching to sign in
-            setFormErrors([getErrorMessage(error)]);
-            setTimeout(() => setIsSignUp(false), 3000);
-          } else {
-            throw error;
-          }
-        } else {
-          logEvent('auth_signup_completed');
-          // Check if user is immediately signed in (no email verification required)
-          const {
-            data: {
-              session
-            }
-          } = await supabase.auth.getSession();
-          if (session) {
-            // User is signed in immediately, redirect to profile
-            toast.success('Welcome to heartlines! 🎉', {
-              description: 'Your account has been created successfully.'
-            });
-            navigate('/profile');
-          } else {
-            // No session, show email verification
-            setShowEmailVerification(true);
-          }
-        }
-      } else {
+      if (passwordSignIn) {
         logEvent('auth_signin_started');
         const {
           error
@@ -288,34 +287,13 @@ const Auth = () => {
         
         // Get the current session to access user data
         const { data: { session } } = await supabase.auth.getSession();
-        const currentUser = session?.user;
-
-        // Check for return path in localStorage or location state
-        const intendedReturn = localStorage.getItem('intended_plan_return');
-        const locationState = location.state as { returnTo?: string } | null;
-
-        // Determine if this is the user's first login
-        let defaultDestination = '/coach'; // Default for returning users
-
-        if (currentUser) {
-          const userCreatedAt = new Date(currentUser.created_at);
-          const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-          const isBrandNew = userCreatedAt > twentyFourHoursAgo;
-          
-          const firstLoginKey = `first_login_completed_${currentUser.id}`;
-          const hasCompletedFirstLogin = localStorage.getItem(firstLoginKey);
-          
-          // If brand new user and hasn't completed first login, send to profile
-          if (isBrandNew && !hasCompletedFirstLogin) {
-            localStorage.setItem(firstLoginKey, 'true');
-            defaultDestination = '/profile';
-          }
-        }
-
-        const returnTo = locationState?.returnTo || intendedReturn || defaultDestination;
-
-        // Navigate to the intended destination
-        navigate(returnTo);
+        navigate(returningDestination(session?.user));
+      } else {
+        logEvent(isSignUp ? 'auth_signup_started' : 'auth_signin_started');
+        const message = await requestCode();
+        if (message === WAITLISTED) return;
+        if (message) setFormErrors([message]);
+        else setCodeSent(true);
       }
     } catch (error: any) {
       const errorMsg = getErrorMessage(error);
@@ -326,47 +304,12 @@ const Auth = () => {
       setIsSubmitting(false);
     }
   };
-  const handleResendVerification = async () => {
-    if (resendCooldown > 0 || !formData.email) return;
-    setIsResendingVerification(true);
-    try {
-      const {
-        error
-      } = await resendVerification(formData.email);
-      if (error) throw error;
-
-      // Start cooldown
-      setResendCooldown(60);
-      const interval = setInterval(() => {
-        setResendCooldown(prev => {
-          if (prev <= 1) {
-            clearInterval(interval);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } catch (error: any) {
-      setFormErrors([getErrorMessage(error)]);
-    } finally {
-      setIsResendingVerification(false);
-    }
-  };
 
   // Helper functions for validation checks
   const isEmailValid = () => {
     return formData.email && formData.email.includes('@') && formData.email.length > 0;
   };
-  const isPasswordValid = () => {
-    if (isSignUp) {
-      return validatePasswordPolicy(formData.password).isValid;
-    } else {
-      return formData.password && formData.password.length >= 6;
-    }
-  };
-  const isConfirmPasswordValid = () => {
-    return isSignUp && formData.password && formData.confirmPassword && formData.password === formData.confirmPassword;
-  };
+  const isPasswordValid = () => formData.password && formData.password.length >= 6;
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.email) {
@@ -445,7 +388,7 @@ const Auth = () => {
         {/* Form container - centered and flexible */}
         <div className="w-full flex flex-col items-center flex-shrink-0">
           <div className="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto">
-            <div className={`questionnaire-card signup-choice-card p-5 sm:p-6 md:p-7 lg:p-8 ${showEmailVerification ? 'signup-modal-card' : ''}`}>
+            <div className={`questionnaire-card signup-choice-card p-5 sm:p-6 md:p-7 lg:p-8 ${codeSent ? 'signup-modal-card' : ''}`}>
           {showWaitlist ? (
             <WaitlistForm 
               email={formData.email}
@@ -456,28 +399,19 @@ const Auth = () => {
                 navigate('/');
               }}
             />
-          ) : showEmailVerification ? <div className="text-center space-y-2 sm:space-y-4">
-              <div className="py-2">
+          ) : codeSent ? <div className="text-center space-y-3">
+              <div className="py-1">
                 <div className="auth-brand-emblem"><Mail className="h-6 w-6" aria-hidden="true" /></div>
-                <h3 className="font-playfair text-3xl font-normal text-foreground mb-2">check your email!</h3>
-                <p className="text-foreground/80 text-sm mb-3 sm:mb-4">
-                  we've sent you a verification link. click it to activate your account.
+                <h1 className="font-playfair text-3xl font-normal text-foreground mb-2">check your email</h1>
+                <p className="text-foreground/80 text-sm break-words">
+                  enter the {EMAIL_CODE_LENGTH}-digit code we sent to {formData.email.trim()}.
                 </p>
-                
-                <Button 
-                  onClick={handleResendVerification} 
-                  disabled={isResendingVerification || resendCooldown > 0}
-                  variant="ghost"
-                  className="auth-brand-secondary w-full"
-                >
-                  <Mail className="w-4 h-4 mr-2" />
-                  {isResendingVerification ? 'sending...' : resendCooldown > 0 ? `resend in ${resendCooldown}s` : 'resend email'}
-                </Button>
               </div>
-              <Button onClick={() => navigate('/')} variant="ghost" className="text-white/60 hover:text-white/80 hover:bg-white/5 text-sm py-1.5 h-auto mb-1">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                back to home
-              </Button>
+              <EmailCodeStep
+                onSubmitCode={handleCode}
+                onResend={async () => { const message = await requestCode(); return message === WAITLISTED ? null : message; }}
+                onChangeEmail={() => setCodeSent(false)}
+              />
             </div> : showForgotPassword ? <>
               <div className="text-center mb-4">
                 <h1 className="text-2xl font-bold text-white mb-2">
@@ -510,7 +444,7 @@ const Auth = () => {
                       autoComplete="email"
                       inputMode="email"
                       value={formData.email} 
-                      onChange={e => { const value = e.target.value; handleInputChange('email', value); if (isSignUp) { setEmailStepComplete(value.includes('@')); if (!value.includes('@')) { handleInputChange('password', ''); handleInputChange('confirmPassword', ''); } } }} 
+                      onChange={e => handleInputChange('email', e.target.value)} 
                       placeholder="your email address" 
                       required 
                     />
@@ -545,9 +479,9 @@ const Auth = () => {
 
           {isSignUp && <div className="text-center mb-6 pt-2">
             <h1 className="text-2xl sm:text-3xl font-semibold text-white mb-2">let's talk about it.</h1>
-            <p className="text-white/70 text-sm">whatever's on your mind, talk it through with kai.</p>
+            <p className="text-white/70 text-sm">just your email. no password needed.</p>
           </div>}
-          {GOOGLE_SIGN_IN_ENABLED && (!isSignUp || !emailStepComplete) && <>
+          {GOOGLE_SIGN_IN_ENABLED && !passwordSignIn && <>
             <GoogleSignInButton onClick={handleGoogleAuth} disabled={isSubmitting} />
             <div className="my-5 flex items-center gap-3 text-white/60 text-sm" aria-hidden="true">
               <span className="h-px flex-1 bg-white/25" />or<span className="h-px flex-1 bg-white/25" />
@@ -555,7 +489,7 @@ const Auth = () => {
           </>}
           <form onSubmit={handleSubmit} method="post" className="space-y-1.5 sm:space-y-3" autoComplete="on">
             <div className="space-y-1">
-              <Label htmlFor="email" className={isSignUp && !emailStepComplete ? "sr-only" : "text-white text-sm"}>
+              <Label htmlFor="email" className={passwordSignIn ? "text-white text-sm" : "sr-only"}>
                 email
               </Label>
               <div className="relative">
@@ -566,7 +500,7 @@ const Auth = () => {
                     autoComplete={isSignUp ? "email" : "username"}
                     inputMode="email"
                     value={formData.email} 
-                    onChange={e => { const value = e.target.value; handleInputChange('email', value); if (isSignUp) { setEmailStepComplete(value.includes('@')); if (!value.includes('@')) { handleInputChange('password', ''); handleInputChange('confirmPassword', ''); } } }} 
+                    onChange={e => handleInputChange('email', e.target.value)} 
                     placeholder="your email address" 
                     className={`signup-choice-input ${isEmailValid() ? 'pr-12' : ''}`} 
                     required 
@@ -575,7 +509,7 @@ const Auth = () => {
               </div>
             </div>
 
-            {(!isSignUp || emailStepComplete) && <div className="space-y-1">
+            {passwordSignIn && <div className="space-y-1">
               <Label htmlFor="password" className="text-white text-sm">
                 password
               </Label>
@@ -583,14 +517,12 @@ const Auth = () => {
                 <div className="relative">
                   <Input 
                     id="password"
-                    name={isSignUp ? "new-password" : "password"}
+                    name="password"
                     type={showPassword ? 'text' : 'password'} 
-                    autoComplete={isSignUp ? "new-password" : "current-password"}
+                    autoComplete="current-password"
                     value={formData.password} 
                     onChange={e => handleInputChange('password', e.target.value)} 
                     placeholder="keep it secret" 
-                    pattern={isSignUp ? "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$" : undefined} 
-                    title={isSignUp ? getPasswordPolicyText() : undefined} 
                     className={`signup-choice-input ${isPasswordValid() ? 'pr-20' : 'pr-12'}`} 
                     required 
                   />
@@ -599,39 +531,13 @@ const Auth = () => {
                   </Button>
                   {isPasswordValid() && <CheckCircle className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-400" />}
                 </div>
-                 {isSignUp && <p className="text-xs text-white/60 leading-tight">
-                     {getPasswordPolicyText()}
-                   </p>}
                </div>
-               {!isSignUp && <div className="text-left">
+               {<div className="text-left">
                   <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs text-coral-400 hover:text-coral-300 underline">
                     locked out?
                   </button>
                  </div>}
              </div>}
-
-            {isSignUp && emailStepComplete && validatePasswordPolicy(formData.password).isValid && <div className="space-y-1">
-                <Label htmlFor="confirmPassword" className="text-white text-sm">
-                  confirm password
-                </Label>
-                <div className="relative">
-                  <Input 
-                    id="confirmPassword"
-                    name="confirm-password"
-                    type={showConfirmPassword ? 'text' : 'password'} 
-                    autoComplete="new-password"
-                    value={formData.confirmPassword} 
-                    onChange={e => handleInputChange('confirmPassword', e.target.value)} 
-                    placeholder="confirm your password" 
-                    className={`signup-choice-input ${isConfirmPasswordValid() ? 'pr-20' : 'pr-12'}`} 
-                    required 
-                  />
-                  <Button type="button" variant="ghost" size="sm" aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-8 top-0 h-full px-3 text-white/60 hover:text-white hover:bg-transparent">
-                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </Button>
-                  {isConfirmPasswordValid() && <CheckCircle className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-400" />}
-                </div>
-              </div>}
 
             {formErrors.length > 0 && <div className="p-3 rounded-lg bg-red-500/20 border border-red-400/30">
                 {formErrors.map((error, index) => <p key={index} className="text-red-300 text-xs">
@@ -640,9 +546,16 @@ const Auth = () => {
               </div>}
 
             <Button type="submit" disabled={isSubmitting} className="w-full signup-choice-submit">
-              {isSubmitting ? 'processing...' : isVerifiedFlow ? 'continue to heartlines' : isSignUp ? (emailStepComplete ? 'create account' : 'start chatting for free →') : 'sign in'}
+              {isSubmitting ? 'processing...' : passwordSignIn ? (isVerifiedFlow ? 'continue to heartlines' : 'sign in') : isSignUp ? 'continue for free' : 'email me a code'}
             </Button>
           </form>
+
+              {!passwordSignIn && <p className="mt-2.5 text-center text-[13px] text-white/75">we'll email you a sign-in code.</p>}
+              {!isSignUp && <div className="text-center">
+                <button type="button" onClick={() => { setUsePassword(!usePassword); setFormErrors([]); handleInputChange('password', ''); }} className="inline-flex min-h-11 items-center text-[13px] text-coral-400 hover:text-coral-300 underline">
+                  {usePassword ? 'email me a code instead' : 'use a password instead'}
+                </button>
+              </div>}
 
               {/* Toggle between sign up and sign in */}
               <div className="mt-3 sm:mt-4 text-center">
@@ -651,12 +564,11 @@ const Auth = () => {
                   {' '}
                   <button type="button" onClick={() => {
                 setIsSignUp(!isSignUp);
-                setEmailStepComplete(false);
+                setUsePassword(false);
                 setFormErrors([]);
                 setFormData({
                   email: '',
-                  password: '',
-                  confirmPassword: ''
+                  password: ''
                 });
               }} className="text-coral-400 hover:text-coral-300 underline font-medium">
                     {isSignUp ? 'sign in' : 'sign up'}
