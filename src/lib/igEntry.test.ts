@@ -16,8 +16,8 @@ beforeEach(() => {
 
 describe('starter draft', () => {
   it('is handed over once as the picked starter text', () => {
-    saveStarterDraft('same-fight');
-    expect(takeStarterDraft()).toBe('why do we keep having the same fight?');
+    saveStarterDraft('chemistry-or-chaos');
+    expect(takeStarterDraft()).toBe('is it chemistry or chaos?');
     expect(takeStarterDraft()).toBeNull();
   });
   it('ignores a pick older than a day and anything that is not a known starter', () => {

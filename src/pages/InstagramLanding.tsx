@@ -10,15 +10,15 @@ import { useWaitlistStatus } from "@/hooks/useWaitlistStatus";
 import { STARTER_PROMPTS, readUtm, recordIgView, saveStarterDraft, trackIg, type IgPlacement, type StarterId } from "@/lib/igEntry";
 import "./instagram-landing.css";
 
-const TITLE = "it's complicated. let's talk about it. | heartlines";
-const DESCRIPTION = "meet kai, your ai relationship coach for messy, modern love.";
+const TITLE = "somewhere between i love you and what the fuck. | heartlines";
+const DESCRIPTION = "meet kai, your ai relationship coach for the fights, the feelings and the texts you haven't sent.";
 
 // Illustrative only: written for this page, never taken from anyone's conversation.
 const PREVIEW = [
   { type: "user", content: "the sex is incredible but we fight every three days." },
-  { type: "ai", content: "when you make up, do you actually resolve anything, or just remember how much you want each other?" },
-  { type: "user", content: "okay, that was personal." },
-  { type: "ai", content: "chemistry can bring you back together. it doesn't necessarily tell you how to stay together." },
+  { type: "ai", content: "what actually changes after you make up?" },
+  { type: "user", content: "nothing. we just have sex." },
+  { type: "ai", content: "so you're reconnecting. but are you repairing?" },
 ] as const;
 const PREVIEW_TIME = new Date(2026, 0, 1, 21, 41).toISOString();
 
@@ -90,26 +90,27 @@ const InstagramLanding = () => {
           )}
         </header>
 
-        <section aria-labelledby="ig-title" className="mt-7">
+        <section aria-labelledby="ig-title" className="mt-4">
           <h1 id="ig-title" className="ig-headline font-playfair font-normal tracking-tight">
-            <span className="block">it's complicated.</span>
-            <span className="block bg-gradient-to-r from-coral-300 via-pink-400 to-coral-400 bg-clip-text pb-1 text-transparent">let's talk about it.</span>
+            <span className="block">somewhere between</span>
+            <span className="block">i love you and</span>
+            <span className="block text-coral-300">what the fuck.</span>
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-foreground/80">{DESCRIPTION}</p>
-          <Link to="/coach" onClick={() => clicked("hero")} data-testid="ig-cta" className="ig-cta questionnaire-button-primary mt-5">
+          <Link to="/coach" onClick={() => clicked("hero")} data-testid="ig-cta" className="ig-cta mt-4">
             {ctaLabel}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </section>
 
-        <section aria-label="a little preview of a conversation with kai" className="ig-preview mt-7">
+        <section aria-label="a little preview of a conversation with kai" className="ig-preview mt-5">
           <div className="ig-preview-head">
             <Avatar className="h-8 w-8 border border-foreground/30">
               <AvatarImage src={BRAND.coach.avatarSrc} alt={BRAND.coach.name} className="object-cover" />
               <AvatarFallback delayMs={Infinity} className="bg-burgundy-700" />
             </Avatar>
             <span className="text-sm font-semibold">{BRAND.coach.name}</span>
-            <span className="ml-auto text-[11px] tracking-[0.08em] text-foreground/60">a little preview</span>
+            <span className="ml-auto text-[11px] tracking-[0.08em] text-foreground/75">a little preview</span>
           </div>
           <div role="list" className="ig-preview-messages">
             {PREVIEW.map((message, index) => (
@@ -120,18 +121,21 @@ const InstagramLanding = () => {
 
         {!waitlisted && (
           <section aria-labelledby="ig-starters" className="mt-6">
-            <h2 id="ig-starters" className="text-sm text-foreground/70">or start with one of these. it lands in your message box, you hit send.</h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <h2 id="ig-starters" className="font-playfair text-lg text-foreground/90">what's on your mind?</h2>
+            <ul className="mt-2.5 space-y-2">
               {STARTER_PROMPTS.map((prompt) => (
                 <li key={prompt.id}>
-                  <Link to="/coach" onClick={() => pickStarter(prompt.id)} className="ig-chip">{prompt.text}</Link>
+                  <Link to="/coach" onClick={() => pickStarter(prompt.id)} className="ig-chip">
+                    <span>{prompt.text}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-coral-300" aria-hidden="true" />
+                  </Link>
                 </li>
               ))}
             </ul>
           </section>
         )}
 
-        <footer className="mt-9 space-y-3 text-foreground/70">
+        <footer className="mt-7 space-y-2.5 text-foreground/75">
           <p className="font-playfair text-lg text-foreground/90">come as you are. love how you love.</p>
           <p className="text-xs leading-relaxed">
             kai is an ai coach, not a therapist, and not a crisis service. if you're in danger or thinking about hurting yourself, contact local emergency services.
@@ -141,7 +145,7 @@ const InstagramLanding = () => {
             <Link to="/privacy-and-security" className="ig-tap px-2 underline-offset-4 hover:underline">privacy</Link>
             <Link to="/terms" className="ig-tap px-2 underline-offset-4 hover:underline">terms</Link>
           </nav>
-          <p className="text-[11px] text-foreground/50">{BRAND.tagline}</p>
+          <p className="text-[11px] text-foreground/65">{BRAND.tagline}</p>
         </footer>
       </div>
     </main>

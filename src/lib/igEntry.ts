@@ -6,8 +6,8 @@ import { canTrack } from '@/lib/consent';
  */
 export const STARTER_PROMPTS = [
   { id: 'send-the-text', text: 'should i send the text?' },
-  { id: 'same-fight', text: 'why do we keep having the same fight?' },
-  { id: 'what-i-want', text: "i don't know what i want." },
+  { id: 'too-much', text: 'am i asking for too much?' },
+  { id: 'chemistry-or-chaos', text: 'is it chemistry or chaos?' },
 ] as const;
 
 export type StarterId = (typeof STARTER_PROMPTS)[number]['id'];
