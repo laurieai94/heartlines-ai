@@ -106,7 +106,7 @@ const InstagramLanding = () => {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <div className="flex justify-center">
-            <Link to="/privacy-and-security" className="ig-tap px-2 text-[13px] text-foreground/75 underline underline-offset-4">how we handle your privacy</Link>
+            <Link to="/privacy-and-security" className="ig-tap ig-privacy px-2 text-[12px] text-foreground/75 underline underline-offset-4">how we handle your privacy</Link>
           </div>
         </section>
 
@@ -117,7 +117,7 @@ const InstagramLanding = () => {
               <AvatarFallback delayMs={Infinity} className="bg-burgundy-700" />
             </Avatar>
             <span className="text-sm font-semibold">{BRAND.coach.name}</span>
-            <span className="ml-auto text-[11px] tracking-[0.08em] text-foreground/75">a little preview</span>
+            <span className="ml-auto text-[10px] tracking-[0.04em] text-foreground/65">a little preview</span>
           </div>
           <div role="list" className="ig-preview-messages">
             {PREVIEW.map((message, index) => (
@@ -126,7 +126,7 @@ const InstagramLanding = () => {
           </div>
           {/* One link stretched over the whole card, so the preview is a single tap target with no controls inside it. */}
           <Link to="/coach" onClick={() => clicked("preview")} data-testid="ig-preview-link" className="ig-preview-open">
-            <span>{waitlisted ? "join the waitlist" : "start your own with kai"}</span>
+            <span>{waitlisted ? "join the waitlist" : "your turn"}</span>
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
         </section>

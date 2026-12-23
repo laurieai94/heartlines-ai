@@ -24,6 +24,7 @@
   padding-bottom: 3px;
 }
 .ig-tap { display: inline-flex; align-items: center; min-height: 44px; }
+.ig-privacy { align-items: flex-start; padding-top: 4px; }
 .ig-cta {
   display: flex;
   align-items: center;
@@ -38,7 +39,7 @@
   background: var(--gradient-primary-button);
   color: hsl(var(--burgundy-900));
   border: 1px solid hsl(var(--foreground) / 0.4);
-  box-shadow: 0 0 20px hsl(var(--ig-signature-pink) / 0.25), 0 5px 14px hsl(var(--coral-400) / 0.18);
+  box-shadow: 0 0 20px hsl(var(--ig-signature-pink) / 0.175), 0 5px 14px hsl(var(--coral-400) / 0.126);
   transition: filter 180ms ease, box-shadow 180ms ease;
 }
 .ig-cta:hover, .ig-cta:active { filter: brightness(1.06); }
@@ -80,7 +81,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 46px;
-  padding: 0 16px;
+  padding: 0 13px;
   border-top: 1px solid hsl(var(--foreground) / 0.1);
   font-size: 15px;
   color: hsl(var(--coral-200));
@@ -94,12 +95,12 @@
 .ig-preview-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 8px 12px;
   background: linear-gradient(to right, hsl(var(--coral-400) / 0.1), hsl(var(--ig-signature-pink) / 0.08));
   border-bottom: 1px solid hsl(var(--foreground) / 0.1);
 }
-.ig-preview-messages { display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 14px; }
+.ig-preview-messages { display: flex; flex-direction: column; gap: 6.5px; padding: 10px 10px 11.5px; }
 .ig-preview [data-message-container] { padding: 0; margin: 0; width: 100%; max-width: none; }
 .ig-preview [role="listitem"] { gap: 0; margin: 0; }
 /* Kai's portrait sits once in the header; left and right placement plus the fill tell the speakers apart. */
@@ -107,7 +108,7 @@
 .ig-preview [role="listitem"] > div:last-child { max-width: 84%; min-width: 0; }
 /* Quiet tonal bubbles for this page only: thin border, no ring, no glow. */
 .ig-preview [role="listitem"] > div:last-child > div {
-  padding: 9px 13px;
+  padding: 7.5px 10.5px;
   border: 1px solid hsl(var(--foreground) / 0.14);
   background: hsl(var(--foreground) / 0.07);
   box-shadow: none;
