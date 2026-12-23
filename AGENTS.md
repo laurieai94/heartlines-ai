@@ -56,4 +56,4 @@
 
 - Forward inbound support and partnership emails with `forwardedText` and only a text body; preserve full messages and reply addresses so untrusted markup cannot become active email formatting.
 
-- Keep a visitor's pre-sign-up personal answers only in the device copy read through `src/lib/guestProfile.ts`, never in the shared temporary profile store; move them into an account once, inside `useProfileStoreV2`, and only when that account has no required answers, so they can never overwrite a member's profile. Visitor sign-up prompts go through `requestSignUpPrompt`, and `/profile` and `/coach` admit visitors only while the waitlist is off.
+- Visitor answers live only in `src/lib/guestProfile.ts`'s device copy and move once into an account with no required answers, so a member's profile is never overwritten.
