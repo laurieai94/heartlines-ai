@@ -206,7 +206,7 @@ const SignUpModal = ({
     : showForgotPassword
     ? (resetEmailSent ? "we've sent a password reset link to your email." : "enter your email and we'll send you a reset link.")
     : isSignUp
-    ? fromChat ? "whatever's on your mind, talk it through with kai." : getActionMessage()
+    ? fromChat ? "\n" : getActionMessage()
     : "pick up right where you left off with kai.";
   const linkClass = "text-coral-400 hover:text-coral-300 underline";
   return <Dialog open={isOpen} onOpenChange={onClose}>
