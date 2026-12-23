@@ -394,13 +394,7 @@ const SignUpModal = ({
                     </button>
                   </p>
                   {isSignUp && (
-                    <p className="mt-2 text-xs leading-relaxed text-foreground/65">
-                      by continuing you agree to our{' '}
-                      <Link to="/terms" className="underline underline-offset-2 hover:text-foreground">terms</Link>
-                      . read our{' '}
-                      <Link to="/privacy-and-security" className="underline underline-offset-2 hover:text-foreground">privacy policy</Link>
-                      .
-                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-foreground/65">{"\n"}</p>
                   )}
                 </div>
               </>
