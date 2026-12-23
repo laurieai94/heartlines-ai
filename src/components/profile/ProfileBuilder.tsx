@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import ProfileTips from "@/components/profile-builder/ProfileTips";
 import { UnlockCoachingButton } from '@/components/landing/UnlockCoachingButton';
 import { batchedStorage } from '@/utils/batchedStorage';
+import { personalProfileStorageKey } from '@/lib/guestProfile';
 interface ProfileBuilderProps {
   onProfileUpdate?: (newProfiles: any, newDemographics: any) => void;
   initialProfiles?: {
@@ -174,13 +175,8 @@ const ProfileBuilder = ({
     const handleRequiredFieldUpdate = () => {
       console.log('[ProfileBuilder] Required field updated - reading fresh data from batchedStorage');
       
-      if (!user?.id) {
-        console.log('[ProfileBuilder] No user ID, skipping update');
-        return;
-      }
-      
-      // Read directly from batchedStorage for absolute freshest data
-      const userStorageKey = `personal_profile_v2_${user.id}`;
+      // Read directly from batchedStorage for absolute freshest data (a visitor's answers use their device-only copy)
+      const userStorageKey = personalProfileStorageKey(user?.id);
       const stored = batchedStorage.getItem(userStorageKey);
       
       if (stored) {

@@ -5,6 +5,7 @@ import { logEvent } from "@/utils/analytics";
 import { useTemporaryProfile } from "@/hooks/useTemporaryProfile";
 import { useToast } from "@/hooks/use-toast";
 import { broadcastAuthSuccess } from "@/utils/authChannel";
+import { hasCompleteGuestProfile } from "@/lib/guestProfile";
 
 const AuthCallback = () => {
   const { transferToUserAccount } = useTemporaryProfile();
@@ -36,7 +37,7 @@ const AuthCallback = () => {
             // Get redirect destination from URL
             const hash = window.location.hash.substring(1);
             const hashParams = new URLSearchParams(hash);
-            const redirectPath = hashParams.get('redirect') || '/profile';
+            const redirectPath = hasCompleteGuestProfile() ? '/coach' : hashParams.get('redirect') || '/profile';
             
             navigate(redirectPath, { replace: true });
             return;
@@ -151,7 +152,9 @@ const AuthCallback = () => {
         const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
         const isNewUser = userCreatedAt && userCreatedAt > fiveMinutesAgo;
         
-        const finalRedirect = isNewUser ? '/profile' : redirectPath;
+        // Someone who built their profile before signing up goes straight to Kai; their answers move in there.
+        const builtBeforeSignUp = hasCompleteGuestProfile();
+        const finalRedirect = builtBeforeSignUp ? '/coach' : isNewUser ? '/profile' : redirectPath;
         
         console.log('[AuthCallback] Redirecting:', { 
           isNewUser, 
@@ -163,7 +166,7 @@ const AuthCallback = () => {
         // Original tab flow - show success message and navigate
         toast({
           title: "Email confirmed!",
-          description: "Welcome to heartlines. Let's build your profile.",
+          description: builtBeforeSignUp ? "Welcome to heartlines. Your profile is saved and Kai's ready." : "Welcome to heartlines. Let's build your profile.",
         });
         
         // Redirect with a clean URL

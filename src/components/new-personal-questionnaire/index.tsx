@@ -4,6 +4,7 @@ import QuestionnaireLayout from "./components/QuestionnaireLayout";
 import { toast } from "@/hooks/use-toast";
 import { batchedStorage } from "@/utils/batchedStorage";
 import { useAuth } from "@/contexts/AuthContext";
+import { personalProfileStorageKey } from "@/lib/guestProfile";
 
 interface NewPersonalQuestionnaireProps {
   onComplete: (profileData: any) => void;
@@ -82,9 +83,10 @@ const NewPersonalQuestionnaire = ({ onComplete, onClose, isModal = false }: NewP
       let freshData;
       try {
         // CRITICAL: Use user-specific localStorage key
-        const userStorageKey = user?.id ? `personal_profile_v2_${user.id}` : 'personal_profile_v2';
+        const userStorageKey = personalProfileStorageKey(user?.id);
         console.log('[Questionnaire] Reading from user-specific key:', userStorageKey);
-        const stored = localStorage.getItem(userStorageKey);
+        // batchedStorage also returns answers that are still waiting to be written
+        const stored = batchedStorage.getItem(userStorageKey);
         if (!stored) {
           console.error('[Questionnaire] ERROR: No data in localStorage!');
           toast({

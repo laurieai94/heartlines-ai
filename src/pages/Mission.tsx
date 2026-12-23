@@ -91,7 +91,7 @@ const Mission = () => {
             <h2 id="invitation-title" className="mission-section-title font-serif">more connection.<br /><span className="italic">in real life.</span></h2>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-8">
               <Button asChild size="lg" className="mission-primary-action rounded-full">
-                <Link to="/signup">get started <ArrowUpRight aria-hidden="true" /></Link>
+                <Link to="/profile">get started <ArrowUpRight aria-hidden="true" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="mission-secondary-action rounded-full">
                 <Link to="/contact">partner with us <ArrowUpRight aria-hidden="true" /></Link>

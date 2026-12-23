@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { requestSignUpPrompt } from '@/lib/guestProfile';
 import { usePartnerProfiles, PartnerProfile } from '@/hooks/usePartnerProfiles';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -53,8 +55,14 @@ const PartnerProfileManager = ({ onEditProfile, onUpgrade }: PartnerProfileManag
   } = usePartnerProfiles();
 
   const [isCreating, setIsCreating] = useState(false);
+  const { user } = useAuth();
 
   const handleCreateProfile = async () => {
+    // Partner profiles are saved to an account, so a visitor is invited to sign up first.
+    if (!user) {
+      requestSignUpPrompt('partner');
+      return;
+    }
     if (!limits.canAdd) {
       onUpgrade();
       return;

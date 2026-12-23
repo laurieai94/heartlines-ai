@@ -8,6 +8,7 @@ import { getTotalRequiredFieldsCount, getCompletedRequiredFieldsCount } from "@/
 import { getTotalPartnerRequiredFieldsCount, getCompletedPartnerRequiredFieldsCount, isPartnerProfileComplete } from "@/components/new-partner-profile/utils/partnerRequirements";
 import type { ProfileData } from "@/components/new-personal-questionnaire/types";
 import { batchedStorage } from "@/utils/batchedStorage";
+import { personalProfileStorageKey } from "@/lib/guestProfile";
 
 export type AccessLevel = 'preview' | 'profile-required' | 'signup-required' | 'full-access';
 
@@ -110,11 +111,9 @@ export const useProgressiveAccess = () => {
     // CRITICAL FIX: Read directly from localStorage for freshest data
     let profileData: ProfileData;
     try {
-      if (!user?.id) {
-        console.log('[ProgressiveAccess] No user ID, using hook data');
-        profileData = personalStorage.profileData as ProfileData;
-      } else {
-        const userStorageKey = `personal_profile_v2_${user.id}`;
+      {
+        // Members read their own saved answers; visitors read the answers kept on this device.
+        const userStorageKey = personalProfileStorageKey(user?.id);
         console.log('[ProgressiveAccess] Reading from batchedStorage key:', userStorageKey);
         const stored = batchedStorage.getItem(userStorageKey);
         if (stored) {
@@ -267,10 +266,15 @@ export const useProgressiveAccess = () => {
     return true;
   }, [accessLevel]);
 
-  const closeSignUpModal = () => {
+  const closeSignUpModal = useCallback(() => {
+    // The reason stays set so the pop-up keeps its wording while it fades out.
     setShowSignUpModal(false);
-    setBlockingAction('');
-  };
+  }, []);
+
+  const openSignUpModal = useCallback((action: string = 'chat') => {
+    setBlockingAction(action);
+    setShowSignUpModal(true);
+  }, []);
 
   const openUpgradeModal = useCallback((reason: 'limit-reached' | 'near-limit' | 'upgrade' = 'upgrade') => {
     setUpgradeReason(reason);
@@ -312,6 +316,8 @@ export const useProgressiveAccess = () => {
     blockingAction,
     checkInteractionPermission,
     closeSignUpModal,
+    openSignUpModal,
+    profileReady: personalStorage.isReady,
     hasPersonalProfileForChat,
     missingFieldsForChat,
     incompleteSections,

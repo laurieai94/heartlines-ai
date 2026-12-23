@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { useTemporaryProfile } from './useTemporaryProfile';
 import { toast } from 'sonner';
 import { usePartnerProfiles } from './usePartnerProfiles';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface ModalStates {
   setActiveTab: (tab: string) => void;
@@ -20,6 +21,7 @@ interface ModalStates {
 export const useDashboardModalHandlers = (modalStates: ModalStates) => {
   const { temporaryProfiles, temporaryDemographics, updateTemporaryProfile } = useTemporaryProfile();
   const { switchProfile } = usePartnerProfiles();
+  const { user } = useAuth();
   
   // Track the target partner profile ID to open
   const [targetPartnerProfileId, setTargetPartnerProfileId] = useState<string | null>(null);
@@ -154,8 +156,8 @@ export const useDashboardModalHandlers = (modalStates: ModalStates) => {
       your: mergedData
     };
     
-    console.log('Saving complete questionnaire data:', { newProfiles, newDemographics });
-    updateTemporaryProfile(newProfiles, newDemographics);
+    // A visitor's answers stay in their own device-only copy until sign-up; they never enter the shared temporary store.
+    if (user) updateTemporaryProfile(newProfiles, newDemographics);
     
     // STEP 4: SIGNIFICANTLY DELAY cache clear and events to allow modal to fully unmount
     setTimeout(() => {
@@ -198,7 +200,8 @@ export const useDashboardModalHandlers = (modalStates: ModalStates) => {
     // Focus chat input after brief delay for DOM updates
     setTimeout(() => {
       const chatInput = document.querySelector('textarea[placeholder]') as HTMLTextAreaElement;
-      if (chatInput) {
+      // A visitor meets the sign-up pop-up here, so the message box is left alone.
+      if (chatInput && user) {
         chatInput.focus();
       }
       console.log('[Complete] Completion flow finished');

@@ -73,7 +73,7 @@ const HowItWorksSwipe = () => {
 
   const handleGetStartedClick = () => {
     trackAuthFlow.signUpStarted();
-    navigate('/signup');
+    navigate('/profile');
   };
 
   React.useEffect(() => {

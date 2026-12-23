@@ -7,14 +7,16 @@ import DashboardModals from "@/components/dashboard/DashboardModals";
 import AuthGuard from "@/components/auth/AuthGuard";
 import { useDashboardModals } from "@/hooks/useDashboardModals";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import PremiumBackground from "@/components/brand/PremiumBackground";
 import { useCheckoutSuccess } from "@/hooks/useCheckoutSuccess";
+import { SIGNUP_PROMPT_EVENT, hasAnyRequiredAnswer, hasCompleteGuestProfile, readGuestProfile } from "@/lib/guestProfile";
 // Performance optimization removed
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const isGuest = !user && !authLoading;
   const [searchParams] = useSearchParams();
   // Handle checkout success with shared hook
   useCheckoutSuccess();
@@ -33,6 +35,8 @@ const Dashboard = () => {
     setShowWelcomeDialog,
     blockingAction,
     closeSignUpModal,
+    openSignUpModal,
+    profileReady,
     closeSignInModal,
     openSignInModal,
     closeWelcomeDialog,
@@ -69,6 +73,47 @@ const Dashboard = () => {
     }
   }, [accessLevel, user]);
 
+  // VISITORS: build the profile first, then meet the sign-up pop-up on the chat screen.
+  // The pop-up opens once per arrival, so closing it to look around does not bring it straight back.
+  const chatPromptShownRef = useRef(false);
+  useEffect(() => {
+    if (activeTab !== 'insights') {
+      chatPromptShownRef.current = false;
+      return;
+    }
+    if (!isGuest || !profileReady) return;
+    if (!hasCompleteGuestProfile()) {
+      setActiveTab('profile');
+      return;
+    }
+    if (chatPromptShownRef.current) return;
+    chatPromptShownRef.current = true;
+    openSignUpModal('chat');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isGuest, profileReady, activeTab, openSignUpModal]);
+
+  // A visitor with no answers yet gets the same "heartlines calling" invitation members get, once per visit.
+  useEffect(() => {
+    if (!isGuest || !profileReady || activeTab !== 'profile') return;
+    if (sessionStorage.getItem('guest_welcome_shown') || hasAnyRequiredAnswer(readGuestProfile())) return;
+    sessionStorage.setItem('guest_welcome_shown', 'true');
+    setShowWelcomeDialog(true);
+  }, [isGuest, profileReady, activeTab, setShowWelcomeDialog]);
+
+  // Anything a visitor cannot do yet asks for the sign-up pop-up; it closes once they are signed in.
+  useEffect(() => {
+    if (user) {
+      closeSignUpModal();
+      return;
+    }
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      openSignUpModal((event as CustomEvent).detail?.action || 'chat');
+    };
+    window.addEventListener(SIGNUP_PROMPT_EVENT, onPrompt);
+    return () => window.removeEventListener(SIGNUP_PROMPT_EVENT, onPrompt);
+  }, [user, openSignUpModal, closeSignUpModal]);
+
   // ROBUST MULTI-LAYER WELCOME DIALOG DETECTION
   useEffect(() => {
     if (!user) return;
@@ -102,6 +147,17 @@ const Dashboard = () => {
       userCreatedAt: userCreatedAt?.toISOString()
     });
     
+    // The invitation asks for the five profile questions; someone who answered them before signing up skips it.
+    const builtBeforeSignUp = hasCompleteGuestProfile() || !!localStorage.getItem(`guest_profile_claimed_${user.id}`);
+    if (shouldShowWelcome && builtBeforeSignUp) {
+      sessionStorage.removeItem(firstTimeVerificationKey);
+      sessionStorage.removeItem('email_just_verified');
+      sessionStorage.removeItem('verification_timestamp');
+      localStorage.removeItem(`pending_welcome_${user.id}`);
+      localStorage.setItem(userWelcomeShownKey, 'true');
+      return;
+    }
+
     if (shouldShowWelcome) {
       // Clear ALL flags (sessionStorage + localStorage)
       sessionStorage.removeItem(firstTimeVerificationKey);
@@ -121,6 +177,9 @@ const Dashboard = () => {
     }
   }, [user, setShowWelcomeDialog]);
 
+  // The chat stays sharp behind the sign-up pop-up so a visitor can see where they are about to talk to Kai.
+  const chatSignUpOpen = shouldShowSignUpModal && blockingAction === 'chat' && activeTab === 'insights';
+
   const handleSignInClick = () => {
     openSignInModal();
   };
@@ -135,12 +194,12 @@ const Dashboard = () => {
   };
 
   return (
-    <AuthGuard>
+    <AuthGuard allowGuests={activeTab === 'profile' || activeTab === 'insights'}>
       <NavigationProvider goToProfile={handleGoToProfile} goToCoach={handleGoToCoach} goToPartner={goToPartner}>
         <MobileHeaderVisibilityProvider>
           <div className={`h-[100dvh] ${activeTab === 'insights' ? 'chat-page' : ''}`}>
             {/* Main Dashboard Content - This gets blurred when modals are open */}
-            <div className={`h-full flex flex-col relative ${isAnyModalOpen ? 'blur-sm md:blur-sm' : ''} transition-all duration-300`}>
+            <div className={`h-full flex flex-col relative ${isAnyModalOpen && !chatSignUpOpen ? 'blur-sm md:blur-sm' : ''} transition-all duration-300`}>
           {activeTab !== 'profile' && (
             <PremiumBackground className={activeTab === 'insights' ? 'md:block hidden' : ''} />
           )}

@@ -53,10 +53,13 @@ const SignUpModal = ({
       return () => clearTimeout(timer);
     }
   }, [resendCooldown]);
+  // Reaching the chat with a finished profile is the moment sign-up is offered.
+  const fromChat = blockingAction === 'chat';
+  const afterSignUpPath = fromChat ? '/coach' : '/profile';
   const getActionMessage = () => {
     switch (blockingAction) {
       case 'chat':
-        return "kai's ready when you are. let's create your free account to start coaching with your personalized insights.";
+        return "create your free account to save your profile and start chatting.";
       case 'practice':
         return "ready to practice real conversations? create your free account to unlock conversation simulations.";
       case 'actions':
@@ -81,11 +84,21 @@ const SignUpModal = ({
     try {
       let result;
       if (isSignUp) {
+        // The waitlist takes over sign-up whenever it is on.
+        const { data: capacity } = await supabase.rpc('get_public_waitlist_status').maybeSingle();
+        if ((capacity as any)?.waitlist_active) {
+          window.location.href = '/signup';
+          return;
+        }
         result = await signUp(email, password, name);
       } else {
         result = await signIn(email, password);
       }
       if (result.error) {
+        if (/WAITLIST_ACTIVE|SIGNUP_CAP_REACHED/.test(result.error.message || '') || result.error.name === 'SignupCapReached') {
+          window.location.href = '/signup';
+          return;
+        }
         toast.error(result.error.message);
       } else {
         if (isSignUp) {
@@ -95,7 +108,7 @@ const SignUpModal = ({
             // User is signed in immediately, transfer data and redirect
             await transferToUserAccount();
             onClose();
-            window.location.href = '/profile';
+            window.location.href = afterSignUpPath;
           } else {
             // No session, show verification state
             setShowVerificationState(true);
@@ -155,7 +168,11 @@ const SignUpModal = ({
     }
   };
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] max-w-[92vw] p-0 bg-transparent border-0 shadow-none mx-auto">
+      {/* Only the card shows: the panel behind it is clear, and over the chat the backdrop stays light so Kai's screen is visible. */}
+      <DialogContent
+        overlayClassName={fromChat ? "bg-burgundy-900/50" : undefined}
+        className="sm:max-w-[400px] max-w-[92vw] h-fit p-0 !bg-transparent ![background-image:none] !backdrop-filter-none !border-0 shadow-none mx-auto"
+      >
         <div className="relative min-h-[500px] flex items-center justify-center">
           {/* Softened background orbs with site colors */}
           <div className="absolute inset-0 overflow-hidden rounded-3xl">
@@ -168,14 +185,14 @@ const SignUpModal = ({
           
           {/* Questionnaire modal card */}
           <div className="questionnaire-modal-card overflow-hidden">
-            <div className="relative p-8 space-y-6">
+            <div className="relative p-8 pt-12 space-y-6">
               {/* Header */}
               <div className="text-center space-y-2">
                 <div className="flex flex-col items-center justify-center">
                   <h2 className="text-2xl font-semibold questionnaire-text">
                     {showVerificationState ? "Check Your Email" 
                      : showForgotPassword ? (resetEmailSent ? "Check Your Email" : "Reset Password")
-                     : isSignUp ? "Create Your Profile" : "Welcome back"}
+                     : isSignUp ? (fromChat ? "kai's ready when you are" : "Create Your Profile") : "Welcome back"}
                   </h2>
                 </div>
                 <p className="questionnaire-text-muted text-sm">
@@ -184,7 +201,7 @@ const SignUpModal = ({
                     : showForgotPassword
                     ? (resetEmailSent ? "We've sent a password reset link to your email." : "Enter your email to receive a password reset link.")
                      : isSignUp 
-                     ? "join thousands improving their relationships with personalized ai coaching."
+                     ? blockingAction ? getActionMessage() : "join thousands improving their relationships with personalized ai coaching."
                      : "pick up right where you left off with kai."}
                 </p>
               </div>

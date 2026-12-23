@@ -4,13 +4,22 @@ import { useAuth } from '@/contexts/AuthContext';
 import SplashScreen from '@/components/layout/SplashScreen';
 import LoadingState from '@/components/loading/LoadingState';
 import { Button } from '@/components/ui/button';
+import { useWaitlistStatus } from '@/hooks/useWaitlistStatus';
 
 interface AuthGuardProps {
   children: ReactNode;
   fallbackPath?: string;
+  /** Visitors may open this page before signing up, unless the waitlist is on. */
+  allowGuests?: boolean;
 }
 
-const AuthGuard = ({ children, fallbackPath = '/signin' }: AuthGuardProps) => {
+const GuestAccess = ({ children }: { children: ReactNode }) => {
+  const { waitlistActive, loading } = useWaitlistStatus();
+  if (!loading && waitlistActive) return <Navigate to="/signup" replace />;
+  return <>{children}</>;
+};
+
+const AuthGuard = ({ children, fallbackPath = '/signin', allowGuests = false }: AuthGuardProps) => {
   const { user, loading } = useAuth();
   const [showTimeout, setShowTimeout] = useState(false);
   const [progressMessage, setProgressMessage] = useState('');
@@ -81,6 +90,7 @@ const AuthGuard = ({ children, fallbackPath = '/signin' }: AuthGuardProps) => {
 
   // Redirect to auth if not authenticated
   if (!user) {
+    if (allowGuests) return <GuestAccess>{children}</GuestAccess>;
     return <Navigate to={fallbackPath} replace />;
   }
 

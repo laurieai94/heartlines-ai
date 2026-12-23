@@ -6,11 +6,14 @@ import { usePerformanceSafeguards } from './usePerformanceSafeguards';
 import { safeLog } from '@/utils/safeLogging';
 import { batchedStorage } from '@/utils/batchedStorage';
 import { profileCompletionCache, validationCache } from '@/utils/calculationCache';
+import { GUEST_PROFILE_KEY, clearGuestProfile, guestAnswers, readGuestProfile, shouldAdoptGuestProfile } from '@/lib/guestProfile';
 
 // Global instance tracking to prevent conflicts
 const HOOK_INSTANCES = new Map<string, number>();
 const DB_CACHE = new Map<string, { data: any; timestamp: number; ttl: number }>();
 const CACHE_TTL = 30 * 1000; // 30 seconds
+// One move of a visitor's answers into an account at a time, shared by every copy of this hook on the page.
+let guestClaimInFlight: Promise<void> | null = null;
 
 export type ProfileType = 'personal' | 'partner';
 
@@ -265,7 +268,8 @@ export const useProfileStoreV2 = (profileType: ProfileType, partnerProfileId?: s
     // CRITICAL: If no user is authenticated, return default profile
     // This prevents loading another user's data before authentication completes
     if (!user) {
-      return defaultProfile;
+      // A visitor's own personal answers live under one device-only key until they sign up.
+      return profileType === 'personal' ? { ...defaultProfile, ...(readGuestProfile() ?? {}) } : defaultProfile;
     }
     
     // Get user-specific storage key (partner-profile-aware)
@@ -386,14 +390,14 @@ export const useProfileStoreV2 = (profileType: ProfileType, partnerProfileId?: s
 
   // Save to localStorage (immediate) + broadcast in-tab update
   const saveToStorage = useCallback((data: PersonalProfileV2 | PartnerProfileV2) => {
-      // Don't save if no user is authenticated
-      if (!user) {
+      // Without an account only the visitor's personal answers are kept, on this device
+      if (!user && profileType !== 'personal') {
         return;
       }
       
       try {
         // Get user-specific storage key (partner-profile-aware)
-        const baseKey = getUserStorageKey(config.storageKey, user.id);
+        const baseKey = user ? getUserStorageKey(config.storageKey, user.id) : GUEST_PROFILE_KEY;
         const userStorageKey = profileType === 'partner' && partnerProfileId 
           ? `${baseKey}_${partnerProfileId}` 
           : baseKey;
@@ -648,10 +652,35 @@ export const useProfileStoreV2 = (profileType: ProfileType, partnerProfileId?: s
       try {
         // CRITICAL: Only load data if user is authenticated
         if (!user) {
-          setProfile(defaultProfile);
+          setProfile(loadFromStorage());
           setIsReady(true);
           setIsLoading(false);
           return;
+        }
+
+        // Answers given before sign-up move into this account once, and only when it has none of its own.
+        if (profileType === 'personal' && readGuestProfile()) {
+          guestClaimInFlight ??= (async () => {
+            const guest = readGuestProfile();
+            if (!guest) return;
+            const { data: row, error: rowError } = await supabase
+              .from('user_profiles')
+              .select('profile_data, demographics_data')
+              .eq('user_id', user.id)
+              .eq('profile_type', config.dbType)
+              .maybeSingle();
+            // A failed read leaves the visitor's answers in place for the next attempt.
+            if (rowError) return;
+            const account = { ...((row?.demographics_data as any) || {}), ...((row?.profile_data as any) || {}) };
+            if (shouldAdoptGuestProfile(guest, account)) {
+              saveToStorage({ ...defaultProfile, ...guest } as PersonalProfileV2);
+              await syncToDatabase(guestAnswers(guest));
+              DB_CACHE.delete(`${user.id}-${config.dbType}`);
+              try { localStorage.setItem(`guest_profile_claimed_${user.id}`, 'true'); } catch { /* storage unavailable */ }
+            }
+            clearGuestProfile();
+          })().finally(() => { guestClaimInFlight = null; });
+          await guestClaimInFlight;
         }
         
         // For partner profiles, require a valid partnerProfileId to proceed
@@ -902,7 +931,7 @@ export const useProfileStoreV2 = (profileType: ProfileType, partnerProfileId?: s
     return () => {
       clearTimeout(safetyTimeout);
     };
-  }, [user, loadFromStorage, loadFromDatabase, saveToStorage, defaultProfile, profileType, isReady, partnerProfileId, isVirginProfile, config.storageKey, config.dbType]);
+  }, [user, loadFromStorage, loadFromDatabase, saveToStorage, syncToDatabase, defaultProfile, profileType, isReady, partnerProfileId, isVirginProfile, config.storageKey, config.dbType]);
 
   // Listen for in-tab and cross-tab profile updates to keep instances in sync
   useEffect(() => {
@@ -1071,6 +1100,8 @@ export const useProfileStoreV2 = (profileType: ProfileType, partnerProfileId?: s
       
       if (targetType === 'all' || targetType === profileType) {
         if (!user) return;
+        // Answers given before sign-up are still moving into this account; reloading now would blank them.
+        if (profileType === 'personal' && readGuestProfile()) return;
         
         try {
           setIsSyncing(true);

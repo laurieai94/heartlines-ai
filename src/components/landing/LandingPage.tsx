@@ -47,7 +47,7 @@ const LandingPage = ({
     if (user) {
       navigate('/coach');
     } else {
-      navigate('/signup');
+      navigate('/profile');
     }
   };
   const [currentProfile, setCurrentProfile] = useState(0);
@@ -798,7 +798,7 @@ const LandingPage = ({
           </div>
 
           <div className="difference-action">
-            <Link to="/signup" className="difference-cta"><Heart size={18} aria-hidden="true" />find clarity, not chaos<span aria-hidden="true">↗</span></Link>
+            <Link to="/profile" className="difference-cta"><Heart size={18} aria-hidden="true" />find clarity, not chaos<span aria-hidden="true">↗</span></Link>
           </div>
         </div>
       </section>

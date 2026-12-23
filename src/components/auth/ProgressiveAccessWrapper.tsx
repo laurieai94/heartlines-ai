@@ -4,6 +4,7 @@ import { useProgressiveAccess } from "@/hooks/useProgressiveAccess";
 import { useNavigation } from "@/contexts/NavigationContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { requestSignUpPrompt } from "@/lib/guestProfile";
 import { BRAND } from "@/branding";
 import { Button } from "@/components/ui/button";
 
@@ -42,7 +43,7 @@ const ProgressiveAccessWrapper = ({
       e.preventDefault();
       e.stopPropagation();
 
-      if (accessLevel === 'signup-required') {
+      if (accessLevel === 'signup-required' && !requestSignUpPrompt(action)) {
         toast.info("Sign in to access all features");
       }
     }

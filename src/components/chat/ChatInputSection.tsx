@@ -8,6 +8,7 @@ import { ChatMessage } from '@/types/AIInsights';
 import { useProgressiveAccess } from '@/hooks/useProgressiveAccess';
 import { useNavigation } from '@/contexts/NavigationContext';
 import SignUpModal from '@/components/landing/SignUpModal';
+import { requestSignUpPrompt } from '@/lib/guestProfile';
 import { useAuth } from '@/contexts/AuthContext';
 import { logEvent } from '@/utils/analytics';
 import { useOptimizedSubscription } from '@/hooks/useOptimizedSubscription';
@@ -129,6 +130,8 @@ export const ChatInputSection = ({
 
   const openAuthModalFromChat = () => {
     localStorage.setItem('focusChatInputAfterAuth', '1');
+    // The page's own sign-up pop-up is used when there is one, so two never stack.
+    if (requestSignUpPrompt('chat')) return;
     setAuthOpen(true);
     logEvent('auth_modal_opened', { source: 'chat_input' });
   };

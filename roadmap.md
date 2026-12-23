@@ -1,3 +1,9 @@
+# Profile before sign-up — 23 December 2026
+- [x] Homepage and mission buttons open the profile; visitors answer the five questions without an account.
+- [x] Finishing the profile opens the chat with the sign-up pop-up over it; waitlist still takes over when on.
+- [x] Answers move into a new account once and never replace an existing member's answers; six rule tests and browser checks pass (sign-up and account steps simulated).
+- [ ] Owner checks one real sign-up end to end (build profile as a visitor, create account, open the email link on the same phone, land in chat with answers kept): a real account and inbox cannot be used from here.
+
 # Current work
 - [x] Add isolated HeartlinesProductShot using actual chat components; other templates and live chat untouched.
 - [x] Add product-demo editing, duplication, full-size preview and safe PNG export in the existing studio.
