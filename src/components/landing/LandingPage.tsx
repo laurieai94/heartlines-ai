@@ -763,8 +763,10 @@ const LandingPage = ({
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
           <ScrollReveal focus>
             <div className="difference-heading">
-              <span className="difference-eyebrow"></span>
-              <h2 id="difference-title" className="font-brand">why we're different</h2>
+              <h2 id="difference-title" className="text-5xl md:text-6xl lg:text-7xl 2xl:text-8xl font-brand mb-4 bg-gradient-to-r from-pink-100 via-orange-200 to-pink-100 bg-clip-text text-transparent tracking-wider animate-text-shimmer" style={{
+                textShadow: '0 2px 10px rgba(236, 72, 153, 0.4), 0 4px 16px rgba(251, 146, 60, 0.3)',
+                backgroundSize: '200% auto'
+              }}>why we're different</h2>
               <p>for the moments that actually test you.</p>
             </div>
           </ScrollReveal>
@@ -798,7 +800,19 @@ const LandingPage = ({
           </div>
 
           <div className="difference-action">
-            <Link to="/profile" className="difference-cta"><Heart size={18} aria-hidden="true" />find clarity, not chaos<span aria-hidden="true">↗</span></Link>
+            <div className="relative group inline-block">
+              <div className="absolute -inset-1 bg-gradient-to-r from-coral-400 via-pink-500 to-coral-500 rounded-full opacity-90 blur-xl group-hover:opacity-100 transition-opacity duration-300 animate-soft-pulse-glow" />
+              <Button asChild className="relative bg-gradient-to-r from-coral-400 to-pink-500 hover:from-coral-300 hover:to-pink-400 text-white px-8 md:px-10 py-4 md:py-5 rounded-full shadow-2xl hover:shadow-coral-500/50 transition-all duration-300 transform hover:scale-105 border-2 border-white/40 backdrop-blur-sm overflow-hidden font-light text-lg md:text-xl" style={{
+                boxShadow: '0 0 60px rgba(255, 107, 157, 0.5), 0 8px 32px rgba(255, 107, 157, 0.6), 0 4px 16px rgba(255, 138, 80, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5)'
+              }}>
+                <Link to="/profile" data-testid="difference-cta">
+                  <span className="relative z-10 flex items-center gap-2">
+                    <Heart className="w-5 h-5 md:w-6 md:h-6" aria-hidden="true" />
+                    find clarity, not chaos
+                  </span>
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
