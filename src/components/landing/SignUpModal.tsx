@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Eye, EyeOff, User, Clock, ArrowRight } from "lucide-react";
+import { Mail, Eye, EyeOff, ArrowLeft, CheckCircle, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { BRAND } from "@/branding";
 import { useTemporaryProfile } from "@/hooks/useTemporaryProfile";
@@ -167,248 +167,215 @@ const SignUpModal = ({
       setLoading(false);
     }
   };
+  const emailValid = email.includes('@');
+  const passwordValid = isSignUp ? validatePasswordPolicy(password).isValid : password.length >= 6;
+  const heading = showVerificationState ? "check your email!"
+    : showForgotPassword ? (resetEmailSent ? "check your email" : "reset password")
+    : isSignUp ? (fromChat ? "kai's ready when you are" : "create your profile") : "welcome back";
+  const subheading = showVerificationState
+    ? "we've sent you a verification link. click it to activate your account."
+    : showForgotPassword
+    ? (resetEmailSent ? "we've sent a password reset link to your email." : "enter your email and we'll send you a reset link.")
+    : isSignUp
+    ? blockingAction ? getActionMessage() : "join thousands improving their relationships with personalized ai coaching."
+    : "pick up right where you left off with kai.";
+  const linkClass = "text-coral-400 hover:text-coral-300 underline";
   return <Dialog open={isOpen} onOpenChange={onClose}>
-      {/* Only the card shows: the panel behind it is clear, and over the chat the backdrop stays light so Kai's screen is visible. */}
+      {/* Same card, fields and button as the sign-up page. Only the card shows, and over the chat the backdrop stays light so Kai's screen is visible. */}
       <DialogContent
         overlayClassName={fromChat ? "bg-burgundy-900/50" : undefined}
-        className="sm:max-w-[400px] max-w-[92vw] h-fit p-0 !bg-transparent ![background-image:none] !backdrop-filter-none !border-0 shadow-none mx-auto"
+        className="sm:max-w-[400px] max-w-[92vw] h-fit p-0 gap-0 !bg-transparent ![background-image:none] !backdrop-filter-none !border-0 shadow-none mx-auto [&>button]:hidden"
       >
-        <div className="relative min-h-[500px] flex items-center justify-center">
-          {/* Softened background orbs with site colors */}
-          <div className="absolute inset-0 overflow-hidden rounded-3xl">
-            <div className="absolute -top-10 -left-10 w-32 h-32 bg-gradient-to-br from-coral-500/10 to-peach-500/8 rounded-full blur-3xl animate-float"></div>
-            <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-gradient-to-br from-burgundy-500/12 to-coral-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-28 h-28 bg-gradient-to-br from-peach-400/8 to-coral-400/6 rounded-full blur-2xl animate-float" style={{ animationDelay: '4s' }}></div>
-            <div className="absolute -top-5 -right-8 w-24 h-24 bg-gradient-to-br from-coral-600/8 to-burgundy-600/6 rounded-full blur-2xl animate-float" style={{ animationDelay: '1s' }}></div>
-            <div className="absolute -bottom-5 -left-8 w-36 h-36 bg-gradient-to-br from-burgundy-500/6 to-coral-500/4 rounded-full blur-3xl animate-float" style={{ animationDelay: '3s' }}></div>
-          </div>
-          
-          {/* Questionnaire modal card */}
-          <div className="questionnaire-modal-card overflow-hidden">
-            <div className="relative p-8 pt-12 space-y-6">
-              {/* Header */}
-              <div className="text-center space-y-2">
-                <div className="flex flex-col items-center justify-center">
-                  <h2 className="text-2xl font-semibold questionnaire-text">
-                    {showVerificationState ? "Check Your Email" 
-                     : showForgotPassword ? (resetEmailSent ? "Check Your Email" : "Reset Password")
-                     : isSignUp ? (fromChat ? "kai's ready when you are" : "Create Your Profile") : "Welcome back"}
-                  </h2>
-                </div>
-                <p className="questionnaire-text-muted text-sm">
-                  {showVerificationState 
-                    ? "We've sent a verification link to your email. Click the link to activate your account."
-                    : showForgotPassword
-                    ? (resetEmailSent ? "We've sent a password reset link to your email." : "Enter your email to receive a password reset link.")
-                     : isSignUp 
-                     ? blockingAction ? getActionMessage() : "join thousands improving their relationships with personalized ai coaching."
-                     : "pick up right where you left off with kai."}
+        <div className="relative rounded-[20px] bg-burgundy-800 shadow-2xl shadow-black/40">
+          <div className="questionnaire-card p-5 sm:p-6">
+            <div className="text-center pt-5 mb-4">
+              <DialogTitle className="text-2xl font-bold leading-tight tracking-normal text-white mb-2">
+                {heading}
+              </DialogTitle>
+              <DialogDescription className="text-white/70 text-sm">
+                {subheading}
+              </DialogDescription>
+            </div>
+
+            {showVerificationState ? (
+              <div className="text-center space-y-3">
+                <CheckCircle className="w-10 h-10 text-green-400 mx-auto" />
+                <p className="text-white/70 text-xs">
+                  didn't get it? check your spam folder or ask for a new one.
                 </p>
+                <Button
+                  onClick={handleResendVerification}
+                  disabled={resendCooldown > 0 || resendLoading}
+                  variant="ghost"
+                  className="w-full bg-white/5 hover:bg-white/10 text-white border border-white/20 hover:border-white/30 backdrop-blur-sm rounded-full transition-all duration-300"
+                >
+                  <Mail className="w-4 h-4 mr-2" />
+                  {resendLoading ? 'sending...' : resendCooldown > 0 ? `resend in ${resendCooldown}s` : 'resend email'}
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowVerificationState(false);
+                    setIsSignUp(false);
+                  }}
+                  className={`text-xs ${linkClass}`}
+                >
+                  back to sign in
+                </button>
               </div>
-
-              {/* Verification State, Forgot Password, or Email Form */}
-              {showVerificationState ? (
-                <div className="space-y-4">
-                  <div className="text-center space-y-4">
-                    <p className="text-sm questionnaire-text-muted">
-                      Didn't receive the email? Check your spam folder or request a new one.
-                    </p>
-
-                    <button
-                      onClick={handleResendVerification}
-                      disabled={resendCooldown > 0 || resendLoading}
-                      className="questionnaire-button-secondary w-full"
-                    >
-                      {resendLoading ? (
-                        "Sending..."
-                      ) : resendCooldown > 0 ? (
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4" />
-                          Resend in {resendCooldown}s
-                        </div>
-                      ) : (
-                        "Resend verification email"
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setShowVerificationState(false);
-                        setIsSignUp(false);
-                      }}
-                      className="text-sm questionnaire-text-muted hover:questionnaire-text transition-colors"
-                    >
-                      Back to sign in
-                    </button>
-                  </div>
-                </div>
-              ) : showForgotPassword ? (
-                <div className="space-y-4">
-                  {resetEmailSent ? (
-                    <div className="text-center space-y-4">
-                      <p className="text-sm questionnaire-text-muted">
-                        Check your email and follow the link to reset your password.
-                      </p>
-                      <button
-                        onClick={() => {
-                          setShowForgotPassword(false);
-                          setResetEmailSent(false);
-                          setIsSignUp(false);
-                        }}
-                        className="text-sm questionnaire-text-muted hover:questionnaire-text transition-colors"
-                      >
-                        Back to sign in
-                      </button>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleResetPassword} className="space-y-4">
-                      <div className="space-y-1">
-                        <label htmlFor="reset-email" className="sr-only">Drop your email</label>
-                        <input
-                          id="reset-email"
-                          name="email"
-                          type="email"
-                          autoComplete="email"
-                          inputMode="email"
-                          value={email}
-                          onChange={e => setEmail(e.target.value)}
-                          className="questionnaire-input"
-                          placeholder="Drop your email"
-                          required
-                        />
-                      </div>
-
-                      <button
-                        type="submit"
-                        disabled={loading}
-                        className="questionnaire-button-primary w-full"
-                      >
-                        {loading ? "Sending..." : "Send Reset Link"}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowForgotPassword(false)}
-                        className="w-full text-sm questionnaire-text-muted hover:questionnaire-text transition-colors"
-                      >
-                        Back to sign in
-                      </button>
-                    </form>
-                  )}
+            ) : showForgotPassword ? (
+              resetEmailSent ? (
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowForgotPassword(false);
+                      setResetEmailSent(false);
+                      setIsSignUp(false);
+                    }}
+                    className={`text-xs ${linkClass}`}
+                  >
+                    back to sign in
+                  </button>
                 </div>
               ) : (
-                <form onSubmit={handleEmailAuth} className="space-y-4">
+                <form onSubmit={handleResetPassword} className="space-y-3">
+                  <div className="space-y-1">
+                    <Label htmlFor="reset-email" className="text-white text-sm">email</Label>
+                    <Input
+                      id="reset-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      placeholder="drop your email"
+                      required
+                    />
+                  </div>
+
+                  <Button type="submit" disabled={loading} className="w-full questionnaire-button-primary py-2 text-sm">
+                    {loading ? 'sending...' : 'send reset link'}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    onClick={() => setShowForgotPassword(false)}
+                    variant="ghost"
+                    className="w-full text-white/60 hover:text-white/80 hover:bg-white/5 text-sm"
+                  >
+                    <ArrowLeft className="h-4 w-4 mr-2" />
+                    back to sign in
+                  </Button>
+                </form>
+              )
+            ) : (
+              <>
+                <form onSubmit={handleEmailAuth} method="post" className="space-y-3" autoComplete="on">
                   {isSignUp && (
                     <div className="space-y-1">
-                      <label htmlFor="name" className="sr-only">What should we call you?</label>
-                      <input
+                      <Label htmlFor="name" className="text-white text-sm">name</Label>
+                      <Input
                         id="name"
                         name="name"
                         type="text"
                         autoComplete="name"
                         value={name}
                         onChange={e => setName(e.target.value)}
-                        className="questionnaire-input"
-                        placeholder="What should we call you?"
+                        placeholder="what should we call you?"
                         required
                       />
                     </div>
                   )}
 
                   <div className="space-y-1">
-                    <label htmlFor="email" className="sr-only">Drop your email</label>
-                    <input
-                      id="email"
-                      name={isSignUp ? "email" : "username"}
-                      type="email"
-                      autoComplete={isSignUp ? "email" : "username"}
-                      inputMode="email"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      className="questionnaire-input"
-                      placeholder="Drop your email"
-                      required
-                    />
+                    <Label htmlFor="email" className="text-white text-sm">email</Label>
+                    <div className="relative">
+                      <Input
+                        id="email"
+                        name={isSignUp ? "email" : "username"}
+                        type="email"
+                        autoComplete={isSignUp ? "email" : "username"}
+                        inputMode="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        placeholder="drop your email"
+                        className={emailValid ? 'pr-12' : ''}
+                        required
+                      />
+                      {emailValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-400" />}
+                    </div>
                   </div>
 
                   <div className="space-y-1">
+                    <Label htmlFor="password" className="text-white text-sm">password</Label>
                     <div className="space-y-2">
                       <div className="relative">
-                        <label htmlFor="password" className="sr-only">Password</label>
-                        <input
+                        <Input
                           id="password"
                           name={isSignUp ? "new-password" : "password"}
                           type={showPassword ? "text" : "password"}
                           autoComplete={isSignUp ? "new-password" : "current-password"}
                           value={password}
                           onChange={e => setPassword(e.target.value)}
-                          className="questionnaire-input pr-12"
-                          placeholder="Password"
+                          placeholder="keep it secret"
                           pattern={isSignUp ? "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$" : undefined}
                           title={isSignUp ? getPasswordPolicyText() : undefined}
+                          className={passwordValid ? 'pr-20' : 'pr-12'}
                           required
                         />
-                        <button
+                        <Button
                           type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 questionnaire-text-muted hover:questionnaire-text transition-colors"
+                          variant="ghost"
+                          size="sm"
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          onClick={() => setShowPassword(!showPassword)}
+                          className={`absolute ${passwordValid ? 'right-8' : 'right-0'} top-0 h-full px-3 text-white/60 hover:text-white hover:bg-transparent`}
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
+                        </Button>
+                        {passwordValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-400" />}
                       </div>
                       {isSignUp && (
-                        <p className="text-xs questionnaire-text-muted leading-tight">
+                        <p className="text-xs text-white/60 leading-tight">
                           {getPasswordPolicyText()}
                         </p>
                       )}
                     </div>
-
                     {!isSignUp && (
-                      <button
-                        type="button"
-                        onClick={() => setShowForgotPassword(true)}
-                        className="text-sm questionnaire-text-muted hover:questionnaire-text transition-colors"
-                      >
-                        Forgot Password?
-                      </button>
+                      <div className="text-left">
+                        <button type="button" onClick={() => setShowForgotPassword(true)} className={`text-xs ${linkClass}`}>
+                          locked out?
+                        </button>
+                      </div>
                     )}
                   </div>
 
-                  <div className="space-y-3 pt-2">
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="questionnaire-button-primary w-full flex items-center justify-center gap-2"
-                    >
-                      {loading ? (
-                        "Signing in..." 
-                      ) : isSignUp ? (
-                        "Create Account"
-                      ) : (
-                        <>
-                          Let's Go <ArrowRight className="h-4 w-4" />
-                        </>
-                      )}
-                    </button>
-                  </div>
+                  <Button type="submit" disabled={loading} className="w-full questionnaire-button-primary py-2 text-sm">
+                    {loading ? 'processing...' : isSignUp ? 'create account' : 'sign in'}
+                  </Button>
                 </form>
-              )}
 
-              {/* Toggle Sign In/Up */}
-              {!showVerificationState && !showForgotPassword && (
-                <div className="text-center pt-2">
-                  <button
-                    onClick={() => setIsSignUp(!isSignUp)}
-                    className="text-sm questionnaire-text-muted hover:questionnaire-text transition-colors"
-                  >
-                    {isSignUp ? "Already have an account? Sign in" : "New? Create your profile."}
-                  </button>
+                <div className="mt-4 text-center">
+                  <p className="text-white/70 text-xs">
+                    {isSignUp ? 'already have an account?' : 'need an account?'}
+                    {' '}
+                    <button type="button" onClick={() => setIsSignUp(!isSignUp)} className={`${linkClass} font-medium`}>
+                      {isSignUp ? 'sign in' : 'sign up'}
+                    </button>
+                  </p>
                 </div>
-              )}
-
-            </div>
+              </>
+            )}
           </div>
+
+          <DialogClose
+            aria-label="Close"
+            className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full text-white/60 hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+          >
+            <X className="h-4 w-4" />
+          </DialogClose>
         </div>
       </DialogContent>
     </Dialog>;
