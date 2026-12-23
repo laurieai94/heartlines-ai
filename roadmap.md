@@ -1,3 +1,8 @@
+# Google and email sign-up card
+- [x] Match the reference with Google and an email-first password step on the pop-up and sign-up page; existing verification, waitlist and profile carryover retained.
+- [x] Phone, owner viewport and desktop checks passed for email/password, sign-in, reset, close and the synthetic Google handoff; 44 app tests pass. Existing visitor-chat refresh warnings remain outside this request.
+- [ ] Owner completes Google authorization and verifies one email sign-up: real Google provider configuration and inbox access were not checked; Google handoff was intercepted, not completed.
+
 # Profile before sign-up — 23 December 2026
 - [x] Homepage and mission buttons open the profile; visitors answer the five questions without an account.
 - [x] Finishing the profile opens the chat with the sign-up pop-up over it; waitlist still takes over when on.

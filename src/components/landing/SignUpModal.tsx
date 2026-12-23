@@ -4,9 +4,9 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Eye, EyeOff, ArrowLeft, CheckCircle, X } from "lucide-react";
+import { Mail, Eye, EyeOff, ArrowLeft, CheckCircle, X, ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { BRAND } from "@/branding";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { useTemporaryProfile } from "@/hooks/useTemporaryProfile";
 import { toast } from "sonner";
 import { logEvent } from "@/utils/analytics";
@@ -24,7 +24,7 @@ const SignUpModal = ({
   initialMode = 'signUp'
 }: SignUpModalProps) => {
   const [isSignUp, setIsSignUp] = useState(initialMode === 'signUp');
-  const [name, setName] = useState("");
+  const [emailStepComplete, setEmailStepComplete] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -37,6 +37,7 @@ const SignUpModal = ({
   const {
     signUp,
     signIn,
+    signInWithGoogle,
     resendVerification,
     resetPassword
   } = useAuth();
@@ -71,6 +72,11 @@ const SignUpModal = ({
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!emailStepComplete) {
+      setEmail(email.trim());
+      setEmailStepComplete(true);
+      return;
+    }
     // Validate password policy for sign-up only
     if (isSignUp) {
       const passwordValidation = validatePasswordPolicy(password);
@@ -90,9 +96,9 @@ const SignUpModal = ({
           window.location.href = '/signup';
           return;
         }
-        result = await signUp(email, password, name);
+        result = await signUp(email.trim(), password);
       } else {
-        result = await signIn(email, password);
+        result = await signIn(email.trim(), password);
       }
       if (result.error) {
         if (/WAITLIST_ACTIVE|SIGNUP_CAP_REACHED/.test(result.error.message || '') || result.error.name === 'SignupCapReached') {
@@ -122,6 +128,26 @@ const SignUpModal = ({
       }
     } catch (error: any) {
       toast.error(error.message || "An error occurred");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleAuth = async () => {
+    setLoading(true);
+    try {
+      if (isSignUp) {
+        const { data: capacity, error } = await supabase.rpc('get_public_waitlist_status').maybeSingle();
+        if (error) throw error;
+        if ((capacity as any)?.waitlist_active) {
+          window.location.href = '/signup';
+          return;
+        }
+      }
+      const result = await signInWithGoogle();
+      if (result.error) toast.error(result.error.message);
+    } catch (error: any) {
+      toast.error(error.message || "couldn't continue with google. try email instead.");
     } finally {
       setLoading(false);
     }
@@ -171,25 +197,25 @@ const SignUpModal = ({
   const passwordValid = isSignUp ? validatePasswordPolicy(password).isValid : password.length >= 6;
   const heading = showVerificationState ? "check your email!"
     : showForgotPassword ? (resetEmailSent ? "check your email" : "reset password")
-    : isSignUp ? (fromChat ? "kai's ready when you are" : "create your profile") : "welcome back";
+    : isSignUp ? "let's talk about it." : "welcome back";
   const subheading = showVerificationState
     ? "we've sent you a verification link. click it to activate your account."
     : showForgotPassword
     ? (resetEmailSent ? "we've sent a password reset link to your email." : "enter your email and we'll send you a reset link.")
     : isSignUp
-    ? blockingAction ? getActionMessage() : "join thousands improving their relationships with personalized ai coaching."
+    ? fromChat ? "whatever's on your mind, talk it through with kai." : getActionMessage()
     : "pick up right where you left off with kai.";
   const linkClass = "text-coral-400 hover:text-coral-300 underline";
   return <Dialog open={isOpen} onOpenChange={onClose}>
       {/* Same card, fields and button as the sign-up page. Only the card shows, and over the chat the backdrop stays light so Kai's screen is visible. */}
       <DialogContent
         overlayClassName={fromChat ? "bg-burgundy-900/50" : undefined}
-        className="sm:max-w-[400px] max-w-[92vw] h-fit p-0 gap-0 !bg-transparent ![background-image:none] !backdrop-filter-none !border-0 shadow-none mx-auto [&>button]:hidden"
+        className="sm:max-w-[460px] max-w-[92vw] h-fit max-h-[calc(100dvh-32px)] overflow-y-auto p-0 gap-0 !bg-transparent ![background-image:none] !backdrop-filter-none !border-0 shadow-none mx-auto [&>button]:hidden"
       >
         <div className="relative rounded-[20px] bg-burgundy-800 shadow-2xl shadow-black/40">
-          <div className="questionnaire-card p-5 sm:p-6">
-            <div className="text-center pt-5 mb-4">
-              <DialogTitle className="text-2xl font-bold leading-tight tracking-normal text-white mb-2">
+          <div className="questionnaire-card signup-choice-card p-5 sm:p-8">
+            <div className="text-center pt-7 mb-7">
+              <DialogTitle className="text-2xl sm:text-3xl font-semibold leading-tight tracking-normal text-white mb-2">
                 {heading}
               </DialogTitle>
               <DialogDescription className="text-white/70 text-sm">
@@ -272,25 +298,15 @@ const SignUpModal = ({
               )
             ) : (
               <>
+                {!emailStepComplete && <>
+                  <GoogleSignInButton onClick={handleGoogleAuth} disabled={loading} />
+                  <div className="my-5 flex items-center gap-3 text-white/60 text-sm" aria-hidden="true">
+                    <span className="h-px flex-1 bg-white/25" />or<span className="h-px flex-1 bg-white/25" />
+                  </div>
+                </>}
                 <form onSubmit={handleEmailAuth} method="post" className="space-y-3" autoComplete="on">
-                  {isSignUp && (
-                    <div className="space-y-1">
-                      <Label htmlFor="name" className="text-white text-sm">name</Label>
-                      <Input
-                        id="name"
-                        name="name"
-                        type="text"
-                        autoComplete="name"
-                        value={name}
-                        onChange={e => setName(e.target.value)}
-                        placeholder="what should we call you?"
-                        required
-                      />
-                    </div>
-                  )}
-
                   <div className="space-y-1">
-                    <Label htmlFor="email" className="text-white text-sm">email</Label>
+                    <Label htmlFor="email" className={emailStepComplete ? "text-white text-sm" : "sr-only"}>email</Label>
                     <div className="relative">
                       <Input
                         id="email"
@@ -299,20 +315,21 @@ const SignUpModal = ({
                         autoComplete={isSignUp ? "email" : "username"}
                         inputMode="email"
                         value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        placeholder="drop your email"
-                        className={emailValid ? 'pr-12' : ''}
+                        onChange={e => { setEmail(e.target.value); setEmailStepComplete(false); setPassword(""); }}
+                        placeholder="your email address"
+                        className={`signup-choice-input ${emailValid ? "pr-12" : ""}`}
                         required
                       />
                       {emailValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-400" />}
                     </div>
                   </div>
 
-                  <div className="space-y-1">
+                  {emailStepComplete && <div className="space-y-1">
                     <Label htmlFor="password" className="text-white text-sm">password</Label>
                     <div className="space-y-2">
                       <div className="relative">
                         <Input
+                          autoFocus
                           id="password"
                           name={isSignUp ? "new-password" : "password"}
                           type={showPassword ? "text" : "password"}
@@ -322,7 +339,7 @@ const SignUpModal = ({
                           placeholder="keep it secret"
                           pattern={isSignUp ? "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$" : undefined}
                           title={isSignUp ? getPasswordPolicyText() : undefined}
-                          className={passwordValid ? 'pr-20' : 'pr-12'}
+                          className={`signup-choice-input ${passwordValid ? 'pr-20' : 'pr-12'}`}
                           required
                         />
                         <Button
@@ -350,10 +367,11 @@ const SignUpModal = ({
                         </button>
                       </div>
                     )}
-                  </div>
+                  </div>}
 
-                  <Button type="submit" disabled={loading} className="w-full questionnaire-button-primary py-2 text-sm">
-                    {loading ? 'processing...' : isSignUp ? 'create account' : 'sign in'}
+                  <Button type="submit" disabled={loading} className="w-full signup-choice-submit">
+                    {loading ? 'processing...' : !emailStepComplete ? (isSignUp ? 'start chatting for free' : 'continue with email') : isSignUp ? 'create account' : 'sign in'}
+                    {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                   </Button>
                 </form>
 
@@ -361,7 +379,7 @@ const SignUpModal = ({
                   <p className="text-white/70 text-xs">
                     {isSignUp ? 'already have an account?' : 'need an account?'}
                     {' '}
-                    <button type="button" onClick={() => setIsSignUp(!isSignUp)} className={`${linkClass} font-medium`}>
+                    <button type="button" onClick={() => { setIsSignUp(!isSignUp); setEmailStepComplete(false); setPassword(""); }} className={`${linkClass} font-medium`}>
                       {isSignUp ? 'sign in' : 'sign up'}
                     </button>
                   </p>

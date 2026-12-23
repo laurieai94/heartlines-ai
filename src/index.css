@@ -822,6 +822,41 @@
   .to-peach-50 { --tw-gradient-to: hsl(var(--peach-50)) !important; }
 
   /* Questionnaire premium styling */
+  .signup-choice-card .signup-choice-google {
+    height: 54px;
+    border-radius: 14px;
+    background: hsl(var(--foreground));
+    color: hsl(var(--burgundy-900));
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .signup-choice-card .signup-choice-google:hover {
+    background: hsl(var(--foreground) / 0.92);
+    color: hsl(var(--burgundy-900));
+  }
+  .signup-choice-card .signup-choice-input {
+    height: 52px;
+    border-radius: 14px;
+    background: hsl(0 0% 100% / 0.1);
+    border-color: transparent;
+    font-size: 16px;
+    color: hsl(0 0% 100%);
+  }
+  .signup-choice-card .signup-choice-input::placeholder {
+    color: hsl(0 0% 100% / 0.7);
+  }
+  .signup-choice-card .signup-choice-submit {
+    height: 52px;
+    border-radius: 14px;
+    background: var(--gradient-primary-button);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .signup-choice-card .signup-choice-submit:hover {
+    background: var(--gradient-primary-button);
+    filter: brightness(1.05);
+  }
   .questionnaire-bg {
     background: linear-gradient(135deg, hsl(var(--questionnaire-bg)) 0%, hsl(var(--questionnaire-bg-dark)) 100%);
     min-height: 100vh;

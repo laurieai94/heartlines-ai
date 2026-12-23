@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Eye, EyeOff, ArrowLeft, Mail, RotateCcw, CheckCircle } from 'lucide-react';
@@ -24,6 +25,7 @@ const Auth = () => {
     loading,
     signIn,
     signUp,
+    signInWithGoogle,
     resendVerification,
     resetPassword
   } = useAuth();
@@ -31,6 +33,7 @@ const Auth = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [isSignUp, setIsSignUp] = useState(true);
+  const [emailStepComplete, setEmailStepComplete] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -201,8 +204,31 @@ const Auth = () => {
     }
     return message;
   };
+  const handleGoogleAuth = async () => {
+    setIsSubmitting(true);
+    try {
+      if (isSignUp) {
+        const status = await checkWaitlistStatus();
+        if (status.waitlistActive) {
+          setWaitlistMessage(status.waitlistMessage || undefined);
+          setShowWaitlist(true);
+          return;
+        }
+      }
+      const { error } = await signInWithGoogle();
+      if (error) setFormErrors([error.message]);
+    } catch {
+      setFormErrors(["couldn't continue with google. try email instead."]);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSignUp && !emailStepComplete) {
+      setEmailStepComplete(true);
+      return;
+    }
     const errors = validateForm();
     if (errors.length > 0) {
       setFormErrors(errors);
@@ -419,7 +445,7 @@ const Auth = () => {
         {/* Form container - centered and flexible */}
         <div className="w-full flex flex-col items-center flex-shrink-0">
           <div className="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto">
-            <div className="questionnaire-card p-3 sm:p-4 md:p-5 lg:p-6">
+            <div className="questionnaire-card signup-choice-card p-5 sm:p-6 md:p-7 lg:p-8">
           {showWaitlist ? (
             <WaitlistForm 
               email={formData.email}
@@ -484,8 +510,8 @@ const Auth = () => {
                       autoComplete="email"
                       inputMode="email"
                       value={formData.email} 
-                      onChange={e => handleInputChange('email', e.target.value)} 
-                      placeholder="drop your email" 
+                      onChange={e => { handleInputChange('email', e.target.value); if (isSignUp) { setEmailStepComplete(false); handleInputChange('password', ''); handleInputChange('confirmPassword', ''); } }} 
+                      placeholder="your email address" 
                       required 
                     />
                   </div>
@@ -517,9 +543,19 @@ const Auth = () => {
             />
           </div>}
 
+          {isSignUp && <div className="text-center mb-6 pt-2">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-white mb-2">let's talk about it.</h1>
+            <p className="text-white/70 text-sm">whatever's on your mind, talk it through with kai.</p>
+          </div>}
+          {(!isSignUp || !emailStepComplete) && <>
+            <GoogleSignInButton onClick={handleGoogleAuth} disabled={isSubmitting} />
+            <div className="my-5 flex items-center gap-3 text-white/60 text-sm" aria-hidden="true">
+              <span className="h-px flex-1 bg-white/25" />or<span className="h-px flex-1 bg-white/25" />
+            </div>
+          </>}
           <form onSubmit={handleSubmit} method="post" className="space-y-1.5 sm:space-y-3" autoComplete="on">
             <div className="space-y-1">
-              <Label htmlFor="email" className="text-white text-sm">
+              <Label htmlFor="email" className={isSignUp && !emailStepComplete ? "sr-only" : "text-white text-sm"}>
                 email
               </Label>
               <div className="relative">
@@ -530,22 +566,23 @@ const Auth = () => {
                     autoComplete={isSignUp ? "email" : "username"}
                     inputMode="email"
                     value={formData.email} 
-                    onChange={e => handleInputChange('email', e.target.value)} 
-                    placeholder="drop your email" 
-                    className={isEmailValid() ? 'pr-12' : ''} 
+                    onChange={e => { handleInputChange('email', e.target.value); if (isSignUp) { setEmailStepComplete(false); handleInputChange('password', ''); handleInputChange('confirmPassword', ''); } }} 
+                    placeholder="your email address" 
+                    className={`signup-choice-input ${isEmailValid() ? 'pr-12' : ''}`} 
                     required 
                   />
                 {isEmailValid() && <CheckCircle className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-400" />}
               </div>
             </div>
 
-            <div className="space-y-1">
+            {(!isSignUp || emailStepComplete) && <div className="space-y-1">
               <Label htmlFor="password" className="text-white text-sm">
                 password
               </Label>
               <div className="space-y-2">
                 <div className="relative">
                   <Input 
+                    autoFocus={isSignUp}
                     id="password"
                     name={isSignUp ? "new-password" : "password"}
                     type={showPassword ? 'text' : 'password'} 
@@ -555,7 +592,7 @@ const Auth = () => {
                     placeholder="keep it secret" 
                     pattern={isSignUp ? "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$" : undefined} 
                     title={isSignUp ? getPasswordPolicyText() : undefined} 
-                    className={isPasswordValid() ? 'pr-20' : 'pr-12'} 
+                    className={`signup-choice-input ${isPasswordValid() ? 'pr-20' : 'pr-12'}`} 
                     required 
                   />
                   <Button type="button" variant="ghost" size="sm" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute right-8 top-0 h-full px-3 text-white/60 hover:text-white hover:bg-transparent">
@@ -572,9 +609,9 @@ const Auth = () => {
                     locked out?
                   </button>
                  </div>}
-             </div>
+             </div>}
 
-            {isSignUp && validatePasswordPolicy(formData.password).isValid && <div className="space-y-1">
+            {isSignUp && emailStepComplete && validatePasswordPolicy(formData.password).isValid && <div className="space-y-1">
                 <Label htmlFor="confirmPassword" className="text-white text-sm">
                   confirm password
                 </Label>
@@ -587,7 +624,7 @@ const Auth = () => {
                     value={formData.confirmPassword} 
                     onChange={e => handleInputChange('confirmPassword', e.target.value)} 
                     placeholder="confirm your password" 
-                    className={isConfirmPasswordValid() ? 'pr-20' : 'pr-12'} 
+                    className={`signup-choice-input ${isConfirmPasswordValid() ? 'pr-20' : 'pr-12'}`} 
                     required 
                   />
                   <Button type="button" variant="ghost" size="sm" aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-8 top-0 h-full px-3 text-white/60 hover:text-white hover:bg-transparent">
@@ -603,8 +640,8 @@ const Auth = () => {
                   </p>)}
               </div>}
 
-            <Button type="submit" disabled={isSubmitting} className="w-full questionnaire-button-primary py-2 text-sm -mb-3">
-              {isSubmitting ? 'processing...' : isVerifiedFlow ? 'continue to heartlines' : isSignUp ? 'create account' : 'sign in'}
+            <Button type="submit" disabled={isSubmitting} className="w-full signup-choice-submit">
+              {isSubmitting ? 'processing...' : isVerifiedFlow ? 'continue to heartlines' : isSignUp ? (emailStepComplete ? 'create account' : 'start chatting for free →') : 'sign in'}
             </Button>
           </form>
 
@@ -615,6 +652,7 @@ const Auth = () => {
                   {' '}
                   <button type="button" onClick={() => {
                 setIsSignUp(!isSignUp);
+                setEmailStepComplete(false);
                 setFormErrors([]);
                 setFormData({
                   email: '',
