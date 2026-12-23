@@ -128,13 +128,15 @@ async function summarise(
   if (summaryError) throw new Error(`summary write failed: ${summaryError.message}`);
 
   const plan = planFactWrites(existing, output.facts, chat.id);
+  // Lasting facts are written with the server key for the verified member only: members can read
+  // their facts but cannot write them, so how often a pattern recurs cannot be forged.
   const now = new Date().toISOString();
   for (const u of plan.updates) {
-    const { error } = await supabase.from('relationship_patterns').update({ pattern_description: u.pattern_description, frequency: u.frequency, conversation_ids: u.conversation_ids, last_seen: now }).eq('id', u.id).eq('user_id', userId);
+    const { error } = await service.from('relationship_patterns').update({ pattern_description: u.pattern_description, frequency: u.frequency, conversation_ids: u.conversation_ids, last_seen: now }).eq('id', u.id).eq('user_id', userId);
     if (error) throw new Error(`fact update failed: ${error.message}`);
   }
   if (plan.inserts.length) {
-    const { error } = await supabase.from('relationship_patterns').insert(plan.inserts.map(f => ({ ...f, user_id: userId, partner_profile_id: chat.partner_profile_id, first_seen: now, last_seen: now, context_snippets: [], is_resolved: false })));
+    const { error } = await service.from('relationship_patterns').insert(plan.inserts.map(f => ({ ...f, user_id: userId, partner_profile_id: chat.partner_profile_id, first_seen: now, last_seen: now, context_snippets: [], is_resolved: false })));
     if (error) throw new Error(`fact insert failed: ${error.message}`);
   }
 

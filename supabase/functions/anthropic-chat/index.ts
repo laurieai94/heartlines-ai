@@ -83,7 +83,8 @@ serve(async (req) => {
       const risk = detectExplicitSafetyRisk(userMessage);
       const safetyReply = getCandidateSafetyReply(risk);
       if (safetyReply) {
-        console.log(`[KAI CANDIDATE] safety handoff: ${risk}`);
+        // The risk category is private: it goes to crisis_logs only, never to the server log.
+        console.log('[KAI CANDIDATE] safety handoff');
         const { error: crisisError } = await supabaseService.from('crisis_logs').insert({ user_id: user.id, severity: 'high', crisis_types: [risk] });
         if (crisisError) console.error('[KAI CANDIDATE] crisis log failed:', crisisError.message);
         return new Response(JSON.stringify({ response: safetyReply, kaiVersion: 'candidate', safety: risk }), {
