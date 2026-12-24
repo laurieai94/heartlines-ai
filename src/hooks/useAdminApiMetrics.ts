@@ -28,10 +28,8 @@ export const useAdminApiMetrics = () => {
     queryKey: ['admin_api_metrics'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('daily_api_health_summary')
-        .select('*')
-        .order('date', { ascending: false })
-        .limit(30);
+        // Admin-only daily totals; per-member rows are not readable from the browser.
+        .rpc('get_daily_api_health_summary');
 
       if (error) throw error;
       return data as DailyApiHealthSummary[];

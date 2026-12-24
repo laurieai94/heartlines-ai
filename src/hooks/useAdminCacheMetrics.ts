@@ -20,10 +20,8 @@ export const useAdminCacheMetrics = () => {
     queryKey: ['admin-cache-metrics'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('daily_cache_summary')
-        .select('*')
-        .order('date', { ascending: false })
-        .limit(30);
+        // Admin-only daily totals; per-member rows are not readable from the browser.
+        .rpc('get_daily_cache_summary');
 
       if (error) throw error;
       return (data || []) as DailyCacheMetrics[];

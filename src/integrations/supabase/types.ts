@@ -875,6 +875,7 @@ export type Database = {
           notified: boolean | null
           priority_code: string | null
           priority_expires_at: string | null
+          priority_used_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -885,6 +886,7 @@ export type Database = {
           notified?: boolean | null
           priority_code?: string | null
           priority_expires_at?: string | null
+          priority_used_at?: string | null
         }
         Update: {
           created_at?: string | null
@@ -894,6 +896,7 @@ export type Database = {
           notified?: boolean | null
           priority_code?: string | null
           priority_expires_at?: string | null
+          priority_used_at?: string | null
         }
         Relationships: []
       }
@@ -996,6 +999,52 @@ export type Database = {
           week_days_with_data: number
           week_spend: number
         }[]
+      }
+      get_daily_api_health_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          auth_errors: number | null
+          avg_response_time_ms: number | null
+          avg_retries: number | null
+          date: string | null
+          model: string | null
+          overload_errors: number | null
+          p50_response_time_ms: number | null
+          p95_response_time_ms: number | null
+          p99_response_time_ms: number | null
+          rate_limit_errors: number | null
+          requests_with_retries: number | null
+          success_rate_percent: number | null
+          successful_requests: number | null
+          timeout_errors: number | null
+          total_requests: number | null
+          total_retries: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "daily_api_health_summary"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_daily_cache_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cache_hit_rate_percent: number | null
+          date: string | null
+          model: string | null
+          request_count: number | null
+          total_cache_creation_tokens: number | null
+          total_cache_read_tokens: number | null
+          total_cost_savings: number | null
+          total_input_tokens: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "daily_cache_summary"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_partner_profile_count: {
         Args: { user_id_input: string }
