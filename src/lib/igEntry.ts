@@ -12,6 +12,10 @@ export const STARTER_PROMPTS = [
 
 export type StarterId = (typeof STARTER_PROMPTS)[number]['id'];
 
+/** Visitors build their profile before sign-up; existing members can open Kai directly. */
+export const igEntryDestination = (signedIn: boolean): '/coach' | '/profile' =>
+  signedIn ? '/coach' : '/profile';
+
 const DRAFT_KEY = 'heartlines_starter_draft';
 const DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const ENTRY_KEY = 'heartlines_entry';

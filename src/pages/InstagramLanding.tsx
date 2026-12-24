@@ -8,7 +8,7 @@ import AIChatMessage from "@/components/chat/AIChatMessage";
 import { BRAND } from "@/branding";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWaitlistStatus } from "@/hooks/useWaitlistStatus";
-import { STARTER_PROMPTS, readUtm, recordIgView, saveStarterDraft, trackIg, type IgPlacement, type StarterId } from "@/lib/igEntry";
+import { STARTER_PROMPTS, igEntryDestination, readUtm, recordIgView, saveStarterDraft, trackIg, type IgPlacement, type StarterId } from "@/lib/igEntry";
 import "./instagram-landing.css";
 
 const TITLE = "somewhere between i love you and what the fuck. | heartlines";
@@ -78,6 +78,7 @@ const InstagramLanding = () => {
   // Members go straight to the chat; the free label only shows while new accounts can actually be opened.
   const waitlisted = !user && !waitlistLoading && waitlistActive;
   const ctaLabel = waitlisted ? "join the waitlist" : user ? "talk to kai" : "talk to kai for free";
+  const entryDestination = igEntryDestination(!!user);
 
   return (
     <main className="ig-page bg-burgundy-800 text-foreground">
@@ -101,7 +102,7 @@ const InstagramLanding = () => {
             <span className="ig-headline-accent block">and what the fuck.</span>
           </h1>
           <p className="mt-3 text-base leading-snug text-foreground/85">{DESCRIPTION}</p>
-          <Link to="/coach" onClick={() => clicked("hero")} data-testid="ig-cta" className="ig-cta mt-4">
+          <Link to={entryDestination} onClick={() => clicked("hero")} data-testid="ig-cta" className="ig-cta mt-4">
             {ctaLabel}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -125,7 +126,7 @@ const InstagramLanding = () => {
             ))}
           </div>
           {/* One link stretched over the whole card, so the preview is a single tap target with no controls inside it. */}
-          <Link to="/coach" onClick={() => clicked("preview")} data-testid="ig-preview-link" className="ig-preview-open">
+          <Link to={entryDestination} onClick={() => clicked("preview")} data-testid="ig-preview-link" className="ig-preview-open">
             <span>{waitlisted ? "join the waitlist" : "your turn"}</span>
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
@@ -137,7 +138,7 @@ const InstagramLanding = () => {
             <ul className="mt-2.5 space-y-2">
               {STARTER_PROMPTS.map((prompt) => (
                 <li key={prompt.id}>
-                  <Link to="/coach" onClick={() => pickStarter(prompt.id)} className="ig-chip">
+                  <Link to={entryDestination} onClick={() => pickStarter(prompt.id)} className="ig-chip">
                     <span>{prompt.text}</span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-coral-300" aria-hidden="true" />
                   </Link>

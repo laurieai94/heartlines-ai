@@ -1,3 +1,7 @@
+# Instagram profile-first flow — 24 December 2026
+- [x] Send signed-out visitors from the /ig main button, preview and starters to the existing profile builder; preserve member chat access, sign-in, draft handling and styling.
+- [x] Verify main, preview and starter navigation at 320/390/1280px; synthetic completed-profile handoff reaches Kai sign-up, starter remains saved, waitlist redirects correctly, and 20 focused tests pass. Real email and Instagram browser remain owner checks.
+
 # Internal positioning playbook — 24 December 2026
 - [x] Review the uploaded playbook, current product code, brand decisions and current provider/competitor materials.
 - [x] Write the revised internal guide with updated positioning, product journey, qualified trust claims and a dated evidence appendix.

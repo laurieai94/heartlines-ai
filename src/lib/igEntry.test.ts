@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const consent = vi.hoisted(() => ({ canTrack: vi.fn() }));
 vi.mock('@/lib/consent', () => consent);
 
-import { readUtm, recordIgView, saveStarterDraft, signupAttribution, takeStarterDraft, trackIg } from './igEntry';
+import { igEntryDestination, readUtm, recordIgView, saveStarterDraft, signupAttribution, takeStarterDraft, trackIg } from './igEntry';
 
 const track = vi.fn();
 
@@ -12,6 +12,15 @@ beforeEach(() => {
   track.mockReset();
   consent.canTrack.mockReset();
   window.__lovableEvents = { track };
+});
+
+describe('Instagram entry destination', () => {
+  it('sends visitors to the profile builder before sign-up', () => {
+    expect(igEntryDestination(false)).toBe('/profile');
+  });
+  it('keeps signed-in members going straight to Kai', () => {
+    expect(igEntryDestination(true)).toBe('/coach');
+  });
 });
 
 describe('starter draft', () => {
