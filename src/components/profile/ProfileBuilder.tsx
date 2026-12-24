@@ -316,10 +316,7 @@ const ProfileBuilder = ({
         {/* Main Header - Responsive */}
         <div className="text-center space-y-6 md:space-y-8 lg:space-y-12 flex-shrink-0 px-2 md:px-4">
           <h1 
-            className="text-3xl md:text-5xl lg:text-[3.5rem] font-brand bg-gradient-to-r from-orange-200 via-peach-200 to-pink-200 bg-clip-text text-transparent tracking-wide leading-relaxed"
-            style={{
-              textShadow: '0 2px 10px rgba(251, 146, 120, 0.7), 0 4px 20px rgba(236, 72, 153, 0.6), 0 8px 40px rgba(251, 146, 120, 0.5)'
-            }}
+            className="profile-contrast-headline text-3xl md:text-5xl lg:text-[3.5rem] font-brand tracking-wide leading-relaxed"
           >
             let's get to know your<br className="md:hidden" /> situationship
           </h1>
@@ -327,7 +324,7 @@ const ProfileBuilder = ({
           {/* Unlock Coaching Button - Only show when ready */}
           {canUnlockCoaching && (
             <div className="my-6 md:mt-10 md:mb-6 lg:mt-14 lg:mb-8 max-w-sm md:max-w-md lg:max-w-lg mx-auto">
-              <UnlockCoachingButton />
+              <UnlockCoachingButton className="profile-contrast-coaching" />
             </div>
           )}
         </div>

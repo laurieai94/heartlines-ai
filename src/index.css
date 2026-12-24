@@ -1940,6 +1940,32 @@
 
 @layer components {
   .difference-section { color: hsl(var(--foreground)); --difference-accent: var(--coral-300); }
+  .profile-contrast-headline {
+    color: hsl(var(--foreground));
+    text-shadow: 0 0 6px hsl(var(--burgundy-200) / .3), 0 0 18px hsl(var(--burgundy-300) / .22);
+  }
+  [data-profile-container] .profile-contrast-coaching {
+    color: hsl(var(--foreground));
+    background: hsl(var(--burgundy-900) / .9);
+    border-color: hsl(var(--foreground) / .55);
+    box-shadow: 0 3px 12px hsl(var(--card) / .3), 0 0 22px hsl(var(--burgundy-200) / .14), inset 0 1px 0 hsl(var(--foreground) / .1);
+  }
+  [data-profile-container] .profile-contrast-coaching:hover {
+    background: hsl(var(--burgundy-900));
+    border-color: hsl(var(--foreground) / .75);
+    box-shadow: 0 4px 16px hsl(var(--card) / .35), 0 0 24px hsl(var(--burgundy-200) / .2);
+  }
+  [data-profile-container] .profile-contrast-coaching:focus-visible {
+    outline: 2px solid hsl(var(--foreground));
+    outline-offset: 5px;
+  }
+  [data-profile-container] .profile-contrast-coaching > :first-child {
+    flex-shrink: 0;
+    --tw-ring-color: hsl(var(--chat-avatar-halo) / .85);
+    --tw-ring-shadow: 0 0 0 2px var(--tw-ring-color);
+    box-shadow: var(--tw-ring-shadow), 0 0 14px hsl(var(--burgundy-200) / .22);
+    animation: none;
+  }
   .difference-heading { max-width: 1080px; margin: 0 auto 36px; text-align: center; }
   .difference-heading > p { color: hsl(var(--foreground) / .76); font-size: 18px; }
   .reading-focus:focus-within { opacity: 1 !important; }
