@@ -5,7 +5,8 @@ import { getCorsHeaders } from '../_shared/cors.ts'
 import { sanitizeVoice, stripUserNameAddress } from '../_shared/sanitizeVoice.ts'
 import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } from '../_shared/kaiSafety.ts'
 import { allowanceTier } from '../_shared/stripeBilling.ts'
-import { buildCandidateRequest, CANDIDATE_MODEL_CONFIG } from '../_shared/kaiCandidateRequest.ts'
+import { buildCandidateRequest, CANDIDATE_MODEL_CONFIG, cleanHistory, MAX_HISTORY, MAX_TURN_CHARS } from '../_shared/kaiCandidateRequest.ts'
+import { findUnrecordedReplies, recordReply } from '../_shared/kaiReplyRecord.ts'
 import { chooseFacts, countFacts, factsFromRows, pickPartnerRow } from '../_shared/kaiProfileRead.ts'
 import { countMemory, formatMemoryForKai, selectMemory } from '../_shared/kaiMemoryRead.ts'
 
@@ -87,6 +88,7 @@ serve(async (req) => {
         console.log('[KAI CANDIDATE] safety handoff');
         const { error: crisisError } = await supabaseService.from('crisis_logs').insert({ user_id: user.id, severity: 'high', crisis_types: [risk] });
         if (crisisError) console.error('[KAI CANDIDATE] crisis log failed:', crisisError.message);
+        await recordReply(supabaseService, user.id, safetyReply, MAX_TURN_CHARS);
         return new Response(JSON.stringify({ response: safetyReply, kaiVersion: 'candidate', safety: risk }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
@@ -294,7 +296,13 @@ serve(async (req) => {
         }
       }
     }
-    const candidateRequest = buildCandidateRequest({ userMessage, conversationHistory, profileFacts: kaiFacts, memory: kaiMemory });
+    // Earlier "Kai" messages come from the browser. Only the ones this server recorded sending are kept.
+    const unrecordedReplies = await findUnrecordedReplies(supabaseService, user.id, cleanHistory(conversationHistory, userMessage, MAX_HISTORY));
+    if (unrecordedReplies.size) console.log(`[KAI HISTORY] unrecorded kai turns left out: ${unrecordedReplies.size}`);
+    const candidateRequest = buildCandidateRequest({
+      userMessage, conversationHistory, profileFacts: kaiFacts, memory: kaiMemory,
+      isUnrecordedReply: (content) => unrecordedReplies.has(content),
+    });
     const messages = candidateRequest.messages;
     const systemBlocks = candidateRequest.system;
 
@@ -441,7 +449,9 @@ serve(async (req) => {
         responseText = stripUserNameAddress(responseText, (kaiFacts as { yourTraits?: { name?: unknown } } | null)?.yourTraits?.name);
       }
 
-      
+      // Recorded so this reply is accepted as Kai's own when the browser sends it back as history.
+      await recordReply(supabaseService, user.id, responseText, MAX_TURN_CHARS);
+
       return new Response(
         JSON.stringify({ response: responseText, kaiVersion: 'candidate' }),
         { 

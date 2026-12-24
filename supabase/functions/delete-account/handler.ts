@@ -1,7 +1,7 @@
 import { blocksNewSubscription } from '../_shared/stripeBilling.ts';
 
 // Tables that hold a member's rows without a link that removes them with the account.
-export const UNLINKED_MEMBER_TABLES = ['conversation_summaries', 'kai_opener_history', 'api_request_metrics', 'cache_metrics'];
+export const UNLINKED_MEMBER_TABLES = ['conversation_summaries', 'kai_opener_history', 'api_request_metrics', 'cache_metrics', 'kai_reply_records'];
 export const MEMBER_FILE_BUCKETS = ['avatars', 'email'];
 
 export interface DeletionDeps {

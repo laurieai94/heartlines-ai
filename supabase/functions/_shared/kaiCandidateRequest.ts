@@ -14,8 +14,8 @@ export const CANDIDATE_MODEL_CONFIG = {
 
 const MAX_FACTS_BYTES = 30_000;
 const MAX_MEMORY_CHARS = 6_000;
-const MAX_TURN_CHARS = 8_000;
-const MAX_HISTORY = 15;
+export const MAX_TURN_CHARS = 8_000;
+export const MAX_HISTORY = 15;
 
 type Turn = { role: 'user' | 'assistant'; content: string };
 
@@ -25,7 +25,7 @@ function cleanFacts(value: unknown): Record<string, unknown> {
   catch { return {}; }
 }
 
-function cleanHistory(value: unknown, userMessage: string, keep = MAX_HISTORY): Turn[] {
+export function cleanHistory(value: unknown, userMessage: string, keep = MAX_HISTORY): Turn[] {
   if (!Array.isArray(value)) return [];
   const turns = value
     .filter((t): t is Turn => !!t && typeof t === 'object' && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string' && t.content.trim() !== '')
@@ -36,11 +36,17 @@ function cleanHistory(value: unknown, userMessage: string, keep = MAX_HISTORY): 
   return turns.slice(-keep);
 }
 
-export function buildCandidateRequest(input: { userMessage: string; conversationHistory?: unknown; profileFacts?: unknown; memory?: unknown }) {
+export function buildCandidateRequest(input: {
+  userMessage: string; conversationHistory?: unknown; profileFacts?: unknown; memory?: unknown;
+  /** Live chat passes this: true for a "Kai" turn the server has no record of sending. Such turns never reach the model. */
+  isUnrecordedReply?: (content: string) => boolean;
+}) {
   // The handoff is looked for in the whole conversation, not only the turns sent to the model.
   const whole = cleanHistory(input.conversationHistory, input.userMessage, Infinity);
   const afterCrisisHandoff = hadCrisisHandoff(whole);
-  const history = whole.slice(-MAX_HISTORY);
+  // The handoff check above reads what the browser sent, so staying careful never depends on the record.
+  const unrecorded = input.isUnrecordedReply;
+  const history = whole.slice(-MAX_HISTORY).filter(t => !(unrecorded && t.role === 'assistant' && unrecorded(t.content)));
   const isFirstResponse = !whole.some(t => t.role === 'assistant');
   const memory = typeof input.memory === 'string' ? input.memory.slice(0, MAX_MEMORY_CHARS) : '';
   return {
