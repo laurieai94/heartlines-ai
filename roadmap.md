@@ -1,3 +1,9 @@
+# Internal positioning playbook — 24 December 2026
+- [x] Review the uploaded playbook, current product code, brand decisions and current provider/competitor materials.
+- [x] Write the revised internal guide with updated positioning, product journey, qualified trust claims and a dated evidence appendix.
+- [x] Apply the owner's confirmed New York community focus throughout the guide.
+- [x] Validate and inspect all 24 rendered pages; deliver a separate Word file without changing the app or original document.
+
 # Current brand alignment — 23 December 2026
 - [x] Match /ig, the sign-up modal and verification surfaces to the existing homepage’s brand; homepage and authentication behavior unchanged.
 - [x] Check /ig at 320/375/390/430px, modal and simulated confirmation at 320/390/430/1280px; routing, editable drafts and 51 tests pass. Build OK. No live email or publishing.
