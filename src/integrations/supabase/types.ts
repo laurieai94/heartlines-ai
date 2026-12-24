@@ -339,6 +339,28 @@ export type Database = {
         }
         Relationships: []
       }
+      kai_reply_records: {
+        Row: {
+          content_hash: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_hash: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          content_hash?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       launch_limits: {
         Row: {
           auto_throttle_enabled: boolean
