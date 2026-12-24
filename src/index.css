@@ -1941,8 +1941,10 @@
 @layer components {
   .difference-section { color: hsl(var(--foreground)); --difference-accent: var(--coral-300); }
   .profile-contrast-headline {
+    --profile-glow-warm: 11.9084 94.2446% 72.7451%;
+    --profile-glow-pink: 330.3659 81.1881% 60.3922%;
     color: hsl(var(--foreground));
-    text-shadow: 0 0 6px hsl(var(--burgundy-200) / .3), 0 0 18px hsl(var(--burgundy-300) / .22);
+    text-shadow: 0 2px 10px hsl(var(--profile-glow-warm) / .7), 0 4px 20px hsl(var(--profile-glow-pink) / .6), 0 8px 40px hsl(var(--profile-glow-warm) / .5);
   }
   [data-profile-container] .profile-contrast-coaching {
     color: hsl(var(--foreground));
