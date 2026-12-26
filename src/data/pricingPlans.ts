@@ -47,8 +47,7 @@ export const pricingPlans: PricingPlan[] = [
     features: [
       "everything in begin",
       "2 partner profiles (track both sides)",
-      "deeper self-reflection + coaching",
-      "role-play tough convos"
+      "deeper self-reflection + coaching"
     ],
     buttonText: "keep glowing",
     popular: false,
