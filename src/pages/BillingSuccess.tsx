@@ -53,7 +53,7 @@ const BillingSuccess = () => {
         queryClient.invalidateQueries({ queryKey: ['subscription'] });
         
         toast.success("Welcome to your new plan! 🎉", {
-          description: `You now have ${response.data.message_limit} messages per month.`
+          description: `You now have ${response.data.message_limit} messages you send per month.`
         });
         
         // Redirect to coach page after successful subscription
@@ -133,10 +133,10 @@ const BillingSuccess = () => {
                   {getPlanName(subscriptionDetails.subscription_tier)}
                 </h3>
                 <p className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-coral-400 to-pink-500 mb-1">
-                  {subscriptionDetails.message_limit} messages
+                  {subscriptionDetails.message_limit} messages you send
                 </p>
                 <p className="text-sm text-gray-300">
-                  per month • {subscriptionDetails.messages_used || 0} used
+                  per month • {subscriptionDetails.messages_used || 0} sent
                 </p>
               </div>
             )}

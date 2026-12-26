@@ -99,7 +99,7 @@ export const UpgradeModal = ({
                 <p className="text-lg font-semibold text-white">{currentTier}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-white/80">messages used</p>
+                <p className="text-xs text-white/80">messages sent</p>
                 <p className="text-lg font-semibold text-white">
                   {messagesUsed} / {messageLimit}
                 </p>
@@ -169,7 +169,7 @@ export const UpgradeModal = ({
                           {plan.messages === 0 ? '∞' : plan.messages}
                         </div>
                         <div className="text-xs text-white/70 mt-1">
-                          per month
+                          messages you send per month
                         </div>
                       </div>
                     </div>

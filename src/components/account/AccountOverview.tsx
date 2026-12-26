@@ -133,7 +133,7 @@ const AccountOverview = () => {
         </CardHeader>
         <CardContent className="p-2.5 pt-0 space-y-2.5">
           <div className="flex justify-between text-xs">
-            <span className="text-white/80">Messages used this month</span>
+            <span className="text-white/80">Messages sent this month</span>
             <span className={`font-medium ${isHighUsage ? 'text-orange-400' : 'text-white'}`}>
               {messages_used} / {message_limit}
             </span>
