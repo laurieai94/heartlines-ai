@@ -311,6 +311,152 @@ export type Database = {
         }
         Relationships: []
       }
+      growth_active_days: {
+        Row: {
+          day: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "growth_active_days_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "growth_members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      growth_members: {
+        Row: {
+          activated_at: string | null
+          enrolled_at: string
+          entry: string | null
+          exchange_count: number
+          first_exchange_at: string | null
+          five_exchanges_at: string | null
+          free_limit_at: string | null
+          last_exchange_at: string | null
+          last_exchange_key: string | null
+          onboarding_completed_at: string | null
+          session_exchange_count: number
+          signup_day: string
+          user_id: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          enrolled_at?: string
+          entry?: string | null
+          exchange_count?: number
+          first_exchange_at?: string | null
+          five_exchanges_at?: string | null
+          free_limit_at?: string | null
+          last_exchange_at?: string | null
+          last_exchange_key?: string | null
+          onboarding_completed_at?: string | null
+          session_exchange_count?: number
+          signup_day: string
+          user_id: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          activated_at?: string | null
+          enrolled_at?: string
+          entry?: string | null
+          exchange_count?: number
+          first_exchange_at?: string | null
+          five_exchanges_at?: string | null
+          free_limit_at?: string | null
+          last_exchange_at?: string | null
+          last_exchange_key?: string | null
+          onboarding_completed_at?: string | null
+          session_exchange_count?: number
+          signup_day?: string
+          user_id?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "growth_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      growth_spend: {
+        Row: {
+          amount: number
+          as_of: string
+          creative: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          as_of: string
+          creative: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          as_of?: string
+          creative?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      growth_touches: {
+        Row: {
+          day: string
+          kind: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          kind: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          visit_id: string
+        }
+        Update: {
+          day?: string
+          kind?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          visit_id?: string
+        }
+        Relationships: []
+      }
       kai_opener_history: {
         Row: {
           created_at: string
@@ -1009,6 +1155,20 @@ export type Database = {
       }
     }
     Functions: {
+      enroll_growth_measurement: {
+        Args: {
+          p_campaign?: string
+          p_content?: string
+          p_entry?: string
+          p_medium?: string
+          p_source?: string
+        }
+        Returns: boolean
+      }
+      forget_growth_measurement: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       generate_priority_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -1067,6 +1227,10 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      get_growth_dashboard: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
       }
       get_partner_profile_count: {
         Args: { user_id_input: string }
@@ -1130,6 +1294,8 @@ export type Database = {
           user_name: string
         }[]
       }
+      growth_creative: { Args: { p: string }; Returns: string }
+      growth_label: { Args: { p: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1139,6 +1305,33 @@ export type Database = {
       }
       increment_message_usage: {
         Args: { p_delta?: number; p_usage_month?: string; p_user_id: string }
+        Returns: undefined
+      }
+      mark_growth_onboarding: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      record_growth_exchange: {
+        Args: {
+          p_exchange_key: string
+          p_free_limit_reached?: boolean
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      record_growth_touch: {
+        Args: {
+          p_campaign?: string
+          p_content?: string
+          p_kind: string
+          p_medium?: string
+          p_source?: string
+          p_visit: string
+        }
+        Returns: undefined
+      }
+      set_growth_spend: {
+        Args: { p_amount: number; p_as_of: string; p_creative: string }
         Returns: undefined
       }
       upsert_user_profile_patch: {
