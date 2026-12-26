@@ -1940,7 +1940,8 @@
 
 @layer components {
   .difference-section { color: hsl(var(--foreground)); --difference-accent: var(--coral-300); }
-  .profile-contrast-headline {
+  .profile-contrast-headline,
+  .brand-glow-heading {
     --profile-glow-warm: 11.9084 94.2446% 72.7451%;
     --profile-glow-pink: 330.3659 81.1881% 60.3922%;
     color: hsl(var(--foreground));

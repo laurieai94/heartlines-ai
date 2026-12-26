@@ -1,3 +1,7 @@
+# Glowing heading consistency — 26 December 2026
+- [x] Matched pricing, contact, terms, privacy, account, welcome and upgrade headings to the profile’s cream lettering and original coral-pink glow; homepage, wording, sizing and behavior unchanged.
+- [x] Verified exact color and glow agreement for public headings, profile and introduction at 390px and 1280px; build OK. Signed-in account and upgrade dialog were not exercised.
+
 # Message allowance wording — 26 December 2026
 - [x] Clarify pricing, account, upgrade and billing copy as messages you send; keep allowances and counting unchanged.
 - [x] Public plan wording checked at 320px and 1280px with no horizontal overflow; build OK. Signed-in account, upgrade and billing screens not exercised.

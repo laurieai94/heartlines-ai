@@ -32,10 +32,7 @@ const Terms = () => {
           {/* Hero Section */}
           <div className="text-center mb-12">
           <h1
-            className="text-5xl md:text-6xl lg:text-7xl font-brand mb-4 bg-gradient-to-r from-pink-100 via-orange-200 to-pink-100 bg-clip-text text-transparent tracking-wider"
-            style={{
-              textShadow: '0 2px 10px rgba(236, 72, 153, 0.4), 0 4px 16px rgba(251, 146, 60, 0.3)'
-            }}
+            className="text-5xl md:text-6xl lg:text-7xl font-brand mb-4 brand-glow-heading tracking-wider"
           >
             terms of service
           </h1>
