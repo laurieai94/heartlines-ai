@@ -45,8 +45,8 @@ export const pricingPlans: PricingPlan[] = [
     messages: 150,
     icon: Zap,
     features: [
-      "2 partner profiles (track both sides)",
       "everything in begin",
+      "2 partner profiles (track both sides)",
       "deeper self-reflection + coaching",
       "role-play tough convos"
     ],
@@ -64,8 +64,8 @@ export const pricingPlans: PricingPlan[] = [
     messages: 300,
     icon: Heart,
     features: [
-      "6 partner profiles",
       "everything in glow",
+      "6 partner profiles",
       "growth check-ins",
       "advanced insights"
     ],
@@ -83,8 +83,8 @@ export const pricingPlans: PricingPlan[] = [
     messages: 0,
     icon: Infinity,
     features: [
-      "unlimited partner profiles",
       "everything in vibe",
+      "unlimited partner profiles",
       "talk anytime, as much as you need",
       "priority support when it matters most"
     ],
