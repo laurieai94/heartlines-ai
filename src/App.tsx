@@ -33,6 +33,8 @@ import Showcase from "@/pages/Showcase";
 import ShowcaseDemo from "@/pages/ShowcaseDemo";
 import ShowcaseEmbed from "@/pages/ShowcaseEmbed";
 import InstagramLanding from "@/pages/InstagramLanding";
+import AdminGrowth from "@/pages/AdminGrowth";
+import GrowthMeasurement from "@/components/system/GrowthMeasurement";
 
 const AppContent = () => {
   // Removed disabled performance functions to eliminate unnecessary calls
@@ -41,6 +43,7 @@ const AppContent = () => {
     <BrowserRouter>
       <ScrollToTop />
       <CookieConsent />
+      <GrowthMeasurement />
       <Routes>
         {/* Public landing page - with first-visit splash */}
         <Route path="/" element={
@@ -74,6 +77,7 @@ const AppContent = () => {
         <Route path="/terms" element={<Terms />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/growth" element={<AdminGrowth />} />
         <Route path="/studio" element={<Studio />} />
         <Route path="/brand-guidelines" element={<BrandGuidelines />} />
         <Route path="/showcase" element={<Showcase />} />

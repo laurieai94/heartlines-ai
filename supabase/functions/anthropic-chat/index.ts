@@ -7,6 +7,7 @@ import { detectExplicitSafetyRisk, getCandidateSafetyReply, textOrDeclined } fro
 import { allowanceTier } from '../_shared/stripeBilling.ts'
 import { buildCandidateRequest, CANDIDATE_MODEL_CONFIG, cleanHistory, MAX_HISTORY, MAX_TURN_CHARS } from '../_shared/kaiCandidateRequest.ts'
 import { findUnrecordedReplies, recordReply } from '../_shared/kaiReplyRecord.ts'
+import { reachesFreeLimit, recordGrowthExchangeInBackground } from '../_shared/growthMeasure.ts'
 import { chooseFacts, countFacts, factsFromRows, pickPartnerRow } from '../_shared/kaiProfileRead.ts'
 import { countMemory, formatMemoryForKai, selectMemory } from '../_shared/kaiMemoryRead.ts'
 
@@ -106,6 +107,9 @@ serve(async (req) => {
       .eq('unlimited_messages', true)
       .maybeSingle();
 
+    // Launch measurement only: whether this reply uses up a free member's allowance.
+    let freeLimitReached = false;
+
     // Skip message limit check if user has unlimited override
     if (!override) {
       // Check message limit before processing
@@ -159,6 +163,7 @@ serve(async (req) => {
           }
         );
       }
+      freeLimitReached = reachesFreeLimit(tier, currentUsage, messageLimit);
     }
 
     const modelConfig = CANDIDATE_MODEL_CONFIG;
@@ -430,6 +435,8 @@ serve(async (req) => {
           console.error('Failed to increment message usage:', usageError);
         } else {
           console.log('Message usage incremented successfully');
+          // Counted exchanges only. Runs after the response, reads no message text, and cannot fail the chat.
+          recordGrowthExchangeInBackground(supabaseService, user.id, crypto.randomUUID(), freeLimitReached);
         }
 
       } catch (usageErr) {

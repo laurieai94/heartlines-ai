@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanCode, countSignupOnce, emailCodeError, isBrandNewMember } from './emailCode';
 
 vi.mock('@/lib/igEntry', () => ({ signupAttribution: () => ({}) }));
+const consent = vi.hoisted(() => ({ canTrack: vi.fn(async () => true) }));
+vi.mock('@/lib/consent', () => consent);
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const track = vi.fn();
 beforeEach(() => { localStorage.clear(); track.mockClear(); (window as any).__lovableEvents = { track }; });
@@ -15,13 +18,22 @@ describe('emailed sign-in code rules', () => {
     expect(cleanCode('12345678')).toBe('123456');
     expect(cleanCode('abc')).toBe('');
   });
-  it('counts a sign-up once for a new member and never for a returning sign-in', () => {
+  it('counts a sign-up once for a new member and never for a returning sign-in', async () => {
+    consent.canTrack.mockResolvedValue(true);
     expect(countSignupOnce(member(2), now)).toBe(true);
     expect(countSignupOnce(member(2), now)).toBe(false);
+    await settle();
     expect(track).toHaveBeenCalledTimes(1);
     localStorage.clear();
     expect(countSignupOnce(member(60 * 24 * 30), now)).toBe(false);
+    await settle();
     expect(track).toHaveBeenCalledTimes(1);
+  });
+  it('sends no sign-up event for a member who has not allowed analytics', async () => {
+    consent.canTrack.mockResolvedValue(false);
+    expect(countSignupOnce(member(2), now)).toBe(true);
+    await settle();
+    expect(track).not.toHaveBeenCalled();
   });
   it('treats only a just-created account as brand new', () => {
     expect(isBrandNewMember(member(2), now)).toBe(true);

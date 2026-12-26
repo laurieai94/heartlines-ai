@@ -7,6 +7,7 @@ import { Check, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import PremiumBackground from "@/components/brand/PremiumBackground";
+import { canTrack } from "@/lib/consent";
 
 const BillingSuccess = () => {
   const navigate = useNavigate();
@@ -46,7 +47,7 @@ const BillingSuccess = () => {
         const countedKey = `plan_activation_counted_${sessionId || 'unknown'}`;
         if (response.data?.subscribed && ['glow', 'vibe', 'unlimited'].includes(tier) && !sessionStorage.getItem(countedKey)) {
           sessionStorage.setItem(countedKey, 'true');
-          window.__lovableEvents?.track?.("project.plan_activated", { tier });
+          void canTrack('analytics').then((allowed) => { if (allowed) window.__lovableEvents?.track?.("project.plan_activated", { tier }); });
         }
         
         // Invalidate subscription cache globally so all components refresh

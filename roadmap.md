@@ -1,3 +1,9 @@
+# Launch measurement and /admin/growth — 26 December 2026 (draft only)
+- [x] First-party measurement: consented /ig visits and taps, sign-up attribution with creative code for 7 days, server-counted exchange milestones, returns, paid from billing records; revocation and account deletion remove rows.
+- [x] Admin-only /admin/growth with totals, activation goal of 30, D1 to D7 returns, campaign and creative breakdown, hand-entered spend; honest empty and not-set-up states. Checked with made-up data at 320, 390 and 1280 wide.
+- [x] Database script written for review at docs/launch-measurement/launch_measurement.sql and tested in a throwaway in-memory database; setup and limits in the README beside it.
+- [ ] Waits on the owner: review and apply the database script from the main project, accept the draft (deploys the chat function change), publish, then one real end-to-end check. Nothing was applied, deployed or published from the draft.
+
 # Glowing heading consistency — 26 December 2026
 - [x] Matched pricing, contact, terms, privacy, account, welcome and upgrade headings to the profile’s cream lettering and original coral-pink glow; homepage, wording, sizing and behavior unchanged.
 - [x] Verified exact color and glow agreement for public headings, profile and introduction at 390px and 1280px; build OK. Signed-in account and upgrade dialog were not exercised.

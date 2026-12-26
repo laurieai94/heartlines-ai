@@ -1,4 +1,5 @@
 // Rules for the emailed sign-in code, shared by every screen that asks for one.
+import { canTrack } from '@/lib/consent';
 import { signupAttribution } from '@/lib/igEntry';
 
 export const EMAIL_CODE_LENGTH = 6;
@@ -33,7 +34,10 @@ export const countSignupOnce = (user: SignedInUser, now = Date.now()) => {
   const key = `signup_counted_${user.id}`;
   if (localStorage.getItem(key)) return false;
   localStorage.setItem(key, 'true');
-  (window as any).__lovableEvents?.track?.('project.signup_completed', signupAttribution());
+  // Counted only for a member who allows analytics.
+  void canTrack('analytics').then((allowed) => {
+    if (allowed) (window as any).__lovableEvents?.track?.('project.signup_completed', signupAttribution());
+  }).catch(() => undefined);
   return true;
 };
 
